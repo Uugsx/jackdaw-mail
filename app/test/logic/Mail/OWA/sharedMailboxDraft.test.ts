@@ -99,18 +99,28 @@ describe("черновик общего ящика", () => {
     email.html = "<p>ответ</p>";
     // Текст из HTML здесь не проверяем: DOMPurify в happy-dom не работает
     email.regenerateTextFromHTML = () => {};
-    return { email, sharedDrafts, mainDrafts };
+    return { email, sharedDrafts, mainDrafts, shared };
   }
 
   test("отказ сервера в записи — черновик в основном ящике и понятное сообщение", async () => {
     let denied = new OWAError({ message: "denied" });
     denied.mailboxAccessDenied = true;
-    let { email, sharedDrafts, mainDrafts } = setup(denied);
+    let { email, sharedDrafts, mainDrafts, shared } = setup(denied);
     await new ComposeActions(email).saveAsDraft();
     expect(sharedDrafts.addMessage).toHaveBeenCalledOnce();
     expect(mainDrafts.addMessage).toHaveBeenCalledOnce();
-    expect(email.folder).toBe(mainDrafts);
+    // Письмо остаётся в ящике отправителя: отдельное окно отправит его из integrators
+    expect(email.folder?.account).toBe(shared);
     expect(notifications.first?.message).toContain("integrators");
+  });
+
+  test("черновик в основном ящике находится для удаления после отправки", () => {
+    let { email, mainDrafts } = setup(new Error("unused"));
+    email.messageID = "draft-1@example.test";
+    let saved = new EMail(mainDrafts);
+    saved.messageID = email.messageID;
+    mainDrafts.messages.add(saved);
+    expect(new ComposeActions(email).getDrafts().contents).toEqual([saved]);
   });
 
   test("сетевая ошибка не уводит черновик в чужой ящик", async () => {

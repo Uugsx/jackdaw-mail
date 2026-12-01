@@ -9,7 +9,7 @@ import { SpecialFolder, type Folder, type MailShareCombinedPermissions, type Mai
 import { OWAFolder } from "./OWAFolder";
 import type { OWAEMail } from "./OWAEMail";
 import { owaCategoriesPresent } from "./OWAEMail";
-import { OWAError } from "./OWAError";
+import { OWAError, isOWAInternalServerError } from "./OWAError";
 import { checkOWAInboxRulesResponse, owaCreatedInboxRuleID, owaEnableInboxRuleRequest, owaGetInboxRulesRequest, owaInboxRuleRequest, parseOWAInboxRulesResponse, type InboxRuleList, type InboxRuleOperation } from "../EWS/InboxRules";
 import { checkOWAOutOfOfficeResponse, owaGetOutOfOfficeRequest, owaSetOutOfOfficeRequest, parseOWAOutOfOfficeResponse, type OutOfOfficeSettings } from "../EWS/OutOfOffice";
 import type { OWANotifications } from "./Notification/OWANotifications";
@@ -70,6 +70,10 @@ const kOWANotificationFolderBatchSize = 8;
 const kOWAMaxDirtyFoldersPerPoll = 3;
 /** Throttle retries per request; each waits 5s. */
 const kOWAMaxThrottleRetries = 6;
+/** Запас на расхождение часов сервера и компьютера при поиске только что отправленного письма. */
+const kSentCheckSlackMs = 2 * 60_000;
+/** Письмо уже ушло, хотя сервер вернул ошибку: повтор не нужен. */
+const kAlreadySent = Symbol("already sent");
 /** Обычный OWA-запрос не должен удерживать синхронизацию бесконечно. */
 const kOWARequestTimeoutMs = 60_000;
 /** Shared mailboxes tend to have many active subfolders. */
@@ -1850,12 +1854,79 @@ export class OWAAccount extends ExchangeMailAccount {
       }, "item:Flag");
     }
     let result: any;
+    let startedAt = Date.now();
     try {
       result = await this.callOWA(request);
     } catch (ex) {
-      rethrowSendAsDenied(ex, email.from?.emailAddress);
+      if (!this.mainAccount || !isOWAInternalServerError(ex)) {
+        rethrowSendAsDenied(ex, email.from?.emailAddress);
+      }
+      result = await this.retrySharedSendAfterServerError(email, request, folder, startedAt, ex);
+      if (result === kAlreadySent) {
+        return;
+      }
+      folder = this.mainOWAAccount.getSpecialFolder(SpecialFolder.Sent) as OWAFolder;
     }
     await this.refreshAfterSend(email, folder, result);
+  }
+
+  protected get mainOWAAccount(): OWAAccount {
+    return (this.mainAccount ?? this) as OWAAccount;
+  }
+
+  /**
+   * Exchange отвечает общему ящику «Внутренняя ошибка сервера» и иногда при
+   * этом письмо всё же отправляет. Сначала проверяем «Отправленные», чтобы не
+   * отправить письмо дважды, затем повторяем один раз с копией в
+   * «Отправленных» основного ящика. Иначе — понятная ошибка вместо текста сервера.
+   */
+  protected async retrySharedSendAfterServerError(email: EMail, request: OWACreateItemRequest,
+    folder: OWAFolder, startedAt: number, firstError: unknown): Promise<any> {
+    let mainSent = this.mainOWAAccount.getSpecialFolder(SpecialFolder.Sent) as OWAFolder | null;
+    if (await this.wasJustSent(email, [folder, mainSent], startedAt)) {
+      return kAlreadySent;
+    }
+    if (mainSent?.id) {
+      request.Body.SavedItemFolderId.BaseFolderId.Id = mainSent.id;
+      try {
+        return await this.callOWA(request);
+      } catch (ex) {
+        if (!isOWAInternalServerError(ex)) {
+          rethrowSendAsDenied(ex, email.from?.emailAddress);
+        }
+        if (await this.wasJustSent(email, [folder, mainSent], startedAt)) {
+          return kAlreadySent;
+        }
+      }
+    }
+    let error = new OWAError({ message: gt`The Exchange server could not send the message from the mailbox ${this.emailAddress} (internal server error). The message was not sent. Try again, or choose your own mailbox as the sender.` });
+    (error as any).cause = firstError;
+    throw error;
+  }
+
+  /** Письмо с этой темой и получателями появилось в «Отправленных» после начала отправки. */
+  protected async wasJustSent(email: EMail, folders: (OWAFolder | null)[], startedAt: number): Promise<boolean> {
+    let recipients = new Set([...email.to, ...email.cc, ...email.bcc]
+      .map(person => person.emailAddress?.toLowerCase()).filter(Boolean));
+    for (let folder of new Set(folders)) {
+      if (!folder || folder.specialFolder != SpecialFolder.Sent) {
+        continue;
+      }
+      try {
+        await folder.getNewMessages(true, true);
+      } catch (ex) {
+        console.warn("OWA: could not check Sent after a send error", ex);
+        continue;
+      }
+      let found = folder.messages.contents.some(message =>
+        message.subject == email.subject &&
+        (message.sent?.getTime() ?? 0) >= startedAt - kSentCheckSlackMs &&
+        [...message.to, ...message.cc].some(person => recipients.has(person.emailAddress?.toLowerCase())));
+      if (found) {
+        return true;
+      }
+    }
+    return false;
   }
 
   get canSendReadReceipt(): boolean {
