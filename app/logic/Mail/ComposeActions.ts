@@ -664,7 +664,14 @@ export class ComposeActions {
       if (!mainAccount || mainAccount == account || !isMailboxWriteDenied(ex)) {
         throw ex;
       }
-      await this.saveAsDraftIn(mainAccount);
+      // Письмо остаётся письмом ящика отправителя: иначе отдельное окно ответа
+      // передало бы при отправке другой ящик, и отправка бы не прошла.
+      let ownFolder = this.email.folder;
+      try {
+        await this.saveAsDraftIn(mainAccount);
+      } finally {
+        this.email.folder = ownFolder;
+      }
       let notice = new Notification(
         gt`The server did not allow saving the draft in the mailbox ${account.name}. The draft was saved in Drafts of ${mainAccount.name}.`,
         NotificationSeverity.Warning);
@@ -701,7 +708,17 @@ export class ComposeActions {
 
   getDrafts(): Collection<EMail> {
     let account = this.email.folder?.account ?? this.email.identity?.account;
-    let draftFolder = account.getSpecialFolder(SpecialFolder.Drafts);
+    let found = this.getDraftsIn(account);
+    // Черновик общего ящика мог быть сохранён в основной ящик (см. saveAsDraft)
+    let mainAccount = account?.mainAccount as MailAccount | null;
+    if (!found.hasItems && mainAccount && mainAccount != account) {
+      found = this.getDraftsIn(mainAccount);
+    }
+    return found;
+  }
+
+  protected getDraftsIn(account: MailAccount | null | undefined): Collection<EMail> {
+    let draftFolder = account?.getSpecialFolder(SpecialFolder.Drafts);
     if (!draftFolder) {
       return new ArrayColl<EMail>();
     }

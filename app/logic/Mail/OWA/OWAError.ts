@@ -53,6 +53,12 @@ function isSyncNoise(type: string): boolean {
     || type == "ErrorTimeoutExpired";
 }
 
+/** Exchange `ErrorInternalServerError` («Внутренняя ошибка сервера»). */
+export function isOWAInternalServerError(ex: unknown): boolean {
+  return ex instanceof OWAError &&
+    ["ErrorInternalServerError", "ErrorInternalServerTransientError"].includes(ex.type);
+}
+
 /** The server does not understand `ReturnNewItemIds` on Move/Copy. */
 export function isUnsupportedOptionError(ex: unknown): boolean {
   return ex instanceof OWAError &&
