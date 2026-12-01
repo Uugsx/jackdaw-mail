@@ -122,12 +122,35 @@ afterEach(async () => {
 });
 
 describe("отмена отправки", () => {
-  test("задержка 0 — отправка сразу, без очереди", async () => {
+  test("задержка 0 — окно не ждёт отправку: письмо в очереди «сейчас», уходит в фоне", async () => {
     undoSendDelaySetting.value = 0;
     let mail = fakeMail(account);
+    let finishSend!: () => void;
+    mail.compose.send.mockImplementationOnce(() => new Promise<void>(resolve => finishSend = resolve));
     await queueSend(mail);
-    expect(mail.compose.send).toHaveBeenCalledTimes(1);
+    // queueSend вернулся до окончания отправки — окно закрывается сразу
+    let [item] = await listScheduledSends(db);
+    expect(item).toMatchObject({ kind: "undo", status: "pending" });
+    expect(item.sendAt.getTime()).toBe(Date.now());
+    expect(get(sendToast)).toMatchObject({ type: "sending", queueID: item.queueID });
+
+    let sending = processDue();
+    await vi.waitFor(() => expect(mail.compose.send).toHaveBeenCalledTimes(1));
+    finishSend();
+    await sending;
     expect(await listScheduledSends(db)).toEqual([]);
+    expect(get(sendToast)).toMatchObject({ type: "sent", subject: "Отчёт" });
+  });
+
+  test("задержка 0 — ошибка отправки: письмо не теряется, плашка с ошибкой", async () => {
+    undoSendDelaySetting.value = 0;
+    let mail = fakeMail(account);
+    mail.compose.send.mockRejectedValueOnce(new Error("Внутренняя ошибка сервера"));
+    await queueSend(mail);
+    await processDue();
+    let [item] = await listScheduledSends(db);
+    expect(item).toMatchObject({ status: "failed", lastError: "Внутренняя ошибка сервера" });
+    expect(get(sendToast)).toMatchObject({ type: "failed", queueID: item.queueID });
   });
 
   test("письмо ждёт; «Отменить» возвращает тот же объект в редактор", async () => {

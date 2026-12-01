@@ -92,11 +92,10 @@ export async function queueSend(mail: EMail, options: { sendAt?: Date } = {}): P
   }
   let delay = normalizeUndoSendDelay(undoSendDelaySetting.value);
   let previousQueueID = editingMails.get(mail) ?? null;
-  if (kind == "undo" && delay == 0) {
-    await mail.compose.send();
-    await forgetEditedEntry(mail, previousQueueID);
-    return;
-  }
+  // Без задержки отмены письмо тоже идёт через очередь со сроком «сейчас»:
+  // окно закрывается сразу, письмо уходит в фоне и при ошибке не теряется.
+  // Раньше окно ждало саму отправку (с вложениями — десятки секунд).
+  let sendNow = kind == "undo" && delay == 0;
   let account = mailAccount(mail);
   let accountID = Number(account?.dbID);
   let queueID = crypto.randomUUID();
@@ -136,7 +135,9 @@ export async function queueSend(mail: EMail, options: { sendAt?: Date } = {}): P
     await scheduleOnServer(queueID, account);
   }
   await refreshScheduledSends();
-  showToast(kind == "undo"
+  showToast(sendNow
+    ? { id: 0, type: "sending", queueID, subject: mail.subject ?? "" }
+    : kind == "undo"
     ? { id: 0, type: "undo", queueID, subject: mail.subject ?? "", sendAt }
     : { id: 0, type: "scheduled", queueID, subject: mail.subject ?? "", sendAt });
   if (started) {
