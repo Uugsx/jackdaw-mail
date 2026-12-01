@@ -17,6 +17,10 @@ function internalServerError(): OWAError {
       ResponseClass: "Error",
       ResponseCode: "ErrorInternalServerError",
       MessageText: "Внутренняя ошибка сервера. Не удается выполнить операцию.",
+      MessageXml: { Value: [
+        { Name: "InnerErrorResponseCode", Value: "ErrorQuotaExceeded" },
+        { Name: "InnerErrorMessageText", Value: "Mailbox quota" },
+      ] },
     }] } },
   });
 }
@@ -94,11 +98,11 @@ describe("отправка из общего ящика: «Внутренняя 
     callOWA.mockImplementation(async () => {
       throw internalServerError();
     });
-    await expect(shared.send(email)).rejects.toThrow("integrators@example.test");
+    await expect(shared.send(email)).rejects.toThrow(/integrators@example\.test.*InnerErrorMessageText=Mailbox quota/);
     expect(callOWA).toHaveBeenCalledTimes(2);
   });
 
-  test("свой ящик: ошибка сервера пробрасывается как раньше, без повтора", async () => {
+  test("свой ящик: один повтор, затем ошибка сервера с подробностями", async () => {
     let { main, mainSent, callOWA } = setup({ mainAccount: false });
     let email = mainSent.newEMail();
     email.subject = "Тема";
@@ -108,7 +112,34 @@ describe("отправка из общего ящика: «Внутренняя 
     callOWA.mockImplementation(async () => {
       throw internalServerError();
     });
-    await expect(main.send(email)).rejects.toThrow("Внутренняя ошибка сервера");
+    let error: any;
+    try {
+      await main.send(email);
+    } catch (ex) {
+      error = ex;
+    }
+    expect(error.message).toContain("Внутренняя ошибка сервера");
+    expect(error.message).toContain("ErrorInternalServerError");
+    expect(error.message).toContain("InnerErrorResponseCode=ErrorQuotaExceeded");
+    expect(callOWA).toHaveBeenCalledTimes(2);
+  });
+
+  test("свой ящик: письмо уже ушло — без ошибки и без повтора", async () => {
+    let { main, mainSent, callOWA } = setup({ mainAccount: false });
+    let email = mainSent.newEMail();
+    email.subject = "Re: обновить гиды";
+    email.from = new PersonUID("nikita@example.test");
+    email.to.add(new PersonUID("client@example.test"));
+    email.html = "<p>текст</p>";
+    callOWA.mockImplementationOnce(async () => {
+      let copy = mainSent.newEMail();
+      copy.subject = email.subject;
+      copy.sent = new Date();
+      copy.to.add(new PersonUID("client@example.test"));
+      mainSent.messages.add(copy);
+      throw internalServerError();
+    });
+    await main.send(email);
     expect(callOWA).toHaveBeenCalledOnce();
   });
 });

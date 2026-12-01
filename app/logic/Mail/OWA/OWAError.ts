@@ -7,10 +7,13 @@ export class OWAError extends Error {
   /** Сервер отказал в доступе к общему ящику (Explicit Logon), а сессия
    * основного ящика при этом жива. */
   mailboxAccessDenied = false;
+  /** Внутренняя причина от Exchange (MessageXml), если сервер её прислал. */
+  serverDetails = "";
 
   constructor(response: any) {
     let message = response.message || `HTTP ${response.status} ${response.statusText}`;
     let type = `HTTP ${response.status}`
+    let details = "";
     if (response.json) {
       let body = response.json.Body || response.json;
       if (body.FaultMessage) {
@@ -24,10 +27,17 @@ export class OWAError extends Error {
         message = body.MessageText;
         type = body.ResponseCode;
       }
+      details = summarizeMessageXml(body.MessageXml);
     }
     message = humanizeOWAMessage(type, message);
+    if (isInternalServerErrorType(type)) {
+      // Текст «Внутренняя ошибка сервера» сам по себе ничего не объясняет:
+      // код и внутреннюю причину показываем, чтобы по снимку найти причину.
+      message += ` [${[type, details].filter(Boolean).join(": ")}]`;
+    }
     super(message);
     this.type = type;
+    this.serverDetails = details;
     if (this.isSessionLimit || isSyncNoise(type)) {
       this.doNotShow = true;
     }
@@ -53,10 +63,62 @@ function isSyncNoise(type: string): boolean {
     || type == "ErrorTimeoutExpired";
 }
 
+function isInternalServerErrorType(type: string): boolean {
+  return type == "ErrorInternalServerError" || type == "ErrorInternalServerTransientError";
+}
+
 /** Exchange `ErrorInternalServerError` («Внутренняя ошибка сервера»). */
 export function isOWAInternalServerError(ex: unknown): boolean {
-  return ex instanceof OWAError &&
-    ["ErrorInternalServerError", "ErrorInternalServerTransientError"].includes(ex.type);
+  return ex instanceof OWAError && isInternalServerErrorType(ex.type);
+}
+
+const kMaxServerDetailsLength = 300;
+
+/** MessageXml ответа Exchange: пары Name/Value (InnerErrorResponseCode,
+ * InnerErrorMessageText, ExceptionType…) одной короткой строкой. */
+export function summarizeMessageXml(xml: unknown): string {
+  if (!xml) {
+    return "";
+  }
+  let parts: string[] = [];
+  let walk = (value: any, name?: string) => {
+    if (value == null) {
+      return;
+    }
+    if (typeof value == "string" || typeof value == "number") {
+      let text = String(value).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      if (text) {
+        parts.push(name && !/^(Value|__type|#text)$/i.test(name) ? `${name}=${text}` : text);
+      }
+      return;
+    }
+    if (Array.isArray(value)) {
+      value.forEach(item => walk(item, name));
+      return;
+    }
+    if (typeof value == "object") {
+      if (typeof value.Name == "string" && "Value" in value) {
+        walk(value.Value, value.Name);
+        return;
+      }
+      for (let [key, item] of Object.entries(value)) {
+        if (key != "__type") {
+          walk(item, key);
+        }
+      }
+    }
+  };
+  walk(xml);
+  let text = parts.join("; ");
+  return text.length > kMaxServerDetailsLength ? text.slice(0, kMaxServerDetailsLength) + "…" : text;
+}
+
+/** « (подробности сервера: …)» для сообщения пользователю. */
+export function serverDetailsSuffix(ex: unknown): string {
+  if (!(ex instanceof OWAError)) {
+    return "";
+  }
+  return ` [${[ex.type, ex.serverDetails].filter(Boolean).join(": ")}]`;
 }
 
 /** The server does not understand `ReturnNewItemIds` on Move/Copy. */

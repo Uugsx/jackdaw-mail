@@ -9,7 +9,7 @@ import { SpecialFolder, type Folder, type MailShareCombinedPermissions, type Mai
 import { OWAFolder } from "./OWAFolder";
 import type { OWAEMail } from "./OWAEMail";
 import { owaCategoriesPresent } from "./OWAEMail";
-import { OWAError, isOWAInternalServerError } from "./OWAError";
+import { OWAError, isOWAInternalServerError, serverDetailsSuffix } from "./OWAError";
 import { checkOWAInboxRulesResponse, owaCreatedInboxRuleID, owaEnableInboxRuleRequest, owaGetInboxRulesRequest, owaInboxRuleRequest, parseOWAInboxRulesResponse, type InboxRuleList, type InboxRuleOperation } from "../EWS/InboxRules";
 import { checkOWAOutOfOfficeResponse, owaGetOutOfOfficeRequest, owaSetOutOfOfficeRequest, parseOWAOutOfOfficeResponse, type OutOfOfficeSettings } from "../EWS/OutOfOffice";
 import type { OWANotifications } from "./Notification/OWANotifications";
@@ -1858,14 +1858,16 @@ export class OWAAccount extends ExchangeMailAccount {
     try {
       result = await this.callOWA(request);
     } catch (ex) {
-      if (!this.mainAccount || !isOWAInternalServerError(ex)) {
+      if (!isOWAInternalServerError(ex)) {
         rethrowSendAsDenied(ex, email.from?.emailAddress);
       }
-      result = await this.retrySharedSendAfterServerError(email, request, folder, startedAt, ex);
+      result = await this.retrySendAfterServerError(email, request, folder, startedAt, ex);
       if (result === kAlreadySent) {
         return;
       }
-      folder = this.mainOWAAccount.getSpecialFolder(SpecialFolder.Sent) as OWAFolder;
+      if (this.mainAccount) {
+        folder = this.mainOWAAccount.getSpecialFolder(SpecialFolder.Sent) as OWAFolder;
+      }
     }
     await this.refreshAfterSend(email, folder, result);
   }
@@ -1875,32 +1877,37 @@ export class OWAAccount extends ExchangeMailAccount {
   }
 
   /**
-   * Exchange отвечает общему ящику «Внутренняя ошибка сервера» и иногда при
-   * этом письмо всё же отправляет. Сначала проверяем «Отправленные», чтобы не
-   * отправить письмо дважды, затем повторяем один раз с копией в
-   * «Отправленных» основного ящика. Иначе — понятная ошибка вместо текста сервера.
+   * Exchange отвечает «Внутренняя ошибка сервера» и иногда при этом письмо всё
+   * же отправляет. Сначала проверяем «Отправленные», чтобы не отправить письмо
+   * дважды, затем повторяем один раз (общий ящик — с копией в «Отправленных»
+   * основного ящика). Иначе — ошибка с подробностями ответа сервера.
    */
-  protected async retrySharedSendAfterServerError(email: EMail, request: OWACreateItemRequest,
+  protected async retrySendAfterServerError(email: EMail, request: OWACreateItemRequest,
     folder: OWAFolder, startedAt: number, firstError: unknown): Promise<any> {
     let mainSent = this.mainOWAAccount.getSpecialFolder(SpecialFolder.Sent) as OWAFolder | null;
     if (await this.wasJustSent(email, [folder, mainSent], startedAt)) {
       return kAlreadySent;
     }
-    if (mainSent?.id) {
+    let lastError = firstError as OWAError;
+    if (this.mainAccount && mainSent?.id) {
       request.Body.SavedItemFolderId.BaseFolderId.Id = mainSent.id;
-      try {
-        return await this.callOWA(request);
-      } catch (ex) {
-        if (!isOWAInternalServerError(ex)) {
-          rethrowSendAsDenied(ex, email.from?.emailAddress);
-        }
-        if (await this.wasJustSent(email, [folder, mainSent], startedAt)) {
-          return kAlreadySent;
-        }
-      }
     }
-    let error = new OWAError({ message: gt`The Exchange server could not send the message from the mailbox ${this.emailAddress} (internal server error). The message was not sent. Try again, or choose your own mailbox as the sender.` });
-    (error as any).cause = firstError;
+    try {
+      return await this.callOWA(request);
+    } catch (ex) {
+      if (!isOWAInternalServerError(ex)) {
+        rethrowSendAsDenied(ex, email.from?.emailAddress);
+      }
+      if (await this.wasJustSent(email, [folder, mainSent], startedAt)) {
+        return kAlreadySent;
+      }
+      lastError = ex as OWAError;
+    }
+    if (!this.mainAccount) {
+      throw lastError;
+    }
+    let error = new OWAError({ message: gt`The Exchange server could not send the message from the mailbox ${this.emailAddress} (internal server error). The message was not sent. Try again, or choose your own mailbox as the sender.` + serverDetailsSuffix(lastError) });
+    (error as any).cause = lastError;
     throw error;
   }
 
