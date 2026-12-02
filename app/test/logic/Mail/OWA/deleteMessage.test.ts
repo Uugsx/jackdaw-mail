@@ -1,6 +1,7 @@
 import "../../../../logic/app";
 import { appGlobal } from "../../../../logic/app";
 import { OWAAccount } from "../../../../logic/Mail/OWA/OWAAccount";
+import { OWAError } from "../../../../logic/Mail/OWA/OWAError";
 import { DummyMailStorage } from "../../../../logic/Mail/Store/DummyMailStorage";
 import { DeleteStrategy } from "../../../../logic/Mail/MailAccount";
 import { SpecialFolder } from "../../../../logic/Mail/Folder";
@@ -125,7 +126,7 @@ test("очистка корзины OWA принудительно загруж�
   expect(folder.messages.isEmpty).toBe(true);
 });
 
-test("очистка обычной OWA-папки переносит письма одной операцией", async () => {
+test("очистка обычной OWA-папки без EmptyFolder переносит письма одной операцией", async () => {
   appGlobal.remoteApp = { OWA: {} };
   let account = new OWAAccount();
   account.storage = new DummyMailStorage();
@@ -140,6 +141,9 @@ test("очистка обычной OWA-папки переносит письм
 
   let requests: any[] = [];
   (account as any).callOWA = async (request: any) => {
+    if (request.action == "EmptyFolder") {
+      throw new OWAError({ json: { ResponseClass: "Error", ResponseCode: "ErrorCannotEmptyFolder", MessageText: "Cannot empty" } });
+    }
     requests.push(request);
     return { ResponseClass: "Success", ResponseCode: "NoError" };
   };

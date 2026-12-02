@@ -64,6 +64,8 @@ function isDeleteItemFailure(response: any, mayBeStaleID = false): boolean {
 }
 /** Exchange принимает несколько ItemIds в одном запросе MoveItem. */
 const kMoveItemBatchSize = 50;
+/** Запасная очистка папки без EmptyFolder: MoveItem пачками с видимым ходом. */
+const kClearMoveBatchSize = 200;
 /** Не допускать всплеска запросов флагов, покрывая при этом видимый кеш. */
 const kActionFlagsBackfillLimit = 200;
 /** Общие ящики: только видимая страница, после основной синхронизации. */
@@ -2346,6 +2348,14 @@ export class OWAFolder extends ExchangeFolder {
     let messages: OWAEMail[];
     try {
       await this.readFolder();
+      let trashFolder = this.account.findSpecialFolder(SpecialFolder.Trash);
+      // «Удалённые» сервера совпадают с корзиной программы только в своём
+      // ящике: у общего ящика и сетевого архива — прежний перенос в корзину
+      if (trashFolder instanceof OWAFolder && trashFolder.account == this.account &&
+          !this.account.isDependentAccount && !this.isArchiveMailbox && !trashFolder.isArchiveMailbox &&
+          await this.emptyFolderToTrash(trashFolder)) {
+        return;
+      }
       if (this.dirty) {
         await this.refreshCountsFromServer();
       }
@@ -2382,7 +2392,79 @@ export class OWAFolder extends ExchangeFolder {
     }
   }
 
-  /** Uses Folder's optimistic local bookkeeping with OWA's one-shot MoveItem. */
+  /**
+   * «Очистить папку» как в Outlook: EmptyFolder с MoveToDeletedItems переносит
+   * в «Удалённые» всё содержимое папки одним запросом — без загрузки списка
+   * писем и без MoveItem на тысячи ItemIds, на котором очистка большой папки
+   * «висела» без видимого хода. Папка пустеет сразу; при ошибке письма вернутся.
+   * @returns false, если сервер не выполнил EmptyFolder: тогда очищаем пачками
+   */
+  protected async emptyFolderToTrash(trash: OWAFolder): Promise<boolean> {
+    let messages = [...this.messages.contents];
+    let itemIDs = [...new Set(messages
+      .map(message => message.itemID)
+      .filter((itemID): itemID is string => !!itemID))];
+    let total = Math.max(this.countTotal, messages.length);
+    let unread = Math.max(this.countUnread, messages.filter(message => !message.isRead).length);
+    let previousCounts = {
+      total: this.countTotal,
+      unread: this.countUnread,
+      newArrived: this.countNewArrived,
+      dirty: this.dirty,
+    };
+    this.clearProgress = { phase: "deleting", completed: 0, total };
+    for (let itemID of itemIDs) {
+      this.deletions.add(itemID);
+    }
+    // Иначе устаревший GetFolder вернул бы очищенной папке прежние счётчики
+    this.noteLocalDeleteMutation(total, unread);
+    this.messages.removeAll(messages);
+    this.countTotal = 0;
+    this.countUnread = 0;
+    this.countNewArrived = 0;
+    try {
+      await this.account.callOWA(owaEmptyFolderRequest(this.id, false, "MoveToDeletedItems"));
+    } catch (ex) {
+      for (let itemID of itemIDs) {
+        this.deletions.delete(itemID);
+      }
+      this.clearLocalDeleteMutation();
+      this.addMessagesIfAbsent(messages);
+      this.countTotal = previousCounts.total;
+      this.countUnread = previousCounts.unread;
+      this.countNewArrived = previousCounts.newArrived;
+      this.dirty = previousCounts.dirty;
+      this.notifyObservers();
+      // Не каждый OWA выполняет EmptyFolder для обычной папки. Настоящая
+      // ошибка (например, нет прав) повторится в пакетном переносе.
+      if (ex instanceof OWAError && !ex.isSessionLimit) {
+        return false;
+      }
+      throw ex;
+    }
+    for (let itemID of itemIDs) {
+      this.releaseDeletionAfterGracePeriod(itemID);
+    }
+    this.clearProgress = { phase: "deleting", completed: total, total };
+    await this.deleteMessagesLocally(messages);
+    // По фактическому списку: письма, пришедшие после очистки, остаются
+    this.countTotal = this.messages.length;
+    this.countUnread = this.localUnreadCount();
+    this.countNewArrived = 0;
+    this.countTotalDecreased = false;
+    this.dirty = false;
+    if (this.dbID) {
+      await this.storage.saveFolderProperties(this);
+    }
+    // Перенесённое корзина подтянет с сервера при следующей синхронизации
+    trash.countTotal += total;
+    trash.countUnread += unread;
+    trash.dirty = true;
+    return true;
+  }
+
+  /** Uses Folder's optimistic local bookkeeping with OWA MoveItem in batches,
+   * so a large folder shows progress instead of one huge request. */
   protected async moveMessagesHereForClear(messages: Collection<OWAEMail>): Promise<void> {
     if (!messages.hasItems) {
       return;
@@ -2400,7 +2482,18 @@ export class OWAFolder extends ExchangeFolder {
       // непрочитанные, и они показывались как «новые»
       source.noteLocalDeleteMutation(messages.length, messages.contents.filter(message => !message.isRead).length);
     }
-    await super.moveOrCopyMessagesHere("move", messages, true);
+    let all = messages.contents;
+    for (let i = 0; i < all.length; i += kClearMoveBatchSize) {
+      let batch = all.slice(i, i + kClearMoveBatchSize);
+      await super.moveOrCopyMessagesHere("move", new ArrayColl(batch), true);
+      if (source.clearProgress) {
+        source.clearProgress = {
+          phase: "deleting",
+          completed: Math.min(i + batch.length, source.clearProgress.total),
+          total: source.clearProgress.total,
+        };
+      }
+    }
   }
 
   /** Удаляет корзину/спам пакетными DeleteItem-запросами Exchange. */

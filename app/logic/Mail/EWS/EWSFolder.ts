@@ -569,6 +569,79 @@ export class EWSFolder extends ExchangeFolder {
     this.countNewArrived = 0;
   }
 
+  /**
+   * «Очистить папку» как в Outlook: EmptyFolder с MoveToDeletedItems переносит
+   * всё в «Удалённые» одним запросом, а не MoveItem на все ItemIds сразу.
+   * Папка пустеет сразу; если сервер не выполнил EmptyFolder — прежний путь.
+   */
+  override async clearFolder(): Promise<void> {
+    let trash = this.account.findSpecialFolder(SpecialFolder.Trash);
+    if (this.specialFolder == SpecialFolder.Trash || this.specialFolder == SpecialFolder.Spam ||
+        !(trash instanceof EWSFolder) || trash.account != this.account ||
+        // «Удалённые» сервера совпадают с корзиной программы только в своём ящике
+        this.account.isDependentAccount || this.isArchiveMailbox || trash.isArchiveMailbox) {
+      await super.clearFolder();
+      return;
+    }
+    let messages = [...this.messages.contents] as EWSEMail[];
+    let total = Math.max(this.countTotal, messages.length);
+    let unread = Math.max(this.countUnread, messages.filter(message => !message.isRead).length);
+    let previousCounts = { total: this.countTotal, unread: this.countUnread, newArrived: this.countNewArrived };
+    let itemIDs = messages.map(message => message.itemID).filter(Boolean);
+    this.clearProgress = { phase: "deleting", completed: 0, total };
+    try {
+      for (let itemID of itemIDs) {
+        this.deletions.add(itemID);
+      }
+      this.messages.removeAll(messages);
+      this.countTotal = 0;
+      this.countUnread = 0;
+      this.countNewArrived = 0;
+      try {
+        await this.account.callEWS({
+          m$EmptyFolder: {
+            m$FolderIds: {
+              t$FolderId: {
+                Id: this.id,
+              },
+            },
+            DeleteType: "MoveToDeletedItems",
+            DeleteSubFolders: false,
+          },
+        });
+      } catch (ex) {
+        this.messages.addAll(messages.filter(message => !this.messages.contains(message)));
+        this.countTotal = previousCounts.total;
+        this.countUnread = previousCounts.unread;
+        this.countNewArrived = previousCounts.newArrived;
+        if (!(ex instanceof EWSItemError)) {
+          throw ex;
+        }
+        // Не каждый Exchange выполняет EmptyFolder для этой папки. Настоящая
+        // ошибка (например, нет прав) повторится и при переносе писем.
+        for (let itemID of itemIDs) {
+          this.deletions.delete(itemID);
+        }
+        this.clearProgress = null;
+        await super.clearFolder();
+        return;
+      }
+      this.clearProgress = { phase: "deleting", completed: total, total };
+      await this.deleteMessagesLocally(messages);
+      this.countTotal = this.messages.length;
+      this.countUnread = this.messages.contents.filter(message => !message.isRead).length;
+      this.countNewArrived = 0;
+      // Перенесённое корзина подтянет с сервера при следующей синхронизации
+      trash.countTotal += total;
+      trash.countUnread += unread;
+    } finally {
+      for (let itemID of itemIDs) {
+        this.deletions.delete(itemID);
+      }
+      this.clearProgress = null;
+    }
+  }
+
   /** Удаляет на сервере всё, что осталось в папке, как «Очистить папку» в
    * Outlook: элементы любых типов и, если нужно, подпапки. */
   protected async emptyFolderOnServer(deleteSubFolders: boolean): Promise<void> {
