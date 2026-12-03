@@ -128,6 +128,10 @@
    * out only */
   export let isAtTop = false;
 
+  /** Whether the list is scrolled all the way to the bottom (or does not scroll at all)
+   * out only */
+  export let isAtBottom = true;
+
   let listE: HTMLDivElement;
   let headerE: HTMLDivElement;
   let contentE: HTMLDivElement;
@@ -184,6 +188,8 @@
    * {integer} px */
   $: renderStartPosY = Math.max(Math.floor(renderStartPos * rowHeight), 0);
   $: isAtTop = showStartPos == 0;
+  // Высота содержимого меняется без прокрутки (новые письма, свёрнутая группа)
+  $: heightY, scheduleAtBottomCheck();
 
   /**
    * Number of pixels of all rows, including invisible ones.
@@ -430,6 +436,9 @@
     return Math.max(Math.min(fromIndex, items.length - 1), 0);
   }
 
+  /** Дробная прокрутка на экранах Retina не доходит до конца ровно */
+  const kAtBottomTolerance = 2;
+
   function onScrollThrottled() {
     if (scrollFrame != null) {
       return;
@@ -454,7 +463,23 @@
     scrollFrame = null;
   }
 
+  function updateAtBottom() {
+    if (!listE) {
+      return;
+    }
+    isAtBottom = listE.scrollTop + listE.clientHeight >= listE.scrollHeight - kAtBottomTolerance;
+  }
+
+  function scheduleAtBottomCheck() {
+    if (typeof requestAnimationFrame != "function") {
+      updateAtBottom();
+      return;
+    }
+    requestAnimationFrame(updateAtBottom);
+  }
+
   function onScroll() {
+    updateAtBottom();
     let topY = listE.scrollTop - headerHeight;
     let startPosCalc = Math.floor(topY / rowHeight);
     showStartPos = Math.max(Math.min(startPosCalc, items.length - showRows), 0);

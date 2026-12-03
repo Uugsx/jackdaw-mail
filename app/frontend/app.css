@@ -1,3 +1,16 @@
+/* Затухание писем у краёв списка (VerticalMessageList): регистрация нужна,
+  чтобы глубина маски менялась плавно, а не скачком */
+@property --list-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --list-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   height: 100%;
 
