@@ -213,7 +213,7 @@
     max-height: calc(100vh - 24px);
     border: 1px solid var(--border);
     border-radius: var(--border-radius);
-    /* Solid surface — no liquid-glass bleed-through from mail list behind */
+    /* Solid surface — no bleed-through from mail list behind */
     --main-bg: #FCFBF9;
     --input-bg: #FFFFFF;
     --headerbar-bg: #EBE8E3;

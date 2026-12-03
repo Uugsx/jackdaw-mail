@@ -88,8 +88,6 @@
     box-sizing: border-box;
     app-region: drag;
     background-color: var(--windowheader-bg);
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     border-block-end: 1px solid var(--glass-border-subtle);
     box-shadow: var(--glass-highlight);
     color: var(--windowheader-fg);

@@ -64,10 +64,8 @@
   --chat-bubble-outgoing-bg: #FEF3DC;
   --chat-bubble-outgoing-fg: inherit;
 
-  /* Liquid glass surfaces (iOS / macOS style) */
-  --glass-blur: 0px;
-  --glass-saturate: 100%;
-  --glass-bg: rgba(255, 255, 255, 0.78);
+  /* Поверхности панелей */
+      --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-bg-elevated: rgba(255, 255, 255, 0.92);
   --glass-bg-subtle: rgba(255, 255, 255, 0.58);
   --glass-border: rgba(197, 205, 214, 0.88);
@@ -477,7 +475,7 @@ a:hover {
   background: var(--main-bg);
 }
 
-/* Jackdaw desktop: warm surfaces + liquid glass (all apps).
+/* Jackdaw desktop: warm surfaces (all apps).
  * Палитра — и у отдельных окон письма и черновика (.standalone-window): у них нет .main-window. */
 .main-window:not(.mobile),
 .standalone-window {
@@ -755,12 +753,6 @@ a:hover {
   }
 }
 
-/* Liquid glass panels */
-.main-window:not(.mobile) .app-bar,
-.main-window:not(.mobile) .window-header {
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-}
 .main-window:not(.mobile) .content-shell {
   /* Solid surface: nested backdrop-filter caused blur/focus glitches on macOS */
   background: var(--glass-bg-elevated);
@@ -792,8 +784,6 @@ a:hover {
   border: 1px solid var(--glass-border);
   border-radius: var(--border-radius);
   background: var(--glass-bg-elevated);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   box-shadow:
     var(--glass-highlight),
     0 0 0 1px rgba(var(--shadow-color), 0.08),

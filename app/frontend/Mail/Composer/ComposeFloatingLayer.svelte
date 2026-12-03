@@ -1,4 +1,4 @@
-<!-- Floating compose windows sit above the glass content shell. -->
+<!-- Floating compose windows sit above the content shell. -->
 <vbox class="compose-floating-layer">
   {#each $floatingComposes.filter(entry => !entry.minimized) as entry (entry.id)}
     <ComposeFloatingShell {entry} />
