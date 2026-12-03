@@ -1,6 +1,7 @@
 <svelte:window on:keydown={onKeydown} />
 
 <vbox flex class="standalone-message standalone-window">
+  <PencilFilter style={interfaceStyle} />
   {#if loading}
     <vbox flex class="message-state" aria-live="polite">
       <Spinner size="36px" />
@@ -25,6 +26,8 @@
   import Notice from "../../Shared/Notice.svelte";
   import { onMount } from "svelte";
   import { applyThemeAttribute } from "../../Settings/Global/themeAttribute";
+  import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../../Settings/Global/ledgerStyle";
+  import PencilFilter from "../../Shared/PencilFilter.svelte";
   import { getLocalStorage } from "../../Util/LocalStorage";
   import type { EMail } from "../../../logic/Mail/EMail";
   import { appGlobal } from "../../../logic/app";
@@ -106,6 +109,10 @@
     event.preventDefault();
     closeWindow();
   }
+
+  // Оформление («Журнал», «Карандаш») — то же, что в главном окне
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+  $: applyStyleAttribute(interfaceStyle);
 
   onMount(() => {
     applyThemeAttribute(getLocalStorage("appearance.theme", "system").value);

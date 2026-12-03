@@ -1,6 +1,7 @@
 <svelte:window on:click|capture={onClickTopLevel} />
 
 <vbox flex class="standalone-compose standalone-window">
+  <PencilFilter style={interfaceStyle} />
   <NotificationBar notifications={$notifications} />
   {#if loading}
     <vbox flex class="compose-state" aria-live="polite">
@@ -25,6 +26,8 @@
   import Notice from "../../Shared/Notice.svelte";
   import { onMount } from "svelte";
   import { applyThemeAttribute } from "../../Settings/Global/themeAttribute";
+  import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../../Settings/Global/ledgerStyle";
+  import PencilFilter from "../../Shared/PencilFilter.svelte";
   import { getLocalStorage } from "../../Util/LocalStorage";
   import type { EMail } from "../../../logic/Mail/EMail";
   import { PersonUID } from "../../../logic/Abstract/PersonUID";
@@ -123,6 +126,10 @@
     event.stopPropagation();
     void openExternalURL(url).catch(backgroundError);
   }
+
+  // Оформление («Журнал», «Карандаш») — то же, что в главном окне
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+  $: applyStyleAttribute(interfaceStyle);
 
   onMount(() => {
     applyThemeAttribute(getLocalStorage("appearance.theme", "system").value);
