@@ -16,7 +16,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const theme = process.argv[2] === "ledger" ? "ledger" : "pencil";
 const style = {
   pencil: { stroke: 1.7, cap: "round", join: "round", fillW: 1.2 },
-  ledger: { stroke: 1.35, cap: "square", join: "miter", fillW: 0.6 },
+  ledger: { stroke: 1.6, cap: "square", join: "miter", fillW: 0.6 },
 }[theme];
 const out = path.resolve(here, `../../app/frontend/${theme}-icons.css`);
 
@@ -199,11 +199,41 @@ const icons = {
 
 const kStroke = style.stroke;
 
+/* «Чертёжная» геометрия для ledger: кривые Безье → ломаные (круг становится многоугольником,
+ * скруглённый угол — фаской). Команды в данных только абсолютные: M L H V C Z. */
+function angular(d) {
+  const tokens = d.match(/[MLHVCZ]|-?\d*\.?\d+/g) ?? [];
+  const out = [];
+  let i = 0, cx = 0, cy = 0, sx = 0, sy = 0, cmd = "";
+  const num = () => parseFloat(tokens[i++]);
+  const fmt = n => +n.toFixed(2);
+  while (i < tokens.length) {
+    if (/[MLHVCZ]/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === "Z") { out.push("Z"); cx = sx; cy = sy; continue; }
+    if (cmd === "M") { cx = num(); cy = num(); sx = cx; sy = cy; out.push(`M${fmt(cx)} ${fmt(cy)}`); cmd = "L"; }
+    else if (cmd === "L") { cx = num(); cy = num(); out.push(`L${fmt(cx)} ${fmt(cy)}`); }
+    else if (cmd === "H") { cx = num(); out.push(`H${fmt(cx)}`); }
+    else if (cmd === "V") { cy = num(); out.push(`V${fmt(cy)}`); }
+    else if (cmd === "C") {
+      const x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num();
+      if (Math.hypot(x - cx, y - cy) > 3.2) {
+        const mx = (cx + 3 * x1 + 3 * x2 + x) / 8, my = (cy + 3 * y1 + 3 * y2 + y) / 8;
+        out.push(`L${fmt(mx)} ${fmt(my)}`);
+      }
+      out.push(`L${fmt(x)} ${fmt(y)}`);
+      cx = x; cy = y;
+    }
+  }
+  return out.join(" ");
+}
+
 function svg(inner, fill, width) {
   const attrs = fill
     ? `fill="#000" stroke="#000" stroke-width="${style.fillW}"`
-    : `fill="none" stroke="#000" stroke-width="${width}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${attrs} stroke-linecap="${style.cap}" stroke-linejoin="${style.join}"><path d="${inner}"/></svg>`;
+    : theme === "ledger" && /Z/.test(inner)
+      ? `fill="#000" fill-opacity="0.22" stroke="#000" stroke-width="${width}"`
+      : `fill="none" stroke="#000" stroke-width="${width}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${attrs} stroke-linecap="${style.cap}" stroke-linejoin="${style.join}"><path d="${theme === "ledger" ? angular(inner) : inner}"/></svg>`;
 }
 
 function url(markup) {
