@@ -308,6 +308,15 @@
   fill: var(--ledger-accent);
   stroke: var(--ledger-accent);
 }
+/* Непрочитанное заметно сразу: тон строки, акцентная черта слева; прочитанное приглушено */
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread {
+  background: color-mix(in srgb, var(--ledger-accent) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--ledger-accent);
+}
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message:not(.unread) :is(.t-from, .t-subject, .t-date, .t-size, .t-folder, .contact, .subject) {
+  color: var(--ledger-ink2);
+  font-weight: 400;
+}
 /* Выбор — тон и тонкая черта акцента слева */
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .row.selected .message,
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.selected {
