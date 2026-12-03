@@ -145,8 +145,21 @@
 :root[data-style="ledger"] .main-window:not(.mobile) .widget-rail {
   border-left: 1px solid var(--ledger-line) !important;
 }
+:root[data-style="ledger"] .main-window:not(.mobile) .content-shell {
+  border: 0 !important;
+}
 :root[data-style="ledger"] .main-window:not(.mobile) .widget-sidebar {
   padding: 0 !important;
+  gap: 0 !important;
+}
+/* Раскрытая панель виджетов (контроль ответов, календарь, чат) — колонка, а не карточка */
+:root[data-style="ledger"] .main-window:not(.mobile) .widget-panel:not(.collapsed) {
+  margin: 0 !important;
+  border: 0 !important;
+  border-left: 1px solid var(--ledger-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--ledger-bg) !important;
 }
 /* Полосы перетаскивания остаются (за них тянут), но не рисуют вторую линию */
 :root[data-style="ledger"] .main-window:not(.mobile) .splitter-bar:not(:hover) {
@@ -255,6 +268,19 @@
 :root[data-style="ledger"] .main-window:not(.mobile) .message-list .message.unread :is(.subject, .contact) {
   color: var(--ledger-ink);
   font-weight: 600;
+}
+/* Табличный вид: те же правила для ячеек */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message.unread :is(.t-from, .t-subject, .t-date, .t-size, .t-folder) {
+  color: var(--ledger-ink);
+  font-weight: 600;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message :is(.t-date, .t-size) {
+  font-size: 12px;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message .t-status.unread :is(svg, svg *) {
+  color: var(--ledger-accent);
+  fill: var(--ledger-accent);
+  stroke: var(--ledger-accent);
 }
 :root[data-style="ledger"] .main-window:not(.mobile) .message-list .message:not(.unread) .subject {
   color: var(--ledger-ink2);
