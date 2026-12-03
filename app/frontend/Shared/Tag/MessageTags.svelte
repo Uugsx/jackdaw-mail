@@ -11,7 +11,15 @@
       title={namesLine}
       style="--tag-pad: {kTagPaddingInline}px; --tag-gap: {kTagGap}px; --chip-size: {kChipSize}px; --chip-gap: {kChipGap}px; --trailing-gap: {kTrailingGap}px"
       >
-      {#if compact}
+      {#if ledger}
+        <!-- «Журнал»: квадрат цвета и название, не больше двух категорий, остальные — «+N» -->
+        {#each entries.slice(0, kLedgerMaxTags) as entry (entry.name)}
+          <span class="ledger-tag"><span class="ledger-square" style="--tag-color: {entry.color}" />{entry.name}</span>
+        {/each}
+        {#if entries.length > kLedgerMaxTags}
+          <span class="ledger-more">+{entries.length - kLedgerMaxTags}</span>
+        {/if}
+      {:else if compact}
         <hbox class="chips">
           {#each entries as entry (entry.name)}
             <hbox class="chip" style="--tag-color: {entry.color}" />
@@ -31,6 +39,7 @@
   import type { Tag } from "../../../logic/Abstract/Tag";
   import type { Collection } from "svelte-collections";
   import { onDestroy, onMount } from "svelte";
+  import { interfaceStyleSetting, normalizeInterfaceStyle } from "../../Settings/Global/ledgerStyle";
 
   export let tags: Collection<Tag>;
 
@@ -43,6 +52,8 @@
   const kChipGap = 2;
   /** Keeps the tags off the buttons that follow them in the row */
   const kTrailingGap = 4;
+  /** «Журнал»: сколько категорий показывать названием, остальные сворачиваются в «+N» */
+  const kLedgerMaxTags = 2;
 
   let boxEl: HTMLElement;
   /** Width that the tags may occupy in this row, from the layout */
@@ -58,6 +69,7 @@
   $: namesLine = entries.map(entry => entry.name).join(", ");
   $: neededWidth = fullLabelsWidth(entries, boxEl);
   $: compact = availableWidth > 0 && neededWidth > availableWidth;
+  $: ledger = normalizeInterfaceStyle($interfaceStyleSetting.value) == "ledger";
 
   /** @param epoch only a dependency, to re-read after a tag changed */
   function readTags(list: Tag[], epoch: number) {
@@ -182,6 +194,31 @@
     height: var(--chip-size);
     border-radius: 2px;
     background-color: var(--tag-color);
+  }
+  .ledger-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ledger-ink2, inherit);
+  }
+  .ledger-tag + .ledger-tag {
+    margin-inline-start: 8px;
+  }
+  .ledger-square {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background-color: var(--tag-color);
+  }
+  .ledger-more {
+    flex: 0 0 auto;
+    margin-inline-start: 4px;
+    color: var(--ledger-ink3, inherit);
   }
   .names {
     min-width: 0;

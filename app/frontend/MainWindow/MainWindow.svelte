@@ -130,6 +130,7 @@
   import { applyColors } from "../Settings/Global/AppThemeColors";
   import { applyThemeAttribute } from "../Settings/Global/themeAttribute";
   import { applyGlassAttribute, applyGlassNativeAttribute, glassSupported, liquidGlassSetting, normalizeLiquidGlass } from "../Settings/Global/liquidGlass";
+  import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../Settings/Global/ledgerStyle";
   import AppBar from "../AppsBar/AppBar.svelte";
   import AppContentRoutes from "../AppsBar/AppContentRoutes.svelte";
   import NotificationBar from "./NotificationBar.svelte";
@@ -357,6 +358,8 @@
     // Серая тема — тёмная схема ОС с переопределённой палитрой (data-theme="gray")
     appGlobal.remoteApp.setTheme(theme == "gray" ? "dark" : theme);
   }
+  // Оформление «Журнал» (data-style="ledger") — поверх любой темы, по умолчанию выключено
+  $: applyStyleAttribute(normalizeInterfaceStyle($interfaceStyleSetting.value));
   $: changeGlass(normalizeLiquidGlass($liquidGlassSetting.value));
   async function changeGlass(on: boolean) {
     applyGlassAttribute(on);
