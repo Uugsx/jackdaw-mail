@@ -1,0 +1,205 @@
+/* Опциональное оформление «Карандаш» (Настройки → Внешний вид → Оформление).
+ * Включается атрибутом data-style="pencil" на <html>; без него файл ничего не меняет.
+ * Сплошная поверхность и общие правила — из ledger.css (:root[data-style]); здесь своя
+ * палитра в тех же --ledger-* и то, чем «Карандаш» отличается: серо-зелёная бумага,
+ * чернильно-синий акцент, Literata с засечками для тем, времени и заголовков, Onest для
+ * интерфейса, линованный список с полем, категории волнистым подчёркиванием и тонкие
+ * значки с лёгкой «рисованной» неровностью (фильтр #jd-pencil в MainWindow.svelte).
+ * Контраст текста к фону — не ниже WCAG AA (4,5:1) во всех темах. */
+@import "./asset/font/pencil/pencil-fonts.css";
+
+/* ---------- Палитра ---------- */
+
+/* Светлая: бумага, графит, чернила */
+:root[data-style="pencil"] {
+  --ledger-bg: #E9ECE6;
+  --ledger-surface: #F3F5F0;
+  --ledger-ink: #2B2F2C;
+  --ledger-ink2: #4D544F;
+  --ledger-ink3: #5B635D;
+  --ledger-line: #C9CFC6;
+  --ledger-line-strong: #A9B1A6;
+  --ledger-accent: #1F3A93;
+  --ledger-accent-hover: #142869;
+  --ledger-sel: #DCE2EC;
+  --ledger-hover: #E1E5DE;
+  --ledger-chip: #DCE2EC;
+  --pencil-margin: #D7A6A0;
+  --pencil-marker: #CBD4EA;
+  --ledger-sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ledger-mono: "Literata", Georgia, serif;
+  --ledger-serif: "Literata", Georgia, serif;
+  font-family: var(--ledger-sans);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Тёмная: ночная тетрадь — тёмный графит и светлые чернила */
+  :root[data-style="pencil"] {
+    --ledger-bg: #1A1D1B;
+    --ledger-surface: #202421;
+    --ledger-ink: #E3E7E1;
+    --ledger-ink2: #B9C0B8;
+    --ledger-ink3: #99A198;
+    --ledger-line: #313733;
+    --ledger-line-strong: #46504A;
+    --ledger-accent: #9DB2F0;
+    --ledger-accent-hover: #BCCBF6;
+    --ledger-sel: #27304A;
+    --ledger-hover: #232825;
+    --ledger-chip: #27304A;
+    --pencil-margin: #6E4440;
+    --pencil-marker: #2E3A5C;
+  }
+
+  /* Серая: нейтральная бумага без зелени, те же светлые чернила */
+  :root[data-theme="gray"][data-style="pencil"] {
+    --ledger-bg: #262626;
+    --ledger-surface: #2D2D2D;
+    --ledger-ink: #ECECEC;
+    --ledger-ink2: #C6C6C6;
+    --ledger-ink3: #AAAAAA;
+    --ledger-line: #3E3E3E;
+    --ledger-line-strong: #555555;
+    --ledger-accent: #A9BAEB;
+    --ledger-accent-hover: #C6D2F3;
+    --ledger-sel: #353B4B;
+    --ledger-hover: #303030;
+    --ledger-chip: #353B4B;
+    --pencil-margin: #6A4A47;
+    --pencil-marker: #3A4460;
+  }
+}
+
+:root[data-style="pencil"] .main-window:not(.mobile) {
+  --border-radius: 3px;
+}
+
+/* ---------- Значки: тоньше и с лёгкой неровностью карандаша ---------- */
+
+:root[data-style="pencil"] .main-window:not(.mobile) svg.lucide-icon {
+  stroke-width: 1.4;
+  filter: url(#jd-pencil);
+}
+
+/* ---------- Типографика ---------- */
+
+/* Время и счётчики — Literata с ровными цифрами, а не моноширинный */
+:root[data-style="pencil"] .main-window:not(.mobile) :is(
+  .message-list .message .date,
+  .message-list .t-date,
+  .message-list .t-size,
+  .folder-header .msg-count,
+  .mail-folder-count,
+  .mail-list-topic-separator .count,
+  .message-header .date
+) {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* Темы писем в списке и в таблице — с засечками */
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list :is(.subject, .t-subject) {
+  font-family: var(--ledger-serif);
+  font-size: 14.5px;
+  letter-spacing: 0;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list .message.unread :is(.subject, .t-subject) {
+  font-weight: 500;
+}
+
+/* Тема открытого письма */
+:root[data-style="pencil"] .main-window:not(.mobile) .message-header .subject-line .subject {
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Заголовки групп дат и разделов папок — курсив с засечками, строчными, как в тетради */
+:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator :is(.label, .prefix),
+:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+  font-family: var(--ledger-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator :is(.label, .prefix) {
+  color: var(--ledger-ink2);
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+  color: var(--ledger-ink);
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator .count {
+  font-style: italic;
+}
+
+/* ---------- Список: линованная тетрадь с полем ---------- */
+
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list-pane {
+  position: relative;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list-pane::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 10px;
+  width: 1px;
+  background: var(--pencil-margin);
+  pointer-events: none;
+  z-index: 2;
+}
+/* Выбор — тон чернил без черты слева */
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list .row.selected .message,
+:root[data-style="pencil"] .main-window:not(.mobile) .message-list .message.selected {
+  box-shadow: none;
+}
+
+/* Выбранная папка — как выделенная маркером, текст чернилами */
+:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane .selected {
+  background: var(--pencil-marker);
+  color: var(--ledger-accent);
+}
+
+/* ---------- Категории — волнистое подчёркивание своим цветом ---------- */
+
+:root[data-style="pencil"] .main-window:not(.mobile) .ledger-tag .ledger-square {
+  display: none;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .ledger-tag {
+  text-decoration: underline wavy var(--tag-color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow: visible;
+  padding-bottom: 3px;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-header .tags .tag::before {
+  display: none;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-header .tags .tag .name {
+  text-decoration: underline wavy var(--color);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  padding-bottom: 3px;
+}
+
+/* ---------- Действия письма — подчёркнутые подписи, главное — чернилами ---------- */
+
+:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .label {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ledger-line-strong);
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > .reply .button {
+  color: var(--ledger-accent);
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > .reply .button .label {
+  text-decoration-color: currentColor;
+}
+:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button:hover {
+  background: none;
+  color: var(--ledger-accent);
+}

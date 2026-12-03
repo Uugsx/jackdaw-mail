@@ -208,8 +208,8 @@ import { requestNoteEdit } from "../../../logic/Mail/MessageNotes/MessageNotes";
   $: translationAvailable = isMailTranslationAvailable($translationEngineSetting.value);
   $: translation = getMessageTranslation(message);
   $: translatedShown = $translation.status == "translated" && !$translation.showOriginal;
-  /** «Журнал»: у «Ответить», «Всем», «Переслать» видны подписи; остальное — тихие значки */
-  $: ledgerCaptions = normalizeInterfaceStyle($interfaceStyleSetting.value) == "ledger" && !$appGlobal.isSmall;
+  /** «Журнал» и «Карандаш»: у «Ответить», «Всем», «Переслать» видны подписи; остальное — тихие значки */
+  $: ledgerCaptions = normalizeInterfaceStyle($interfaceStyleSetting.value) != "classic" && !$appGlobal.isSmall;
 
   let replyAllRev = 0;
   let replyAllUnsub: (() => void) | null = null;

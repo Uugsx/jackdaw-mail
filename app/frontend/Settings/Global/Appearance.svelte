@@ -58,8 +58,18 @@
           aria-pressed={interfaceStyle == "ledger"}
           on:click={() => setInterfaceStyle("ledger")}
           >{$t`Ledger *=> Interface style`}</button>
+        <button
+          type="button"
+          class:active={interfaceStyle == "pencil"}
+          aria-pressed={interfaceStyle == "pencil"}
+          on:click={() => setInterfaceStyle("pencil")}
+          >{$t`Pencil *=> Interface style`}</button>
       </hbox>
-      <hbox class="density-hint font-small">{$t`Ledger: one solid surface, IBM Plex fonts and a single accent color. Works with every theme`}</hbox>
+      {#if interfaceStyle == "pencil"}
+        <hbox class="density-hint font-small">{$t`Pencil: notebook paper, ink-blue accent, serif headings and thin hand-drawn icons. Works with every theme`}</hbox>
+      {:else}
+        <hbox class="density-hint font-small">{$t`Ledger: one solid surface, IBM Plex fonts and a single accent color. Works with every theme`}</hbox>
+      {/if}
     </vbox>
   </HeaderGroupBox>
 
