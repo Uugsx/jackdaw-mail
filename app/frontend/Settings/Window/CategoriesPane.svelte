@@ -21,7 +21,7 @@
   .settings-categories-pane {
     background-color: var(--leftbar-bg);
     color: var(--leftbar-fg);
-    box-shadow: 1px 0px 3px 0px rgba(22, 12, 39, 20%); /* #160C27 */
+    /* Границу даёт полоса разделителя (как в почте); тень поверх неё делала линию грязной */
     padding-block-start: 24px;
     z-index: 4;
   }

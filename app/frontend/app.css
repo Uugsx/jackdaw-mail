@@ -1,3 +1,16 @@
+/* Затухание писем у краёв списка (VerticalMessageList): регистрация нужна,
+  чтобы глубина маски менялась плавно, а не скачком */
+@property --list-fade-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --list-fade-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 :root {
   height: 100%;
 
@@ -65,7 +78,7 @@
   --chat-bubble-outgoing-fg: inherit;
 
   /* Поверхности панелей */
-      --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-bg-elevated: rgba(255, 255, 255, 0.92);
   --glass-bg-subtle: rgba(255, 255, 255, 0.58);
   --glass-border: rgba(197, 205, 214, 0.88);
@@ -142,7 +155,7 @@
     --chat-bubble-outgoing-bg: #3D2E14;
     --chat-bubble-outgoing-fg: #E5E7EB;
 
-    --glass-bg: rgba(22, 28, 36, 0.72);
+  --glass-bg: rgba(22, 28, 36, 0.72);
     --glass-bg-elevated: rgba(28, 34, 44, 0.84);
     --glass-bg-subtle: rgba(18, 24, 32, 0.52);
     --glass-border: rgba(255, 255, 255, 0.16);
@@ -340,6 +353,21 @@ input[type="color"] {
   border: none;
   background-color: inherit;
   color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 24px;
+  block-size: 24px;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  overflow: hidden;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 50%;
 }
 input[type="radio"],
 input[type="checkbox"] {
@@ -590,7 +618,7 @@ a:hover {
     --toolbar-control-border: #434546;
     --toolbar-control-fg: #EEEAE3;
     --danger-fg: #E17B65;
-    --glass-bg: #1A1C1E;
+  --glass-bg: #1A1C1E;
     --glass-bg-elevated: #202224;
     --glass-bg-subtle: #121416;
     --glass-border: #3A3D3F;
@@ -660,7 +688,7 @@ a:hover {
     --chat-bubble-incoming-fg: #EDEDED;
     --chat-bubble-outgoing-bg: #555555;
     --chat-bubble-outgoing-fg: #FFFFFF;
-    --glass-bg: #2B2B2B;
+  --glass-bg: #2B2B2B;
     --glass-bg-elevated: #353535;
     --glass-bg-subtle: #242424;
     --glass-border: #4A4A4A;

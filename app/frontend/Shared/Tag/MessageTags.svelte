@@ -11,7 +11,16 @@
       title={namesLine}
       style="--tag-pad: {kTagPaddingInline}px; --tag-gap: {kTagGap}px; --chip-size: {kChipSize}px; --chip-gap: {kChipGap}px; --trailing-gap: {kTrailingGap}px"
       >
-      {#if compact}
+      {#if ledger}
+        <!-- «Журнал» и «Карандаш»: цвет и название (квадрат или волнистое подчёркивание).
+          Показываем столько, сколько помещается в ширину ячейки, остальные — «+N». -->
+        {#each entries.slice(0, ledgerVisible) as entry (entry.name)}
+          <span class="ledger-tag" style="--tag-color: {entry.color}"><span class="ledger-square" />{entry.name}</span>
+        {/each}
+        {#if entries.length > ledgerVisible}
+          <span class="ledger-more">+{entries.length - ledgerVisible}</span>
+        {/if}
+      {:else if compact}
         <hbox class="chips">
           {#each entries as entry (entry.name)}
             <hbox class="chip" style="--tag-color: {entry.color}" />
@@ -31,6 +40,7 @@
   import type { Tag } from "../../../logic/Abstract/Tag";
   import type { Collection } from "svelte-collections";
   import { onDestroy, onMount } from "svelte";
+  import { interfaceStyleSetting, normalizeInterfaceStyle } from "../../Settings/Global/ledgerStyle";
 
   export let tags: Collection<Tag>;
 
@@ -43,6 +53,14 @@
   const kChipGap = 2;
   /** Keeps the tags off the buttons that follow them in the row */
   const kTrailingGap = 4;
+  /** «Журнал» и «Карандаш»: геометрия «квадрат + название», в px, для расчёта, сколько поместится */
+  const kLedgerSquare = 7;
+  const kLedgerSquareGap = 4;
+  const kLedgerTagGap = 8;
+  /** Место под «+N», если показаны не все */
+  const kLedgerMoreReserve = 28;
+  /** Пока ширина ячейки ещё не измерена (первый кадр) */
+  const kLedgerFallbackTags = 2;
 
   let boxEl: HTMLElement;
   /** Width that the tags may occupy in this row, from the layout */
@@ -56,8 +74,11 @@
   $: subscribeToTags(tagList);
   $: entries = readTags(tagList, tagsEpoch);
   $: namesLine = entries.map(entry => entry.name).join(", ");
-  $: neededWidth = fullLabelsWidth(entries, boxEl);
+  $: neededWidth = fullLabelsWidth(entries, boxEl, interfaceStyle);
   $: compact = availableWidth > 0 && neededWidth > availableWidth;
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+  $: ledger = interfaceStyle != "classic";
+  $: ledgerVisible = ledger ? ledgerFitCount(entries, boxEl, availableWidth, interfaceStyle) : 0;
 
   /** @param epoch only a dependency, to re-read after a tag changed */
   function readTags(list: Tag[], epoch: number) {
@@ -77,16 +98,38 @@
     return observeWidth(boxEl, width => availableWidth = width);
   });
 
+  /** «Журнал» и «Карандаш»: сколько категорий помещается целиком в ширину ячейки,
+   * оставляя место под «+N». Хотя бы одна видна всегда (обрежется многоточием).
+   * @param style only a dependency: the font changes with the style */
+  function ledgerFitCount(labels: { name: string }[], sample: HTMLElement | undefined, width: number, style: string): number {
+    if (!labels.length) {
+      return 0;
+    }
+    if (!sample || width <= 0) {
+      return Math.min(labels.length, kLedgerFallbackTags);
+    }
+    let used = kTrailingGap;
+    for (let i = 0; i < labels.length; i++) {
+      let tagWidth = textWidth(labels[i].name, sample, style) + kLedgerSquare + kLedgerSquareGap + (i ? kLedgerTagGap : 0);
+      let reserve = i < labels.length - 1 ? kLedgerMoreReserve : 0;
+      if (used + tagWidth + reserve > width) {
+        return Math.max(i, 1);
+      }
+      used += tagWidth;
+    }
+    return labels.length;
+  }
+
   /** How wide the tags would be as full bubbles. Measured from the text metrics
    * rather than from the DOM, so that we already know it on the first frame and
    * the row doesn't visibly flip from one layout to the other. */
-  function fullLabelsWidth(labels: { name: string }[], sample: HTMLElement | undefined): number {
+  function fullLabelsWidth(labels: { name: string }[], sample: HTMLElement | undefined, style = "classic"): number {
     if (!labels.length || !sample) {
       return 0;
     }
     let total = (labels.length - 1) * kTagGap + kTrailingGap;
     for (let label of labels) {
-      total += textWidth(label.name, sample) + 2 * kTagPaddingInline;
+      total += textWidth(label.name, sample, style) + 2 * kTagPaddingInline;
     }
     return total;
   }
@@ -98,7 +141,15 @@
   let measureFont: string | null = null;
   const textWidths = new Map<string, number>();
 
-  function textWidth(text: string, sample: HTMLElement): number {
+  /** Оформление, для которого измерены ширины: у «Журнала» и «Карандаша» свой шрифт */
+  let measureStyle: string | null = null;
+
+  function textWidth(text: string, sample: HTMLElement, style = "classic"): number {
+    if (style != measureStyle) {
+      measureStyle = style;
+      measureFont = null;
+      textWidths.clear();
+    }
     if (measureContext === undefined) {
       measureContext = document.createElement("canvas").getContext("2d");
     }
@@ -182,6 +233,31 @@
     height: var(--chip-size);
     border-radius: 2px;
     background-color: var(--tag-color);
+  }
+  .ledger-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ledger-ink2, inherit);
+  }
+  .ledger-tag + .ledger-tag {
+    margin-inline-start: 8px;
+  }
+  .ledger-square {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    background-color: var(--tag-color);
+  }
+  .ledger-more {
+    flex: 0 0 auto;
+    margin-inline-start: 4px;
+    color: var(--ledger-ink3, inherit);
   }
   .names {
     min-width: 0;

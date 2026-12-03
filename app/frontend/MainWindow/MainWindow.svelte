@@ -31,6 +31,7 @@
   class:ui-density-normal={uiDensity == "normal"}
   class:ui-density-large={uiDensity == "large"}
   on:pointerdown={onMainWindowPointerDown}>
+  <PencilFilter style={interfaceStyle} />
   {#if !appGlobal.isMobile}
     <WindowHeader selectedApp={$selectedApp} />
   {/if}
@@ -129,6 +130,8 @@
   import { categoriesLoaded } from "../Settings/SettingsCategories";
   import { applyColors } from "../Settings/Global/AppThemeColors";
   import { applyThemeAttribute } from "../Settings/Global/themeAttribute";
+  import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../Settings/Global/ledgerStyle";
+  import PencilFilter from "../Shared/PencilFilter.svelte";
   import AppBar from "../AppsBar/AppBar.svelte";
   import AppContentRoutes from "../AppsBar/AppContentRoutes.svelte";
   import NotificationBar from "./NotificationBar.svelte";
@@ -356,6 +359,9 @@
     // Серая тема — тёмная схема ОС с переопределённой палитрой (data-theme="gray")
     appGlobal.remoteApp.setTheme(theme == "gray" ? "dark" : theme);
   }
+  // Оформление «Журнал» (data-style="ledger") — поверх любой темы, по умолчанию выключено
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+  $: applyStyleAttribute(interfaceStyle);
   let colorsSetting = getLocalStorage("appearance.colors", {});
   // Читаем актуальное значение при каждом уведомлении. Реактивная запись
   // `$colorsSetting.value` могла повторно применить старый набор цветов после

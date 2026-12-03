@@ -42,6 +42,37 @@
     </vbox>
   </HeaderGroupBox>
 
+  <HeaderGroupBox classes="density-group">
+    <hbox slot="header">{$t`Interface style`}</hbox>
+    <vbox class="density-setting">
+      <hbox class="density-options" role="group" aria-label={$t`Interface style`}>
+        <button
+          type="button"
+          class:active={interfaceStyle == "classic"}
+          aria-pressed={interfaceStyle == "classic"}
+          on:click={() => setInterfaceStyle("classic")}
+          >{$t`Classic *=> Interface style`}</button>
+        <button
+          type="button"
+          class:active={interfaceStyle == "ledger"}
+          aria-pressed={interfaceStyle == "ledger"}
+          on:click={() => setInterfaceStyle("ledger")}
+          >{$t`Ledger *=> Interface style`}</button>
+        <button
+          type="button"
+          class:active={interfaceStyle == "pencil"}
+          aria-pressed={interfaceStyle == "pencil"}
+          on:click={() => setInterfaceStyle("pencil")}
+          >{$t`Pencil *=> Interface style`}</button>
+      </hbox>
+      {#if interfaceStyle == "pencil"}
+        <hbox class="density-hint font-small">{$t`Pencil: notebook paper, ink-blue accent, serif headings and thin hand-drawn icons. Works with every theme`}</hbox>
+      {:else if interfaceStyle == "ledger"}
+        <hbox class="density-hint font-small">{$t`Ledger: one solid surface, IBM Plex fonts and a single accent color. Works with every theme`}</hbox>
+      {/if}
+    </vbox>
+  </HeaderGroupBox>
+
   <HeaderGroupBox>
     <hbox slot="header">{$t`Language`}</hbox>
     <hbox class="wrap">
@@ -104,6 +135,7 @@
   import { catchErrors } from "../../Util/error";
   import { widgetsEnabled } from "../../Widgets/widgetState";
   import { webMail } from "../../../logic/build";
+  import { interfaceStyleSetting, normalizeInterfaceStyle, type InterfaceStyle } from "./ledgerStyle";
   import { normalizeUIDensity, uiDensitySetting, type UIDensity } from "./uiDensity";
 
   let language = getUILocalePref();
@@ -115,6 +147,12 @@
 
   function setDensity(density: UIDensity): void {
     uiDensitySetting.value = density;
+  }
+
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+
+  function setInterfaceStyle(style: InterfaceStyle): void {
+    interfaceStyleSetting.value = style;
   }
 
   async function onSaveLanguage() {
@@ -148,7 +186,7 @@
     margin-block-end: 6px;
   }
   .dropdown {
-    margin-inline-start: -2px;
+    /* Без отрицательного сдвига: рамка списка у края группы обрезалась слева */
     margin-block-end: 8px;
   }
   .language .dropdown {

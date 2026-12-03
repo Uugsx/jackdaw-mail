@@ -316,6 +316,24 @@ export function setMailListColumnWidth(prefs: MailListColumnPrefs, id: MailListC
   return { ...prefs, widths };
 }
 
+/**
+ * Какой столбец меняет ширину, когда тянут правый край столбца `id`.
+ * Тема без заданной ширины забирает остаток строки: её край двигает ближайший
+ * текстовый столбец справа (`inverse` — ширина меняется в обратную сторону),
+ * поэтому тема продолжает растягиваться и в конце строки не появляется пустое место.
+ */
+export function mailListResizeTarget(prefs: MailListColumnPrefs, columns: readonly MailListColumnId[],
+  id: MailListColumnId): { id: MailListColumnId, inverse: boolean } {
+  if (mailListColumnDefs[id].flexible && prefs.widths[id] == null) {
+    let next = columns.slice(columns.indexOf(id) + 1)
+      .find(other => !mailListColumnDefs[other].icon && !mailListColumnDefs[other].flexible);
+    if (next) {
+      return { id: next, inverse: true };
+    }
+  }
+  return { id, inverse: false };
+}
+
 export function updateMailListColumns(change: (prefs: MailListColumnPrefs) => MailListColumnPrefs): void {
   mailListColumnsSetting.value = change(normalizeMailListColumnPrefs(mailListColumnsSetting.value));
 }

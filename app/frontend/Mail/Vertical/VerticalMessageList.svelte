@@ -1,6 +1,8 @@
 <vbox flex class="message-list"
   class:table-layout={!!tableColumns}
   class:dividers
+  class:fade-top={!isAtTop}
+  class:fade-bottom={!isAtBottom}
   style="--mail-list-grid: {gridTemplate};"
   bind:clientWidth={listWidth}
   on:keydown={event => catchErrors(() => onKeyOnList(event))}
@@ -39,6 +41,7 @@
     selectionKey={mailListRowSelectionKey}
     focusOnSelect={true}
     bind:isAtTop
+    bind:isAtBottom
     on:selected={onRowSelected}
     on:init={onListInit}
     columns="auto">
@@ -140,6 +143,8 @@
   export let selectedMessages: ArrayColl<EMail>;
   /** From FastList. out only */
   export let isAtTop: boolean = false;
+  /** Список прокручен до конца: снизу нечему растворяться */
+  let isAtBottom = true;
   export let emptyDueToFilter = false;
   /** Результаты поиска по всему ящику: у каждого письма видна его папка */
   export let showFolder = false;
@@ -467,6 +472,32 @@
     --mail-list-row-padding-start: 8px;
     --mail-list-row-padding-end: 8px;
     --mail-list-table-row-height: 26px;
+    --mail-list-fade: 28px;
+    --mail-list-fade-scrollbar: 12px;
+  }
+  /* Письма плавно растворяются у краёв списка, пока за краем есть ещё строки.
+    Маска не задевает полосу прокрутки справа. */
+  .message-list :global(.fast-list) {
+    --list-fade-top: 0px;
+    --list-fade-bottom: 0px;
+    mask-image:
+      linear-gradient(to bottom, transparent, black var(--list-fade-top), black calc(100% - var(--list-fade-bottom)), transparent),
+      linear-gradient(black, black);
+    mask-size: calc(100% - var(--mail-list-fade-scrollbar)) 100%, var(--mail-list-fade-scrollbar) 100%;
+    mask-position: left top, right top;
+    mask-repeat: no-repeat;
+    transition: --list-fade-top 220ms ease, --list-fade-bottom 220ms ease;
+  }
+  .message-list.fade-top :global(.fast-list) {
+    --list-fade-top: var(--mail-list-fade);
+  }
+  .message-list.fade-bottom :global(.fast-list) {
+    --list-fade-bottom: var(--mail-list-fade);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .message-list :global(.fast-list) {
+      transition: none;
+    }
   }
   :global(.ui-density-extra-compact) .message-list {
     --mail-list-table-row-height: 22px;

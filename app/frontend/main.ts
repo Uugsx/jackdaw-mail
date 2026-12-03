@@ -1,4 +1,6 @@
 import './app.css';
+import './ledger.css';
+import './pencil.css';
 import './icon-motion.css';
 import { loadUILocale } from '../l10n/l10n';
 

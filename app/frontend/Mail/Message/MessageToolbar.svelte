@@ -14,9 +14,10 @@
   <hbox class="reply">
     <Button
       icon={ReplyIcon}
-      iconSize="22px"
-      iconOnly
-      label={$t`Reply to author`}
+      iconSize={ledgerCaptions ? "16px" : "22px"}
+      iconOnly={!ledgerCaptions}
+      label={ledgerCaptions ? $t`Reply` : $t`Reply to author`}
+      tooltip={ledgerCaptions ? $t`Reply to author` : null}
       onClick={reply}
       plain
       />
@@ -25,9 +26,10 @@
     <hbox class="reply-all">
       <Button
         icon={ReplyAllIcon}
-        iconSize="22px"
-        iconOnly
-        label={$t`Reply to all`}
+        iconSize={ledgerCaptions ? "16px" : "22px"}
+        iconOnly={!ledgerCaptions}
+        label={ledgerCaptions ? $t`All *=> Reply to all, short button caption` : $t`Reply to all`}
+        tooltip={ledgerCaptions ? $t`Reply to all` : null}
         onClick={replyAll}
         plain
         />
@@ -36,9 +38,10 @@
   <hbox class="forward">
     <Button
       icon={ForwardIcon}
-      iconSize="22px"
-      iconOnly
-      label={$t`Forward *=> Send this message to somebody else`}
+      iconSize={ledgerCaptions ? "16px" : "22px"}
+      iconOnly={!ledgerCaptions}
+      label={ledgerCaptions ? $t`Forward *=> Short button caption` : $t`Forward *=> Send this message to somebody else`}
+      tooltip={ledgerCaptions ? $t`Forward *=> Send this message to somebody else` : null}
       onClick={forward}
       plain
       />
@@ -195,6 +198,7 @@ import { requestNoteEdit } from "../../../logic/Mail/MessageNotes/MessageNotes";
   import { appGlobal } from "../../../logic/app";
   import { computeCanReplyAll, subscribeCanReplyAll } from "../canReplyAll";
   import { onDestroy } from "svelte";
+  import { interfaceStyleSetting, normalizeInterfaceStyle } from "../../Settings/Global/ledgerStyle";
 
   export let message: EMail;
   export let onReply: (() => void | Promise<void>) | null = null;
@@ -204,6 +208,8 @@ import { requestNoteEdit } from "../../../logic/Mail/MessageNotes/MessageNotes";
   $: translationAvailable = isMailTranslationAvailable($translationEngineSetting.value);
   $: translation = getMessageTranslation(message);
   $: translatedShown = $translation.status == "translated" && !$translation.showOriginal;
+  /** «Журнал» и «Карандаш»: у «Ответить», «Всем», «Переслать» видны подписи; остальное — тихие значки */
+  $: ledgerCaptions = normalizeInterfaceStyle($interfaceStyleSetting.value) != "classic" && !$appGlobal.isSmall;
 
   let replyAllRev = 0;
   let replyAllUnsub: (() => void) | null = null;
