@@ -61,8 +61,11 @@
   import {
     isMailListSortColumn,
     mailListColumnDefs,
+    mailListColumnsSetting,
+    mailListResizeTarget,
     mailListSortColumn,
     moveMailListColumnBefore,
+    normalizeMailListColumnPrefs,
     setMailListColumnWidth,
     updateMailListColumns,
     type MailListColumnId,
@@ -199,13 +202,16 @@
     event.preventDefault();
     event.stopPropagation();
     let handle = event.currentTarget as HTMLElement;
-    let cell = handle.parentElement;
-    if (!cell) {
+    let target = resizeTarget(handle, id);
+    if (!target) {
       return;
     }
+    let { cell, inverse } = target;
+    id = target.id;
     let startX = event.clientX;
     let startWidth = cell.getBoundingClientRect().width;
-    let rtl = getComputedStyle(cell).direction == "rtl";
+    // Край темы двигает соседний столбец справа: он сужается, когда край идёт вправо
+    let rtl = (getComputedStyle(cell).direction == "rtl") != inverse;
     let frame: number | null = null;
     let pendingWidth = startWidth;
     resizing = true;
@@ -250,21 +256,36 @@
     if (event.key != "ArrowLeft" && event.key != "ArrowRight") {
       return;
     }
-    let cell = (event.currentTarget as HTMLElement).parentElement;
-    if (!cell) {
+    let target = resizeTarget(event.currentTarget as HTMLElement, id);
+    if (!target) {
       return;
     }
+    let { cell, inverse } = target;
+    id = target.id;
     event.preventDefault();
     event.stopPropagation();
-    let rtl = getComputedStyle(cell).direction == "rtl";
+    let rtl = (getComputedStyle(cell).direction == "rtl") != inverse;
     let step = event.shiftKey ? kKeyStepLarge : kKeyStep;
     let direction = (event.key == "ArrowRight") != rtl ? 1 : -1;
     let width = cell.getBoundingClientRect().width + direction * step;
     updateMailListColumns(prefs => setMailListColumnWidth(prefs, id, width));
   }
 
+  /** Ячейка заголовка, ширину которой меняет край столбца `id` (см. mailListResizeTarget) */
+  function resizeTarget(handle: HTMLElement, id: MailListColumnId):
+    { id: MailListColumnId, cell: HTMLElement, inverse: boolean } | null {
+    let own = handle.parentElement;
+    if (!own) {
+      return null;
+    }
+    let target = mailListResizeTarget(normalizeMailListColumnPrefs(mailListColumnsSetting.value), columns, id);
+    let index = columns.indexOf(target.id);
+    let cell = target.id == id ? own : own.parentElement?.children[index] as HTMLElement | undefined;
+    return cell ? { id: target.id, cell, inverse: target.inverse } : { id, cell: own, inverse: false };
+  }
+
   function resetWidth(id: MailListColumnId) {
-    updateMailListColumns(prefs => setMailListColumnWidth(prefs, id, null));
+    updateMailListColumns(prefs => setMailListColumnWidth(prefs, mailListResizeTarget(prefs, columns, id).id, null));
   }
 </script>
 
