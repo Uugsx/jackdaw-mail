@@ -187,7 +187,8 @@
   /* Письмо — на светлом «листе», как в макете; тело письма берёт фон из --main-bg */
   --main-bg: var(--ledger-surface);
   background: var(--ledger-surface) !important;
-  border-left: 1px solid var(--ledger-line) !important;
+  /* Без рамки слева: у списка писем и так есть край, вторая линия выглядела лишней */
+  border-inline-start: 0 !important;
 }
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-display-pane :is(.message-display, .message-header) {
   background: var(--ledger-surface);
@@ -333,6 +334,12 @@
   font-weight: 600;
 }
 
+/* Строка аккаунта выбрана вместе с папкой — заливка только у папки, иначе блоки слипаются */
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .account-row.selected {
+  background: transparent;
+  color: var(--ledger-ink);
+}
+
 /* Категории в колонке таблицы — от левого края ячейки, как текст соседних колонок;
  * сколько поместится, считает MessageTags.svelte по ширине ячейки */
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .t-categories .message-tags .content {
@@ -413,4 +420,12 @@
 }
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .button:hover {
   background: var(--ledger-hover);
+}
+
+/* Широкая шапка письма: кнопки действий у правого края, как в обычном оформлении */
+@container message-header (min-width: 901px) {
+  :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .identity-row .message-actions,
+  :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .message-actions .buttons {
+    justify-content: flex-end;
+  }
 }
