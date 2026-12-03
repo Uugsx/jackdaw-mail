@@ -130,7 +130,6 @@
   import { categoriesLoaded } from "../Settings/SettingsCategories";
   import { applyColors } from "../Settings/Global/AppThemeColors";
   import { applyThemeAttribute } from "../Settings/Global/themeAttribute";
-  import { applyGlassAttribute, applyGlassNativeAttribute, glassSupported, liquidGlassSetting, normalizeLiquidGlass } from "../Settings/Global/liquidGlass";
   import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../Settings/Global/ledgerStyle";
   import PencilFilter from "../Shared/PencilFilter.svelte";
   import AppBar from "../AppsBar/AppBar.svelte";
@@ -363,20 +362,6 @@
   // Оформление «Журнал» (data-style="ledger") — поверх любой темы, по умолчанию выключено
   $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
   $: applyStyleAttribute(interfaceStyle);
-  $: changeGlass(normalizeLiquidGlass($liquidGlassSetting.value));
-  async function changeGlass(on: boolean) {
-    applyGlassAttribute(on);
-    on = on && glassSupported();
-    if (!appGlobal?.remoteApp?.setGlass) {
-      return;
-    }
-    try {
-      // На macOS окно получает нативную полупрозрачность; иначе стекло рисует только CSS.
-      applyGlassNativeAttribute(on && await appGlobal.remoteApp.setGlass(on));
-    } catch (ex) {
-      applyGlassNativeAttribute(false);
-    }
-  }
   let colorsSetting = getLocalStorage("appearance.colors", {});
   // Читаем актуальное значение при каждом уведомлении. Реактивная запись
   // `$colorsSetting.value` могла повторно применить старый набор цветов после

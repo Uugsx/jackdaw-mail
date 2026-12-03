@@ -77,9 +77,7 @@
   --chat-bubble-outgoing-bg: #FEF3DC;
   --chat-bubble-outgoing-fg: inherit;
 
-  /* Liquid glass surfaces (iOS / macOS style) */
-  --glass-blur: 0px;
-  --glass-saturate: 100%;
+  /* Поверхности панелей */
   --glass-bg: rgba(255, 255, 255, 0.78);
   --glass-bg-elevated: rgba(255, 255, 255, 0.92);
   --glass-bg-subtle: rgba(255, 255, 255, 0.58);
@@ -157,7 +155,7 @@
     --chat-bubble-outgoing-bg: #3D2E14;
     --chat-bubble-outgoing-fg: #E5E7EB;
 
-    --glass-bg: rgba(22, 28, 36, 0.72);
+  --glass-bg: rgba(22, 28, 36, 0.72);
     --glass-bg-elevated: rgba(28, 34, 44, 0.84);
     --glass-bg-subtle: rgba(18, 24, 32, 0.52);
     --glass-border: rgba(255, 255, 255, 0.16);
@@ -505,7 +503,7 @@ a:hover {
   background: var(--main-bg);
 }
 
-/* Jackdaw desktop: warm surfaces + liquid glass (all apps).
+/* Jackdaw desktop: warm surfaces (all apps).
  * Палитра — и у отдельных окон письма и черновика (.standalone-window): у них нет .main-window. */
 .main-window:not(.mobile),
 .standalone-window {
@@ -620,7 +618,7 @@ a:hover {
     --toolbar-control-border: #434546;
     --toolbar-control-fg: #EEEAE3;
     --danger-fg: #E17B65;
-    --glass-bg: #1A1C1E;
+  --glass-bg: #1A1C1E;
     --glass-bg-elevated: #202224;
     --glass-bg-subtle: #121416;
     --glass-border: #3A3D3F;
@@ -690,7 +688,7 @@ a:hover {
     --chat-bubble-incoming-fg: #EDEDED;
     --chat-bubble-outgoing-bg: #555555;
     --chat-bubble-outgoing-fg: #FFFFFF;
-    --glass-bg: #2B2B2B;
+  --glass-bg: #2B2B2B;
     --glass-bg-elevated: #353535;
     --glass-bg-subtle: #242424;
     --glass-border: #4A4A4A;
@@ -783,12 +781,6 @@ a:hover {
   }
 }
 
-/* Liquid glass panels */
-.main-window:not(.mobile) .app-bar,
-.main-window:not(.mobile) .window-header {
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-}
 .main-window:not(.mobile) .content-shell {
   /* Solid surface: nested backdrop-filter caused blur/focus glitches on macOS */
   background: var(--glass-bg-elevated);
@@ -820,8 +812,6 @@ a:hover {
   border: 1px solid var(--glass-border);
   border-radius: var(--border-radius);
   background: var(--glass-bg-elevated);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   box-shadow:
     var(--glass-highlight),
     0 0 0 1px rgba(var(--shadow-color), 0.08),

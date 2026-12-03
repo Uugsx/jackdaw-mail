@@ -1,5 +1,4 @@
 import './app.css';
-import './liquid-glass.css';
 import './ledger.css';
 import './pencil.css';
 import './icon-motion.css';

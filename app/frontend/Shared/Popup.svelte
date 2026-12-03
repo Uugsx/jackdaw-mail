@@ -354,8 +354,6 @@
     z-index: 10000;
     isolation: isolate;
     background: var(--glass-bg-elevated);
-    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     color: var(--main-fg, var(--fg));
     padding: 0;
     border-radius: var(--border-radius);
