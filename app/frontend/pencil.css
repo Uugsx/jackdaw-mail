@@ -7,6 +7,7 @@
  * значки с лёгкой «рисованной» неровностью (фильтр #jd-pencil в MainWindow.svelte).
  * Контраст текста к фону — не ниже WCAG AA (4,5:1) во всех темах. */
 @import "./asset/font/pencil/pencil-fonts.css";
+@import "./pencil-icons.css";
 
 /* ---------- Палитра ---------- */
 
@@ -202,4 +203,228 @@
 :root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button:hover {
   background: none;
   color: var(--ledger-accent);
+}
+
+/* ======================================================================
+ * Свои формы элементов: «нарисованные от руки» контуры, линейка вместо рамок,
+ * маркер вместо заливки. Только под data-style="pencil".
+ * ====================================================================== */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) {
+  /* неровный «вырезанный» контур: углы разные, как у обведённого от руки */
+  --pk-wobble: 9px 3px 8px 4px / 4px 8px 3px 9px;
+  --pk-wobble-s: 6px 2px 5px 3px / 3px 5px 2px 6px;
+  --pk-shadow: 2px 2px 0 var(--ledger-line-strong);
+}
+
+/* ---------- Кнопки ---------- */
+
+/* Обычная кнопка: контур чернилами без заливки, при наведении — маркер */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button.button:not(.plain):not(.selected) {
+  background: transparent;
+  border: 1.4px solid var(--ledger-ink2);
+  border-radius: var(--pk-wobble);
+  box-shadow: none;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button.button:not(.plain):not(.selected):not(.disabled):hover {
+  background: var(--pencil-marker);
+  color: var(--ledger-ink);
+  border-color: var(--ledger-accent);
+  box-shadow: var(--pk-shadow);
+}
+/* Главная кнопка: чернильная заливка, как закрашенная ручкой */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button.button.filled {
+  background: var(--ledger-accent);
+  color: var(--ledger-surface);
+  border-color: var(--ledger-accent);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button.button.filled:not(.disabled):hover {
+  background: var(--ledger-accent-hover);
+  color: var(--ledger-surface);
+}
+/* Кнопки без рамки (значки): маркер, неровный контур; нажатие — «вдавлено» */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(button.button.plain, .app-button, .quick-folder, .folder-pane-toggle) {
+  border-radius: var(--pk-wobble-s);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button.button.plain:not(.disabled):hover {
+  background: var(--pencil-marker);
+  color: var(--ledger-ink);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button:not(.disabled):active {
+  transform: translate(1px, 1px) !important;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) button:focus-visible {
+  outline: 1.5px dashed var(--ledger-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Поля ввода и списки: строка на линейке ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select:not([multiple])
+) {
+  background-color: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--ledger-ink3);
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--ledger-serif);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select
+):focus {
+  border-bottom: 2px solid var(--ledger-accent);
+  background-color: var(--pencil-marker);
+  box-shadow: none;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input::placeholder {
+  font-style: italic;
+}
+/* Поиск — «карандашная» линейка с подписью курсивом */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .search-field,
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .search {
+  border-radius: var(--pk-wobble-s);
+}
+
+/* Выпадающий список: линейка со стрелкой-«галочкой» чернилами */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) select:not([multiple]):not([size]) {
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* ---------- Флажки и переключатели ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"] {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  border: 1.5px solid var(--ledger-ink2);
+  border-radius: var(--pk-wobble-s);
+  background: transparent;
+  transition: none;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"]:checked {
+  border: 1.5px solid var(--ledger-accent);
+  background: transparent;
+}
+/* «Галочка» поверх пустой клетки — штрих чернилами, вылезающий за границу */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: -4px -3px 0 0;
+  background: var(--ledger-accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13 C6.5 15 8 16.6 9.6 19 C12.6 12.6 16 8 21.4 4.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13 C6.5 15 8 16.6 9.6 19 C12.6 12.6 16 8 21.4 4.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"].indetermined {
+  border: 1.5px solid var(--ledger-ink2);
+  background: repeating-linear-gradient(135deg, transparent 0 3px, var(--ledger-ink2) 3px 4px);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) input[type="radio"] {
+  accent-color: var(--ledger-accent);
+}
+
+/* Переключатель: дорожка-контур и круглая «печать» чернилами */
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .checkbox .knob-wrapper {
+  height: 18px;
+  width: 34px;
+  min-width: 34px;
+  background: transparent;
+  border: 1.5px solid var(--ledger-ink2);
+  border-radius: var(--pk-wobble);
+  box-sizing: border-box;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.on .knob-wrapper {
+  border-color: var(--ledger-accent);
+  background: var(--pencil-marker);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .checkbox .knob {
+  top: 2px;
+  height: 11px;
+  width: 11px;
+  background: var(--ledger-ink2);
+  box-shadow: none;
+  border-radius: 50% 45% 50% 48%;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.on .knob {
+  right: 2px;
+  background: var(--ledger-accent);
+  box-shadow: none;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.off:not(.allowIndetermined) .knob {
+  left: 2px;
+  background: var(--ledger-ink2);
+  box-shadow: none;
+}
+
+/* ---------- Переключатели-вкладки (плотность, оформление) ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .density-options {
+  background: transparent;
+  border: none;
+  border-bottom: 1.5px solid var(--ledger-line-strong);
+  border-radius: 0;
+  padding: 0;
+  gap: 4px;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .density-options button {
+  background: transparent;
+  border: none;
+  border-radius: var(--pk-wobble-s) var(--pk-wobble-s) 0 0;
+  color: var(--ledger-ink2);
+  font-family: var(--ledger-serif);
+  box-shadow: none;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .density-options button.active {
+  background: var(--pencil-marker);
+  color: var(--ledger-accent);
+  font-weight: 500;
+  box-shadow: inset 0 -2px 0 var(--ledger-accent);
+}
+
+/* ---------- Меню и всплывающие панели: листок с «приколотой» тенью ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup, .context-menu) {
+  background: var(--ledger-surface);
+  border: 1.4px solid var(--ledger-ink2);
+  border-radius: var(--pk-wobble);
+  box-shadow: 3px 3px 0 var(--ledger-line-strong);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup) .menuitem {
+  border-radius: var(--pk-wobble-s);
+  font-family: var(--ledger-serif);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup) .menuitem:hover:not(.disabled) {
+  background: var(--pencil-marker);
+  color: var(--ledger-ink);
+}
+
+/* ---------- Разделители — пунктир карандаша ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) hr {
+  border: none;
+  border-top: 1.5px dashed var(--ledger-line-strong);
+  background: none;
+  height: 0;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
+  border-bottom-style: dashed;
+}
+
+/* ---------- Ритм: список — «тетрадные» строки, левая панель — свободнее ---------- */
+
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
+  padding-block: 7px;
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.folder, .quick-folder, .smart-view) {
+  border-radius: var(--pk-wobble-s);
+}
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .selected {
+  box-shadow: inset 0 -2px 0 var(--ledger-accent);
+  border-radius: var(--pk-wobble-s);
 }
