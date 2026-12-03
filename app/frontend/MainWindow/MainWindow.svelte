@@ -31,15 +31,7 @@
   class:ui-density-normal={uiDensity == "normal"}
   class:ui-density-large={uiDensity == "large"}
   on:pointerdown={onMainWindowPointerDown}>
-  {#if interfaceStyle == "pencil"}
-    <!-- «Карандаш»: лёгкая неровность линий значков, как от руки (pencil.css) -->
-    <svg class="pencil-filter" width="0" height="0" aria-hidden="true" focusable="false">
-      <filter id="jd-pencil" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="1" seed="7" result="grain" />
-        <feDisplacementMap in="SourceGraphic" in2="grain" scale="0.9" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </svg>
-  {/if}
+  <PencilFilter style={interfaceStyle} />
   {#if !appGlobal.isMobile}
     <WindowHeader selectedApp={$selectedApp} />
   {/if}
@@ -140,6 +132,7 @@
   import { applyThemeAttribute } from "../Settings/Global/themeAttribute";
   import { applyGlassAttribute, applyGlassNativeAttribute, glassSupported, liquidGlassSetting, normalizeLiquidGlass } from "../Settings/Global/liquidGlass";
   import { applyStyleAttribute, interfaceStyleSetting, normalizeInterfaceStyle } from "../Settings/Global/ledgerStyle";
+  import PencilFilter from "../Shared/PencilFilter.svelte";
   import AppBar from "../AppsBar/AppBar.svelte";
   import AppContentRoutes from "../AppsBar/AppContentRoutes.svelte";
   import NotificationBar from "./NotificationBar.svelte";

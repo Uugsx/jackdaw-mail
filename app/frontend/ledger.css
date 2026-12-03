@@ -66,7 +66,7 @@
 
 /* Токены приложения — из палитры «Журнала». Селектор того же веса, что у тем в app.css,
  * и стоит позже, поэтому перекрывает их; свои цвета из «Настройки → Цвета» (инлайн) сильнее. */
-:root[data-style] .main-window:not(.mobile),
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window),
 :root[data-style] .standalone-window {
   --bg: var(--ledger-bg);
   --fg: var(--ledger-ink);
@@ -127,7 +127,7 @@
   --tooltip-border: var(--ledger-line-strong);
   font-family: var(--ledger-sans);
 }
-:root[data-style] .main-window:not(.mobile) *::selection {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) *::selection {
   background-color: color-mix(in srgb, var(--ledger-accent) 28%, transparent);
   color: inherit;
 }
@@ -136,33 +136,33 @@
  * Здесь !important: «острова» заданы в компонентах длинными селекторами
  * (MailApp.svelte, AppBar.svelte), а «Журнал» должен перекрыть их целиком. */
 
-:root[data-style] .main-window:not(.mobile) .app-bar-shell {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .app-bar-shell {
   padding: 0 !important;
 }
-:root[data-style] .main-window:not(.mobile) :is(.app-bar, .folder-pane, .mail-main, .widget-rail, .content-shell, .mail-app-root) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) :is(.app-bar, .folder-pane, .mail-main, .widget-rail, .content-shell, .mail-app-root) {
   margin: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
-:root[data-style] .main-window:not(.mobile) :is(.app-bar, .folder-pane, .mail-main, .widget-rail) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) :is(.app-bar, .folder-pane, .mail-main, .widget-rail) {
   border: 0 !important;
   background: var(--ledger-bg) !important;
 }
-:root[data-style] .main-window:not(.mobile) :is(.app-bar, .folder-pane) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) :is(.app-bar, .folder-pane) {
   border-right: 1px solid var(--ledger-line) !important;
 }
-:root[data-style] .main-window:not(.mobile) .widget-rail {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .widget-rail {
   border-left: 1px solid var(--ledger-line) !important;
 }
-:root[data-style] .main-window:not(.mobile) .content-shell {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .content-shell {
   border: 0 !important;
 }
-:root[data-style] .main-window:not(.mobile) .widget-sidebar {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .widget-sidebar {
   padding: 0 !important;
   gap: 0 !important;
 }
 /* Раскрытая панель виджетов (контроль ответов, календарь, чат) — колонка, а не карточка */
-:root[data-style] .main-window:not(.mobile) .widget-panel:not(.collapsed) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .widget-panel:not(.collapsed) {
   margin: 0 !important;
   border: 0 !important;
   border-left: 1px solid var(--ledger-line) !important;
@@ -171,32 +171,40 @@
   background: var(--ledger-bg) !important;
 }
 /* Полосы перетаскивания остаются (за них тянут), но не рисуют вторую линию */
-:root[data-style] .main-window:not(.mobile) .splitter-bar:not(:hover) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .splitter-bar:not(:hover) {
   background: transparent !important;
 }
-:root[data-style] .main-window:not(.mobile) .window-header {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .window-header {
   border-bottom: 1px solid var(--ledger-line);
 }
-:root[data-style] .main-window:not(.mobile) .mail-toolbar {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-toolbar {
   border-bottom: 1px solid var(--ledger-line);
 }
-:root[data-style] .main-window:not(.mobile) .message-list-pane {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list-pane {
   background: var(--ledger-bg) !important;
 }
-:root[data-style] .main-window:not(.mobile) .message-display-pane {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-display-pane {
   /* Письмо — на светлом «листе», как в макете; тело письма берёт фон из --main-bg */
   --main-bg: var(--ledger-surface);
   background: var(--ledger-surface) !important;
   border-left: 1px solid var(--ledger-line) !important;
 }
-:root[data-style] .main-window:not(.mobile) .message-display-pane :is(.message-display, .message-header) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-display-pane :is(.message-display, .message-header) {
+  background: var(--ledger-surface);
+}
+/* Отдельные окна письма и черновика — тот же «лист», что панель письма */
+:root[data-style] .standalone-window {
+  --main-bg: var(--ledger-surface);
+  background: var(--ledger-surface) !important;
+}
+:root[data-style] .standalone-window :is(.message-display, .message-header) {
   background: var(--ledger-surface);
 }
 
 /* ---------- Типографика ---------- */
 
 /* Время, счётчики, размеры — моноширинный */
-:root[data-style] .main-window:not(.mobile) :is(
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) :is(
   .message-list .message .date,
   .message-list .message .action-date,
   .message-list .t-date,
@@ -210,9 +218,9 @@
   font-family: var(--ledger-mono);
   font-variant-numeric: tabular-nums;
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message .date,
-:root[data-style] .main-window:not(.mobile) .folder-header .msg-count,
-:root[data-style] .main-window:not(.mobile) .mail-list-topic-separator .count {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message .date,
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .folder-header .msg-count,
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator .count {
   font-size: 11px;
   font-weight: 400;
   color: var(--ledger-ink3);
@@ -220,7 +228,7 @@
 }
 
 /* Счётчики папок — без пилюли, акцентом только непрочитанное */
-:root[data-style] .main-window:not(.mobile) .mail-folder-count {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-folder-count {
   background: none;
   padding: 0 2px;
   min-width: 0;
@@ -230,7 +238,7 @@
 }
 
 /* Тема открытого письма — Newsreader */
-:root[data-style] .main-window:not(.mobile) .message-header .subject-line .subject {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .subject-line .subject {
   font-family: var(--ledger-serif);
   font-size: 22px;
   font-weight: 600;
@@ -239,14 +247,14 @@
 }
 
 /* Заголовки групп дат — мелкие прописные с разрядкой, без плашки */
-:root[data-style] .main-window:not(.mobile) .mail-list-topic-separator {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator {
   background: var(--ledger-bg);
   border-top: 0;
   border-bottom: 1px solid var(--ledger-line);
   color: var(--ledger-ink3);
 }
-:root[data-style] .main-window:not(.mobile) .mail-list-topic-separator .label,
-:root[data-style] .main-window:not(.mobile) .mail-list-topic-separator .prefix {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator .label,
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator .prefix {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -255,7 +263,7 @@
 }
 
 /* Заголовки разделов панели папок */
-:root[data-style] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.section-label, .smart-views-header) {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -266,60 +274,60 @@
 /* ---------- Список писем ---------- */
 
 /* Строки без заливки: и непрочитанные, и прочитанные — на общем фоне, делит линия */
-:root[data-style] .main-window:not(.mobile) .message-list .message {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
   background: var(--ledger-bg);
   color: var(--ledger-ink);
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message:hover {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message:hover {
   background: var(--ledger-hover);
 }
 /* Непрочитанное — жирный и точка, без цветной темы */
-:root[data-style] .main-window:not(.mobile) .message-list .message.unread :is(.subject, .contact) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread :is(.subject, .contact) {
   color: var(--ledger-ink);
   font-weight: 600;
 }
 /* Табличный вид: те же правила для ячеек */
-:root[data-style] .main-window:not(.mobile) .message-list .message.unread :is(.t-from, .t-subject, .t-date, .t-size, .t-folder) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread :is(.t-from, .t-subject, .t-date, .t-size, .t-folder) {
   color: var(--ledger-ink);
   font-weight: 600;
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message :is(.t-date, .t-size) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message :is(.t-date, .t-size) {
   font-size: 12px;
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message .t-status.unread :is(svg, svg *) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message .t-status.unread :is(svg, svg *) {
   color: var(--ledger-accent);
   fill: var(--ledger-accent);
   stroke: var(--ledger-accent);
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message:not(.unread) .subject {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message:not(.unread) .subject {
   color: var(--ledger-ink2);
 }
-:root[data-style] .main-window:not(.mobile) .message-list .message .unread-dot.unread :is(svg, svg *) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message .unread-dot.unread :is(svg, svg *) {
   color: var(--ledger-accent);
   fill: var(--ledger-accent);
   stroke: var(--ledger-accent);
 }
 /* Выбор — тон и тонкая черта акцента слева */
-:root[data-style] .main-window:not(.mobile) .message-list .row.selected .message,
-:root[data-style] .main-window:not(.mobile) .message-list .message.selected {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .row.selected .message,
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.selected {
   background: var(--ledger-sel);
   color: var(--ledger-ink);
   box-shadow: inset 2px 0 0 var(--ledger-accent);
 }
-:root[data-style] .main-window:not(.mobile) .message-list .row.selected .message :is(.subject, .contact, .date) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .row.selected .message :is(.subject, .contact, .date) {
   color: var(--ledger-ink);
 }
 /* «Ждёт ответа» — акцент */
-:root[data-style] .main-window:not(.mobile) .message-list .reply-reminder {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .reply-reminder {
   color: var(--ledger-accent);
   font-weight: 500;
 }
 
 /* Выбранная папка и пункты боковой панели — тон без заливки акцентом */
-:root[data-style] .main-window:not(.mobile) .folder-pane :is(.quick-folder, .smart-view) {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.quick-folder, .smart-view) {
   border-color: transparent;
 }
-:root[data-style] .main-window:not(.mobile) .folder-pane .selected {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .selected {
   background: var(--ledger-sel);
   color: var(--ledger-ink);
   font-weight: 600;
@@ -327,36 +335,36 @@
 
 /* Категории в колонке таблицы — от левого края ячейки, как текст соседних колонок;
  * сколько поместится, считает MessageTags.svelte по ширине ячейки */
-:root[data-style] .main-window:not(.mobile) .t-categories .message-tags .content {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .t-categories .message-tags .content {
   margin-inline-start: 0;
 }
-:root[data-style] .main-window:not(.mobile) .message-tags .ledger-tag:last-of-type {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-tags .ledger-tag:last-of-type {
   flex-shrink: 1;
 }
 
 /* Шапка письма: отправитель не уступает место подписям и категориям — они
  * переносятся на следующую строку, когда тесно (узкая панель, много категорий) */
-:root[data-style] .main-window:not(.mobile) .message-header .identity-row .sender {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .identity-row .sender {
   flex: 0 0 auto;
   max-width: 50%;
 }
-:root[data-style] .main-window:not(.mobile) .message-header .identity-row .message-actions {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .identity-row .message-actions {
   /* рядом есть распорка с flex-grow: 1 — забираем почти всё свободное место себе */
   flex: 1000 1 0;
   min-width: 0;
 }
-:root[data-style] .main-window:not(.mobile) .message-header .message-actions .buttons {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .message-actions .buttons {
   flex-wrap: wrap;
   min-width: 0;
 }
-:root[data-style] .main-window:not(.mobile) .message-header .message-actions .tags,
-:root[data-style] .main-window:not(.mobile) .message-header .message-actions .tags > * {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .message-actions .tags,
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .message-actions .tags > * {
   min-width: 0;
   max-width: 100%;
 }
 
 /* Категории в шапке письма — тоже квадрат цвета и название, без цветной плашки */
-:root[data-style] .main-window:not(.mobile) .message-header .tags .tag {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .tags .tag {
   background: none;
   color: var(--ledger-ink2);
   border-color: transparent;
@@ -365,10 +373,10 @@
   gap: 4px;
   flex: 0 0 auto;
 }
-:root[data-style] .main-window:not(.mobile) .message-header .tags .tag .buttons-right button {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .tags .tag .buttons-right button {
   margin-inline: 0;
 }
-:root[data-style] .main-window:not(.mobile) .message-header .tags .tag::before {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .tags .tag::before {
   content: "";
   flex: 0 0 auto;
   width: 7px;
@@ -379,7 +387,7 @@
 
 /* ---------- Панель письма: подписи у трёх главных действий, остальное — тихие значки ---------- */
 
-:root[data-style] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button {
   width: auto;
   height: 28px;
   padding: 0 10px;
@@ -389,20 +397,20 @@
   font-weight: 500;
   color: var(--ledger-ink);
 }
-:root[data-style] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .gap {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .gap {
   display: none;
 }
-:root[data-style] .main-window:not(.mobile) .message-actions .buttons > .forward {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > .forward {
   margin-inline-end: 8px;
   padding-inline-end: 8px;
   border-inline-end: 1px solid var(--ledger-line);
 }
-:root[data-style] .main-window:not(.mobile) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button {
   color: var(--ledger-ink3);
 }
-:root[data-style] .main-window:not(.mobile) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button:hover {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button:hover {
   color: var(--ledger-ink);
 }
-:root[data-style] .main-window:not(.mobile) .message-actions .button:hover {
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-actions .button:hover {
   background: var(--ledger-hover);
 }

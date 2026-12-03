@@ -70,13 +70,13 @@
   }
 }
 
-:root[data-style="pencil"] .main-window:not(.mobile) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) {
   --border-radius: 3px;
 }
 
 /* ---------- Значки: тоньше и с лёгкой неровностью карандаша ---------- */
 
-:root[data-style="pencil"] .main-window:not(.mobile) svg.lucide-icon {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) svg.lucide-icon {
   stroke-width: 1.4;
   filter: url(#jd-pencil);
 }
@@ -84,7 +84,7 @@
 /* ---------- Типографика ---------- */
 
 /* Время и счётчики — Literata с ровными цифрами, а не моноширинный */
-:root[data-style="pencil"] .main-window:not(.mobile) :is(
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) :is(
   .message-list .message .date,
   .message-list .t-date,
   .message-list .t-size,
@@ -99,25 +99,25 @@
 }
 
 /* Темы писем в списке и в таблице — с засечками */
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list :is(.subject, .t-subject) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list :is(.subject, .t-subject) {
   font-family: var(--ledger-serif);
   font-size: 14.5px;
   letter-spacing: 0;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list .message.unread :is(.subject, .t-subject) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread :is(.subject, .t-subject) {
   font-weight: 500;
 }
 
 /* Тема открытого письма */
-:root[data-style="pencil"] .main-window:not(.mobile) .message-header .subject-line .subject {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-header .subject-line .subject {
   font-size: 24px;
   font-weight: 500;
   letter-spacing: 0;
 }
 
 /* Заголовки групп дат и разделов папок — курсив с засечками, строчными, как в тетради */
-:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator :is(.label, .prefix),
-:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator :is(.label, .prefix),
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.section-label, .smart-views-header) {
   font-family: var(--ledger-serif);
   font-style: italic;
   font-weight: 400;
@@ -125,22 +125,22 @@
   letter-spacing: 0;
   text-transform: none;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator :is(.label, .prefix) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator :is(.label, .prefix) {
   color: var(--ledger-ink2);
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.section-label, .smart-views-header) {
   color: var(--ledger-ink);
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .mail-list-topic-separator .count {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .mail-list-topic-separator .count {
   font-style: italic;
 }
 
 /* ---------- Список: линованная тетрадь с полем ---------- */
 
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list-pane {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list-pane {
   position: relative;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list-pane::after {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list-pane::after {
   content: "";
   position: absolute;
   top: 0;
@@ -152,33 +152,33 @@
   z-index: 2;
 }
 /* Выбор — тон чернил без черты слева */
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list .row.selected .message,
-:root[data-style="pencil"] .main-window:not(.mobile) .message-list .message.selected {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .row.selected .message,
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.selected {
   box-shadow: none;
 }
 
 /* Выбранная папка — как выделенная маркером, текст чернилами */
-:root[data-style="pencil"] .main-window:not(.mobile) .folder-pane .selected {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .selected {
   background: var(--pencil-marker);
   color: var(--ledger-accent);
 }
 
 /* ---------- Категории — волнистое подчёркивание своим цветом ---------- */
 
-:root[data-style="pencil"] .main-window:not(.mobile) .ledger-tag .ledger-square {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .ledger-tag .ledger-square {
   display: none;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .ledger-tag {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .ledger-tag {
   text-decoration: underline wavy var(--tag-color);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   overflow: visible;
   padding-bottom: 3px;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-header .tags .tag::before {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-header .tags .tag::before {
   display: none;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-header .tags .tag .name {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-header .tags .tag .name {
   text-decoration: underline wavy var(--color);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -187,19 +187,19 @@
 
 /* ---------- Действия письма — подчёркнутые подписи, главное — чернилами ---------- */
 
-:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .label {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .label {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   text-decoration-color: var(--ledger-line-strong);
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > .reply .button {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > .reply .button {
   color: var(--ledger-accent);
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > .reply .button .label {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > .reply .button .label {
   text-decoration-color: currentColor;
 }
-:root[data-style="pencil"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button:hover {
+:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button:hover {
   background: none;
   color: var(--ledger-accent);
 }
