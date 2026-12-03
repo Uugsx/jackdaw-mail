@@ -459,9 +459,10 @@
   box-shadow: none;
 }
 :root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button:not(.plain):not(.selected):not(.disabled):hover {
-  background: var(--ledger-hover);
+  /* штемпель: инверсия — тушь и бумага меняются местами */
+  background: var(--ledger-ink);
   border-color: var(--ledger-ink);
-  color: var(--ledger-ink);
+  color: var(--ledger-surface);
 }
 :root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button.filled {
   background: var(--ledger-accent);
@@ -639,4 +640,28 @@
 :root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .selected {
   box-shadow: inset 2px 0 0 var(--ledger-accent);
   border-radius: 0;
+}
+
+/* Plain-кнопки значков: без заливки, подчёркивание акцентом, как отметка в графе */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button.plain:not(.disabled):hover {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--ledger-accent);
+}
+/* Строки списка: имя отправителя — прописными с разрядкой, как графа «Контрагент» */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message .contact {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* Шапка списка и панель инструментов — двойная линия-«шапка таблицы» */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .folder-header {
+  border-bottom: 3px double var(--ledger-ink3);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
+  border-bottom: 1px solid var(--ledger-line);
+}
+/* Панели разделены сплошной линией тушью, без теней и скруглений */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.folder-pane, .message-list-pane, .reading-pane) {
+  border-color: var(--ledger-ink3);
+  box-shadow: none;
 }
