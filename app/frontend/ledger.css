@@ -193,6 +193,13 @@
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-display-pane :is(.message-display, .message-header) {
   background: var(--ledger-surface);
 }
+/* Шапка письма: цвета берём у палитры, а не у светлого «читателя» письма (иначе тёмный текст на тёмном) */
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-display-pane .message-header {
+  --message-viewer-fg: var(--ledger-ink);
+  --message-viewer-bg: var(--ledger-surface);
+  --main-fg: var(--ledger-ink);
+  color: var(--ledger-ink);
+}
 /* Отдельные окна письма и черновика — тот же «лист», что панель письма */
 :root[data-style] .standalone-window {
   --main-bg: var(--ledger-surface);
@@ -307,6 +314,15 @@
   color: var(--ledger-accent);
   fill: var(--ledger-accent);
   stroke: var(--ledger-accent);
+}
+/* Непрочитанное заметно сразу: тон строки, акцентная черта слева; прочитанное приглушено */
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread {
+  background: color-mix(in srgb, var(--ledger-accent) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--ledger-accent);
+}
+:root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .message:not(.unread) :is(.t-from, .t-subject, .t-date, .t-size, .t-folder, .contact, .subject) {
+  color: var(--ledger-ink2);
+  font-weight: 400;
 }
 /* Выбор — тон и тонкая черта акцента слева */
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-list .row.selected .message,
