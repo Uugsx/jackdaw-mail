@@ -34,7 +34,7 @@
               bind:selectedMessage bind:selectedMessages />
           {/key}
         </vbox>
-        <vbox flex class="message-display-pane mail-backdrop" slot="second">
+        <vbox flex class="message-display-pane mail-backdrop" class:stacked={horizontal} slot="second">
           {#if selectedMessage}
             <MessageDisplay message={selectedMessage} />
           {:else}
@@ -163,5 +163,9 @@
   .message-display-pane {
     flex: 2 0 0;
     border-inline-start: 1px solid var(--border);
+  }
+  /* Письмо под списком: рамка только слева у нижней панели выглядит как обрывок линии */
+  .message-display-pane.stacked {
+    border-inline-start: 0;
   }
 </style>
