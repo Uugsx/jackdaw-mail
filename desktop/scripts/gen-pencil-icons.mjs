@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { ledgerGlyphs } from "./ledger-glyphs.mjs";
+import { pencilGlyphs } from "./pencil-glyphs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /* Тема: pencil (по умолчанию) — мягкий округлый штрих; ledger — строгий «чертёжный»: тоньше,
@@ -249,6 +250,11 @@ const filledRules = [];
 for (const [key, icon] of Object.entries(icons)) {
   for (const name of key.split(" ")) {
     names.push(name);
+    const sketch = theme === "pencil" ? pencilGlyphs.get(name) : undefined;
+    if (sketch) {
+      rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(sketch, false, kStroke))}; ${pre} }`);
+      continue;
+    }
     const glyph = theme === "ledger" ? ledgerGlyphs.get(name) : undefined;
     if (glyph) {
       const solid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="${glyph}"/></svg>`;
@@ -262,6 +268,13 @@ for (const [key, icon] of Object.entries(icons)) {
   }
 }
 
+if (theme === "pencil") {
+  for (const [name, d] of pencilGlyphs) {
+    if (names.includes(name)) continue;
+    names.push(name);
+    rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(d, false, kStroke))}; ${pre} }`);
+  }
+}
 if (theme === "ledger") {
   for (const [name, glyph] of ledgerGlyphs) {
     if (names.includes(name)) continue;
