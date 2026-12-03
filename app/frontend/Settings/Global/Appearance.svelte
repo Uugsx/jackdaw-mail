@@ -67,7 +67,7 @@
       </hbox>
       {#if interfaceStyle == "pencil"}
         <hbox class="density-hint font-small">{$t`Pencil: notebook paper, ink-blue accent, serif headings and thin hand-drawn icons. Works with every theme`}</hbox>
-      {:else}
+      {:else if interfaceStyle == "ledger"}
         <hbox class="density-hint font-small">{$t`Ledger: one solid surface, IBM Plex fonts and a single accent color. Works with every theme`}</hbox>
       {/if}
     </vbox>
@@ -198,7 +198,7 @@
     margin-block-end: 6px;
   }
   .dropdown {
-    margin-inline-start: -2px;
+    /* Без отрицательного сдвига: рамка списка у края группы обрезалась слева */
     margin-block-end: 8px;
   }
   .language .dropdown {

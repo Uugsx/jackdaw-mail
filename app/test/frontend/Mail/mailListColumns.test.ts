@@ -17,6 +17,7 @@ const {
   mailListColumnsSetting,
   mailListColumnDefs,
   mailListGridTemplate,
+  mailListResizeTarget,
   mailListTableFits,
   mailListSortColumn,
   mailListSortFor,
@@ -249,5 +250,17 @@ describe("столбец «Папка» для результатов поиск
     expect(nextMailListSort("date-desc", "folder")).toBe("folder");
     expect(nextMailListSort("folder", "folder")).toBe("folder-desc");
     expect(mailListSortColumn("folder-desc")).toEqual({ column: "folder", direction: "desc" });
+  });
+
+  test("край растягивающейся темы меняет ширину соседнего столбца справа", () => {
+    let prefs = defaultMailListColumnPrefs();
+    let columns = ["status", "subject", "flag", "categories", "received"] as const;
+    expect(mailListResizeTarget(prefs, [...columns], "subject")).toEqual({ id: "categories", inverse: true });
+    expect(mailListResizeTarget(prefs, [...columns], "categories")).toEqual({ id: "categories", inverse: false });
+    // Справа только значки — двигается сама тема
+    expect(mailListResizeTarget(prefs, ["subject", "flag"], "subject")).toEqual({ id: "subject", inverse: false });
+    // Тема с уже заданной шириной ведёт себя как прежде
+    let fixed = setMailListColumnWidth(prefs, "subject", 400);
+    expect(mailListResizeTarget(fixed, [...columns], "subject")).toEqual({ id: "subject", inverse: false });
   });
 });

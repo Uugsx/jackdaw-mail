@@ -677,6 +677,10 @@
     width: 100%;
     min-width: 0;
   }
+  /* В таблице метки начинаются под заголовком столбца, а не у его правого края */
+  .t-categories :global(.message-tags .content) {
+    margin-inline-start: 0;
+  }
   .t-importance :global(svg.important) {
     color: crimson;
   }
