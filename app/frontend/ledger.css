@@ -7,6 +7,7 @@
  * Правила с :root[data-style] (без значения) — общие с «Карандашом» (pencil.css):
  * он задаёт свою палитру в тех же --ledger-* и переопределяет шрифты и детали. */
 @import "./asset/font/ledger/ledger-fonts.css";
+@import "./ledger-icons.css";
 
 /* ---------- Палитра ---------- */
 
@@ -444,4 +445,223 @@
   :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .message-actions .buttons {
     justify-content: flex-end;
   }
+}
+
+/* ======================================================================
+ * Свои формы элементов: бухгалтерская книга — прямые углы, тонкие сплошные линии,
+ * квадратные флажки, переключатель-«ползунок», вкладки как графы. Только data-style="ledger".
+ * ====================================================================== */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button:not(.plain):not(.selected) {
+  background: var(--ledger-surface);
+  border: 1px solid var(--ledger-ink3);
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button:not(.plain):not(.selected):not(.disabled):hover {
+  /* штемпель: инверсия — тушь и бумага меняются местами */
+  background: var(--ledger-ink);
+  border-color: var(--ledger-ink);
+  color: var(--ledger-surface);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button.filled {
+  background: var(--ledger-accent);
+  color: var(--ledger-surface);
+  border-color: var(--ledger-accent);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button.filled:not(.disabled):hover {
+  background: var(--ledger-accent-hover);
+  border-color: var(--ledger-accent-hover);
+  color: var(--ledger-surface);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(button.button.plain, .app-button, .quick-folder, .folder-pane-toggle) {
+  border-radius: 2px;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button:focus-visible {
+  outline: 2px solid var(--ledger-accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Поля: графа в рамке ---------- */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select:not([multiple])
+) {
+  background-color: var(--ledger-surface);
+  border: 1px solid var(--ledger-line-strong);
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select
+):focus {
+  border-color: var(--ledger-accent);
+  box-shadow: inset 0 0 0 1px var(--ledger-accent);
+  background-color: var(--ledger-surface);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.search-field, .search) {
+  border-radius: 2px;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) select:not([multiple]):not([size]) {
+  cursor: pointer;
+}
+
+/* ---------- Флажки и переключатели ---------- */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"] {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  border: 1px solid var(--ledger-ink2);
+  border-radius: 1px;
+  background: var(--ledger-surface);
+  transition: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"]:checked {
+  border-color: var(--ledger-accent);
+  background: var(--ledger-accent);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: var(--ledger-surface);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 12.5 L10 17.5 L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M5 12.5 L10 17.5 L19 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) input[type="checkbox"].indetermined {
+  border-color: var(--ledger-ink2);
+  background: linear-gradient(var(--ledger-ink2), var(--ledger-ink2)) center / 8px 2px no-repeat var(--ledger-surface);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) input[type="radio"] {
+  accent-color: var(--ledger-accent);
+}
+
+/* Переключатель: прямоугольная дорожка и квадратный ползунок */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .checkbox .knob-wrapper {
+  height: 16px;
+  width: 32px;
+  min-width: 32px;
+  background: var(--ledger-surface);
+  border: 1px solid var(--ledger-ink2);
+  border-radius: 1px;
+  box-sizing: border-box;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.on .knob-wrapper {
+  border-color: var(--ledger-accent);
+  background: var(--ledger-accent);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .checkbox .knob {
+  top: 2px;
+  height: 10px;
+  width: 10px;
+  border-radius: 0;
+  background: var(--ledger-ink2);
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.on .knob {
+  right: 2px;
+  background: var(--ledger-surface);
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .checkbox.off:not(.allowIndetermined) .knob {
+  left: 2px;
+  background: var(--ledger-ink2);
+  box-shadow: none;
+}
+
+/* ---------- Переключатели-вкладки: графы таблицы ---------- */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .density-options {
+  background: transparent;
+  border: 1px solid var(--ledger-ink3);
+  border-radius: 2px;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .density-options button {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ledger-line-strong);
+  border-radius: 0;
+  color: var(--ledger-ink2);
+  font-family: var(--ledger-mono);
+  font-size: 0.85em;
+  letter-spacing: 0.02em;
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .density-options button:last-child {
+  border-right: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .density-options button.active {
+  background: var(--ledger-ink);
+  color: var(--ledger-surface);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+/* ---------- Меню и всплывающие панели: строгая плашка ---------- */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup, .context-menu) {
+  background: var(--ledger-surface);
+  border: 1px solid var(--ledger-ink3);
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup) .menuitem {
+  border-radius: 0;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup) .menuitem:hover:not(.disabled) {
+  background: var(--ledger-hover);
+  color: var(--ledger-ink);
+  box-shadow: inset 2px 0 0 var(--ledger-accent);
+}
+
+/* ---------- Разделители и ритм ---------- */
+
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) hr {
+  border: none;
+  border-top: 1px solid var(--ledger-line-strong);
+  background: none;
+  height: 0;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
+  padding-block: 5px;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane :is(.folder, .quick-folder, .smart-view) {
+  border-radius: 0;
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .folder-pane .selected {
+  box-shadow: inset 2px 0 0 var(--ledger-accent);
+  border-radius: 0;
+}
+
+/* Plain-кнопки значков: без заливки, подчёркивание акцентом, как отметка в графе */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) button.button.plain:not(.disabled):hover {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--ledger-accent);
+}
+/* Строки списка: имя отправителя — прописными с разрядкой, как графа «Контрагент» */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message .contact {
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+/* Шапка списка и панель инструментов — двойная линия-«шапка таблицы» */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .folder-header {
+  border-bottom: 3px double var(--ledger-ink3);
+}
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message {
+  border-bottom: 1px solid var(--ledger-line);
+}
+/* Панели разделены сплошной линией тушью, без теней и скруглений */
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.folder-pane, .message-list-pane, .reading-pane) {
+  border-color: var(--ledger-ink3);
+  box-shadow: none;
 }

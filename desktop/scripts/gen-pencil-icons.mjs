@@ -9,9 +9,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ledgerGlyphs } from "./ledger-glyphs.mjs";
+import { pencilGlyphs } from "./pencil-glyphs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const out = path.resolve(here, "../../app/frontend/pencil-icons.css");
+/* Тема: pencil (по умолчанию) — мягкий округлый штрих; ledger — строгий «чертёжный»: тоньше,
+ * торцы квадратные, углы острые. Геометрия общая, различие — в штрихе. */
+const theme = process.argv[2] === "ledger" ? "ledger" : "pencil";
+const style = {
+  pencil: { stroke: 1.7, cap: "round", join: "round", fillW: 1.2 },
+  ledger: { stroke: 1.6, cap: "square", join: "miter", fillW: 0.6 },
+}[theme];
+const out = path.resolve(here, `../../app/frontend/${theme}-icons.css`);
 
 const kRing = "M12 4.2 C16.4 4 20 7.5 19.8 12 C19.6 16.5 16.2 19.9 11.8 19.8 C7.5 19.7 4.1 16.3 4.2 11.9 C4.3 7.8 7.7 4.4 12 4.2 Z";
 const kFolder = "M3.8 6.4 C3.8 5.7 4.3 5.2 5 5.2 H9.4 C9.8 5.2 10.1 5.4 10.4 5.7 L11.6 7 H19 C19.7 7 20.2 7.5 20.2 8.2 V17.6 C20.2 18.3 19.7 18.8 19 18.8 H5 C4.3 18.8 3.8 18.3 3.8 17.6 Z";
@@ -190,20 +199,50 @@ const icons = {
   "rows-2 columns-2 columns-4 separator-horizontal panel-top": { d: "M5.6 4.8 H18.4 C19.3 4.8 19.9 5.4 19.9 6.3 V17.7 C19.9 18.6 19.3 19.2 18.4 19.2 H5.6 C4.7 19.2 4.1 18.6 4.1 17.7 V6.3 C4.1 5.4 4.7 4.8 5.6 4.8 Z M4.2 12 H19.8" },
 };
 
-const kStroke = 1.7;
+const kStroke = style.stroke;
+
+/* «Чертёжная» геометрия для ledger: кривые Безье → ломаные (круг становится многоугольником,
+ * скруглённый угол — фаской). Команды в данных только абсолютные: M L H V C Z. */
+function angular(d) {
+  const tokens = d.match(/[MLHVCZ]|-?\d*\.?\d+/g) ?? [];
+  const out = [];
+  let i = 0, cx = 0, cy = 0, sx = 0, sy = 0, cmd = "";
+  const num = () => parseFloat(tokens[i++]);
+  const fmt = n => +n.toFixed(2);
+  while (i < tokens.length) {
+    if (/[MLHVCZ]/.test(tokens[i])) cmd = tokens[i++];
+    if (cmd === "Z") { out.push("Z"); cx = sx; cy = sy; continue; }
+    if (cmd === "M") { cx = num(); cy = num(); sx = cx; sy = cy; out.push(`M${fmt(cx)} ${fmt(cy)}`); cmd = "L"; }
+    else if (cmd === "L") { cx = num(); cy = num(); out.push(`L${fmt(cx)} ${fmt(cy)}`); }
+    else if (cmd === "H") { cx = num(); out.push(`H${fmt(cx)}`); }
+    else if (cmd === "V") { cy = num(); out.push(`V${fmt(cy)}`); }
+    else if (cmd === "C") {
+      const x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num();
+      if (Math.hypot(x - cx, y - cy) > 3.2) {
+        const mx = (cx + 3 * x1 + 3 * x2 + x) / 8, my = (cy + 3 * y1 + 3 * y2 + y) / 8;
+        out.push(`L${fmt(mx)} ${fmt(my)}`);
+      }
+      out.push(`L${fmt(x)} ${fmt(y)}`);
+      cx = x; cy = y;
+    }
+  }
+  return out.join(" ");
+}
 
 function svg(inner, fill, width) {
   const attrs = fill
-    ? `fill="#000" stroke="#000" stroke-width="1.2"`
-    : `fill="none" stroke="#000" stroke-width="${width}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${attrs} stroke-linecap="round" stroke-linejoin="round"><path d="${inner}"/></svg>`;
+    ? `fill="#000" stroke="#000" stroke-width="${style.fillW}"`
+    : theme === "ledger" && /Z/.test(inner)
+      ? `fill="#000" fill-opacity="0.22" stroke="#000" stroke-width="${width}"`
+      : `fill="none" stroke="#000" stroke-width="${width}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ${attrs} stroke-linecap="${style.cap}" stroke-linejoin="${style.join}"><path d="${theme === "ledger" ? angular(inner) : inner}"/></svg>`;
 }
 
 function url(markup) {
   return `url("data:image/svg+xml,${encodeURIComponent(markup).replace(/'/g, "%27").replace(/"/g, "%22")}")`;
 }
 
-const scope = `:root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window)`;
+const scope = `:root[data-style="${theme}"] :is(.main-window:not(.mobile), .standalone-window)`;
 const pre = "--pk-bg: currentColor; --pk-d: none; filter: none; stroke: none;";
 const names = [];
 const rules = [];
@@ -211,16 +250,43 @@ const filledRules = [];
 for (const [key, icon] of Object.entries(icons)) {
   for (const name of key.split(" ")) {
     names.push(name);
-    rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(icon.d, false, icon.w ?? kStroke))}; ${pre} }`);
+    const sketch = theme === "pencil" ? pencilGlyphs.get(name) : undefined;
+    if (sketch) {
+      rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(sketch, false, kStroke))}; ${pre} }`);
+      continue;
+    }
+    const glyph = theme === "ledger" ? ledgerGlyphs.get(name) : undefined;
+    if (glyph) {
+      const solid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="${glyph}"/></svg>`;
+      rules.push(`${scope} svg.lucide-${name} { --pk: ${url(solid)}; ${pre} }`);
+      continue;
+    }
+    rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(icon.d, false, icon.w ? +(icon.w * kStroke / 1.7).toFixed(2) : kStroke))}; ${pre} }`);
     if (icon.fill) {
       filledRules.push(`${scope} svg.lucide-${name}[fill]:not([fill="none"]) { --pk: ${url(svg(icon.d, true))}; }`);
     }
   }
 }
 
-const css = `/* Автоматически: node desktop/scripts/gen-pencil-icons.mjs. Не править руками.
- * Набор «рисованных» значков оформления «Карандаш»: форма значка берётся из маски вместо
- * штрихов lucide, цвет — currentColor. Только под :root[data-style="pencil"]. */
+if (theme === "pencil") {
+  for (const [name, d] of pencilGlyphs) {
+    if (names.includes(name)) continue;
+    names.push(name);
+    rules.push(`${scope} svg.lucide-${name} { --pk: ${url(svg(d, false, kStroke))}; ${pre} }`);
+  }
+}
+if (theme === "ledger") {
+  for (const [name, glyph] of ledgerGlyphs) {
+    if (names.includes(name)) continue;
+    names.push(name);
+    const solid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" fill-rule="evenodd" d="${glyph}"/></svg>`;
+    rules.push(`${scope} svg.lucide-${name} { --pk: ${url(solid)}; ${pre} }`);
+  }
+}
+
+const css = `/* Автоматически: node desktop/scripts/gen-pencil-icons.mjs ${theme}. Не править руками.
+ * Набор «рисованных» значков оформления «${theme === "ledger" ? "Журнал" : "Карандаш"}»: форма значка берётся из маски вместо
+ * штрихов lucide, цвет — currentColor. Только под :root[data-style="${theme}"]. */
 
 ${scope} svg.lucide-icon > * {
   display: var(--pk-d, inline);
