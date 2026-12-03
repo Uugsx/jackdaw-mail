@@ -42,6 +42,27 @@
     </vbox>
   </HeaderGroupBox>
 
+  <HeaderGroupBox classes="density-group">
+    <hbox slot="header">{$t`Interface style`}</hbox>
+    <vbox class="density-setting">
+      <hbox class="density-options" role="group" aria-label={$t`Interface style`}>
+        <button
+          type="button"
+          class:active={interfaceStyle == "classic"}
+          aria-pressed={interfaceStyle == "classic"}
+          on:click={() => setInterfaceStyle("classic")}
+          >{$t`Classic *=> Interface style`}</button>
+        <button
+          type="button"
+          class:active={interfaceStyle == "ledger"}
+          aria-pressed={interfaceStyle == "ledger"}
+          on:click={() => setInterfaceStyle("ledger")}
+          >{$t`Ledger *=> Interface style`}</button>
+      </hbox>
+      <hbox class="density-hint font-small">{$t`Ledger: one solid surface, IBM Plex fonts and a single accent color. Works with every theme`}</hbox>
+    </vbox>
+  </HeaderGroupBox>
+
   <HeaderGroupBox>
     <hbox slot="header">{$t`Liquid Glass`}</hbox>
     <vbox class="density-setting">
@@ -116,6 +137,7 @@
   import { widgetsEnabled } from "../../Widgets/widgetState";
   import { webMail } from "../../../logic/build";
   import { liquidGlassSetting } from "./liquidGlass";
+  import { interfaceStyleSetting, normalizeInterfaceStyle, type InterfaceStyle } from "./ledgerStyle";
   import { normalizeUIDensity, uiDensitySetting, type UIDensity } from "./uiDensity";
 
   let language = getUILocalePref();
@@ -127,6 +149,12 @@
 
   function setDensity(density: UIDensity): void {
     uiDensitySetting.value = density;
+  }
+
+  $: interfaceStyle = normalizeInterfaceStyle($interfaceStyleSetting.value);
+
+  function setInterfaceStyle(style: InterfaceStyle): void {
+    interfaceStyleSetting.value = style;
   }
 
   async function onSaveLanguage() {

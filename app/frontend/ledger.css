@@ -1,0 +1,343 @@
+/* Опциональное оформление «Журнал» (Настройки → Внешний вид → Оформление).
+ * Включается атрибутом data-style="ledger" на <html>; без него файл ничего не меняет.
+ * Суть: одна сплошная поверхность без карточек (колонки делятся линиями 1px),
+ * шрифты IBM Plex Sans / Mono и Newsreader, один акцент-терракота — только для
+ * непрочитанного, выбора и «ждёт ответа». Палитра своя для светлой, тёмной и серой тем;
+ * контраст текста к фону — не ниже WCAG AA (4,5:1). */
+@import "./asset/font/ledger/ledger-fonts.css";
+
+/* ---------- Палитра ---------- */
+
+/* Светлая */
+:root[data-style="ledger"] {
+  --ledger-bg: #F3F0E8;
+  --ledger-surface: #FBFAF6;
+  --ledger-ink: #1C1B18;
+  --ledger-ink2: #524E46;
+  --ledger-ink3: #6A655B;
+  --ledger-line: #E0DBCF;
+  --ledger-line-strong: #CFC8B8;
+  --ledger-accent: #B0431A;
+  --ledger-accent-hover: #8F3412;
+  --ledger-sel: #ECE6D9;
+  --ledger-hover: #EFEBE1;
+  --ledger-chip: #E8E2D3;
+  --ledger-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ledger-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ledger-serif: "Newsreader", Georgia, serif;
+  font-family: var(--ledger-sans);
+}
+
+/* Тёмная */
+@media (prefers-color-scheme: dark) {
+  :root[data-style="ledger"] {
+    --ledger-bg: #141311;
+    --ledger-surface: #1B1A17;
+    --ledger-ink: #ECE8DF;
+    --ledger-ink2: #B8B2A6;
+    --ledger-ink3: #9B958A;
+    --ledger-line: #2D2B26;
+    --ledger-line-strong: #3D3A33;
+    --ledger-accent: #E9825A;
+    --ledger-accent-hover: #F29A76;
+    --ledger-sel: #2B2823;
+    --ledger-hover: #221F1B;
+    --ledger-chip: #2B2823;
+  }
+
+  /* Серая: нейтральные тона без тёплого оттенка, терракота светлее — 4,7:1 на выделении */
+  :root[data-theme="gray"][data-style="ledger"] {
+    --ledger-bg: #262626;
+    --ledger-surface: #2C2C2C;
+    --ledger-ink: #EDEDED;
+    --ledger-ink2: #C8C8C8;
+    --ledger-ink3: #A6A6A6;
+    --ledger-line: #3C3C3C;
+    --ledger-line-strong: #4A4A4A;
+    --ledger-accent: #EE8F69;
+    --ledger-accent-hover: #F5A585;
+    --ledger-sel: #3A3A3A;
+    --ledger-hover: #323232;
+    --ledger-chip: #3A3A3A;
+  }
+}
+
+/* Токены приложения — из палитры «Журнала». Селектор того же веса, что у тем в app.css,
+ * и стоит позже, поэтому перекрывает их; свои цвета из «Настройки → Цвета» (инлайн) сильнее. */
+:root[data-style="ledger"] .main-window:not(.mobile),
+:root[data-style="ledger"] .standalone-window {
+  --bg: var(--ledger-bg);
+  --fg: var(--ledger-ink);
+  --main-bg: var(--ledger-bg);
+  --main-fg: var(--ledger-ink);
+  --leftbar-bg: var(--ledger-bg);
+  --leftbar-fg: var(--ledger-ink);
+  --headerbar-bg: var(--ledger-bg);
+  --headerbar-fg: var(--ledger-ink);
+  --windowheader-bg: var(--ledger-bg);
+  --windowheader-fg: var(--ledger-ink);
+  --appbar-bg: var(--ledger-bg);
+  --appbar-fg: var(--ledger-ink);
+  --selected-bg: var(--ledger-sel);
+  --selected-fg: var(--ledger-ink);
+  --selected-hover-bg: var(--ledger-sel);
+  --selected-hover-fg: var(--ledger-ink);
+  --hover-bg: var(--ledger-hover);
+  --hover-fg: var(--ledger-ink);
+  --offset-bg: var(--ledger-hover);
+  --offset-fg: var(--ledger-ink);
+  --icon-primary: var(--ledger-accent);
+  --border: var(--ledger-line);
+  --link-fg: var(--ledger-accent);
+  --link-hover-fg: var(--ledger-accent-hover);
+  --input-bg: var(--ledger-surface);
+  --input-fg: var(--ledger-ink);
+  --input-line: var(--ledger-line-strong);
+  --input-placeholder: var(--ledger-ink3);
+  --input-focus: var(--ledger-accent);
+  --input-focus-border: var(--ledger-accent);
+  --input-focus-ring: color-mix(in srgb, var(--ledger-accent) 24%, transparent);
+  --input-disabled-bg: var(--ledger-bg);
+  --button-bg: var(--ledger-surface);
+  --button-fg: var(--ledger-ink);
+  --button-border: var(--ledger-line-strong);
+  --button-secondary-line: var(--ledger-accent);
+  --toolbar-control-bg: var(--ledger-surface);
+  --toolbar-control-border: var(--ledger-line-strong);
+  --toolbar-control-fg: var(--ledger-ink);
+  --border-radius: 4px;
+  --glass-bg: var(--ledger-bg);
+  --glass-bg-elevated: var(--ledger-surface);
+  --glass-bg-subtle: var(--ledger-bg);
+  --glass-border: var(--ledger-line);
+  --glass-border-subtle: var(--ledger-line);
+  --glass-shadow: 0 0 0 0 transparent;
+  --glass-highlight: 0 0 0 0 transparent;
+  --glass-hover-bg: var(--ledger-hover);
+  --glass-selected-bg: var(--ledger-sel);
+  --glass-selected-border: var(--ledger-accent);
+  font-family: var(--ledger-sans);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) *::selection {
+  background-color: color-mix(in srgb, var(--ledger-accent) 28%, transparent);
+  color: inherit;
+}
+
+/* ---------- Одна поверхность: без карточек, зазоров, теней и скруглений ----------
+ * Здесь !important: «острова» заданы в компонентах длинными селекторами
+ * (MailApp.svelte, AppBar.svelte), а «Журнал» должен перекрыть их целиком. */
+
+:root[data-style="ledger"] .main-window:not(.mobile) .app-bar-shell {
+  padding: 0 !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) :is(.app-bar, .folder-pane, .mail-main, .widget-rail, .content-shell, .mail-app-root) {
+  margin: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) :is(.app-bar, .folder-pane, .mail-main, .widget-rail) {
+  border: 0 !important;
+  background: var(--ledger-bg) !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) :is(.app-bar, .folder-pane) {
+  border-right: 1px solid var(--ledger-line) !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .widget-rail {
+  border-left: 1px solid var(--ledger-line) !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .widget-sidebar {
+  padding: 0 !important;
+}
+/* Полосы перетаскивания остаются (за них тянут), но не рисуют вторую линию */
+:root[data-style="ledger"] .main-window:not(.mobile) .splitter-bar:not(:hover) {
+  background: transparent !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .window-header {
+  border-bottom: 1px solid var(--ledger-line);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-toolbar {
+  border-bottom: 1px solid var(--ledger-line);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list-pane {
+  background: var(--ledger-bg) !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-display-pane {
+  /* Письмо — на светлом «листе», как в макете; тело письма берёт фон из --main-bg */
+  --main-bg: var(--ledger-surface);
+  background: var(--ledger-surface) !important;
+  border-left: 1px solid var(--ledger-line) !important;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-display-pane :is(.message-display, .message-header) {
+  background: var(--ledger-surface);
+}
+
+/* ---------- Типографика ---------- */
+
+/* Время, счётчики, размеры — моноширинный */
+:root[data-style="ledger"] .main-window:not(.mobile) :is(
+  .message-list .message .date,
+  .message-list .message .action-date,
+  .message-list .t-date,
+  .message-list .t-size,
+  .folder-header .msg-count,
+  .mail-folder-count,
+  .mail-list-topic-separator .count,
+  .message-header .date,
+  .attachment .size
+) {
+  font-family: var(--ledger-mono);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message .date,
+:root[data-style="ledger"] .main-window:not(.mobile) .folder-header .msg-count,
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-list-topic-separator .count {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ledger-ink3);
+  letter-spacing: 0;
+}
+
+/* Счётчики папок — без пилюли, акцентом только непрочитанное */
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-folder-count {
+  background: none;
+  padding: 0 2px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ledger-accent);
+}
+
+/* Тема открытого письма — Newsreader */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-header .subject-line .subject {
+  font-family: var(--ledger-serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+}
+
+/* Заголовки групп дат — мелкие прописные с разрядкой, без плашки */
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-list-topic-separator {
+  background: var(--ledger-bg);
+  border-top: 0;
+  border-bottom: 1px solid var(--ledger-line);
+  color: var(--ledger-ink3);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-list-topic-separator .label,
+:root[data-style="ledger"] .main-window:not(.mobile) .mail-list-topic-separator .prefix {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ledger-ink3);
+}
+
+/* Заголовки разделов панели папок */
+:root[data-style="ledger"] .main-window:not(.mobile) .folder-pane :is(.section-label, .smart-views-header) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ledger-ink3);
+}
+
+/* ---------- Список писем ---------- */
+
+/* Строки без заливки: и непрочитанные, и прочитанные — на общем фоне, делит линия */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message {
+  background: var(--ledger-bg);
+  color: var(--ledger-ink);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message:hover {
+  background: var(--ledger-hover);
+}
+/* Непрочитанное — жирный и точка, без цветной темы */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message.unread :is(.subject, .contact) {
+  color: var(--ledger-ink);
+  font-weight: 600;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message:not(.unread) .subject {
+  color: var(--ledger-ink2);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message .unread-dot.unread :is(svg, svg *) {
+  color: var(--ledger-accent);
+  fill: var(--ledger-accent);
+  stroke: var(--ledger-accent);
+}
+/* Выбор — тон и тонкая черта акцента слева */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .row.selected .message,
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .message.selected {
+  background: var(--ledger-sel);
+  color: var(--ledger-ink);
+  box-shadow: inset 2px 0 0 var(--ledger-accent);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .row.selected .message :is(.subject, .contact, .date) {
+  color: var(--ledger-ink);
+}
+/* «Ждёт ответа» — акцент */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-list .reply-reminder {
+  color: var(--ledger-accent);
+  font-weight: 500;
+}
+
+/* Выбранная папка и пункты боковой панели — тон без заливки акцентом */
+:root[data-style="ledger"] .main-window:not(.mobile) .folder-pane :is(.quick-folder, .smart-view) {
+  border-color: transparent;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .folder-pane .selected {
+  background: var(--ledger-sel);
+  color: var(--ledger-ink);
+  font-weight: 600;
+}
+
+/* Категории в шапке письма — тоже квадрат цвета и название, без цветной плашки */
+:root[data-style="ledger"] .main-window:not(.mobile) .message-header .tags .tag {
+  background: none;
+  color: var(--ledger-ink2);
+  border-color: transparent;
+  padding-inline: 0;
+  margin-inline-end: 10px;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-header .tags .tag .buttons-right button {
+  margin-inline: 0;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-header .tags .tag::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background-color: var(--color);
+}
+
+/* ---------- Панель письма: подписи у трёх главных действий, остальное — тихие значки ---------- */
+
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button {
+  width: auto;
+  height: 28px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ledger-ink);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .buttons > :is(.reply, .reply-all, .forward) .button .gap {
+  display: none;
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .buttons > .forward {
+  margin-inline-end: 8px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--ledger-line);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button {
+  color: var(--ledger-ink3);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .buttons > :not(.reply, .reply-all, .forward, .draft) .button:hover {
+  color: var(--ledger-ink);
+}
+:root[data-style="ledger"] .main-window:not(.mobile) .message-actions .button:hover {
+  background: var(--ledger-hover);
+}
