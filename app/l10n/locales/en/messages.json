@@ -3397,5 +3397,9 @@
   "s7NnYa": "Could not detect the language of the selected text.",
   "KoKbEZ": "The server did not allow saving the draft in the mailbox {0}. The draft was saved in Drafts of {1}.",
   "/Se0xx": "The server did not allow this action in the mailbox {0}.",
-  "EoQDZu": "The Exchange server could not send the message from the mailbox {0} (internal server error). The message was not sent. Try again, or choose your own mailbox as the sender."
+  "EoQDZu": "The Exchange server could not send the message from the mailbox {0} (internal server error). The message was not sent. Try again, or choose your own mailbox as the sender.",
+  "/LwlLr": "Move to Cc",
+  "QStjs9": "Move to Bcc",
+  "Oyqs7b": "Move to To",
+  "eqoAWv": "Edit contact"
 }

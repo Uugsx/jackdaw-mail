@@ -1,6 +1,6 @@
 <PersonsAutocomplete persons={addresses} {placeholder} {tabindex} {autofocus}
   searchFunction={searchFunction}
-  {collapseAfter} bind:this={personsEl}>
+  {collapseAfter} {dragField} bind:this={personsEl}>
   <slot name="end" slot="end" />
   <vbox slot="person-popup-bottom" let:person>
     <RecipientDirectory {person} recipients={addresses} {otherRecipients} />
@@ -19,6 +19,7 @@
   import AddressbookChanger from "../../Contacts/AddressbookChanger.svelte";
   import RecipientDirectory from "../../Contacts/Directory/RecipientDirectory.svelte";
   import type { ArrayColl } from "svelte-collections";
+  import type { RecipientDragField } from "../../Contacts/PersonAutocomplete/recipientDrag";
 
   /** E.g. to, cc or bcc list
    * in/out */
@@ -32,6 +33,9 @@
   export let searchFunction: (
     (searchText: string, skip: (person: PersonUID) => boolean) => Promise<PersonUID[]>
   ) | null = null;
+
+  /** Перетаскивание адресатов между полями письма */
+  export let dragField: RecipientDragField | null = null;
 
   let personsEl: PersonsAutocomplete;
 

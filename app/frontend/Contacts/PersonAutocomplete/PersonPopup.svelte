@@ -1,19 +1,10 @@
 <vbox class="person-popup">
-  <hbox class="picture-name">
+  <hbox class="header">
     <vbox class="picture">
-      {#if person?.picture}
-        <PersonPicture {person} size={32} />
-      {:else}
-        <RoundButton
-          label={$t`Edit`}
-          icon={AvatarFallbackIcon}
-          iconSize="24px" filled
-          onClick={onEditPerson}
-          />
-      {/if}
+      <PersonPicture {person} size={40} placeholder="initials" />
     </vbox>
     {#if isEditing}
-      <vbox class="name-primary-mail font-normal" flex>
+      <vbox class="identity editing" flex>
         <input class="name font-normal" type="text"
           bind:value={personUID.name}
           bind:this={nameInputEl}
@@ -23,46 +14,41 @@
         <hbox class="email-row">
           <input class="email font-normal" type="email"
             bind:value={personUID.emailAddress}
+            on:keydown={(event) => onKeyEnter(event, onClose)}
             placeholder={$t`Email address to be used here`} />
-          <Button plain iconOnly iconSize="16px"
-            label={$t`Copy email address`}
-            icon={CopyIcon}
-            classes="email-copy-button"
-            onClick={copyEmailAddress}
-            />
         </hbox>
       </vbox>
-      <!--
-      <vbox class="top-right buttons">
-        <Button plain iconOnly iconSize="14px"
+      <vbox class="header-buttons">
+        <Button plain iconOnly iconSize="16px"
           label={$t`Save`}
           icon={CheckIcon}
-          onClick={onSave}
+          classes="icon-button"
+          onClick={onClose}
           />
       </vbox>
-      -->
     {:else}
-      <vbox class="name-primary-mail" flex>
-        <value class="name">{$personUID.name}</value>
-        <hbox class="email-row">
-          <value class="email">{$personUID.emailAddress}</value>
-          <Button plain iconOnly iconSize="16px"
-            label={$t`Copy email address`}
-            icon={CopyIcon}
-            classes="email-copy-button"
-            onClick={copyEmailAddress}
-            {disabled}
-            />
-        </hbox>
+      <vbox class="identity" flex>
+        <value class="name">{$personUID.name || $personUID.emailAddress}</value>
+        {#if $personUID.name && $personUID.name != $personUID.emailAddress}
+          <value class="email font-small">{$personUID.emailAddress}</value>
+        {/if}
       </vbox>
-      <vbox class="top-right buttons">
-        <Button plain iconOnly iconSize="14px"
-          label={$t`Edit name and email address`}
-          icon={EditIcon}
-          onClick={() => isEditing = true}
-          {disabled}
+      <hbox class="header-buttons">
+        <Button plain iconOnly iconSize="16px"
+          label={$t`Copy email address`}
+          icon={CopyIcon}
+          classes="icon-button"
+          onClick={copyEmailAddress}
           />
-      </vbox>
+        {#if !disabled}
+          <Button plain iconOnly iconSize="16px"
+            label={$t`Edit name and email address`}
+            icon={EditIcon}
+            classes="icon-button"
+            onClick={() => isEditing = true}
+            />
+        {/if}
+      </hbox>
     {/if}
   </hbox>
   {#if $personUID.nameIsUnknown && nameInputEl == document.activeElement}
@@ -84,17 +70,20 @@
       </vbox>
     {/if}
     <slot name="bottom" {personUID} />
-    <hbox class="bottom buttons">
+    <vbox class="actions">
       <Button plain
-        label={$t`Edit`}
+        icon={ContactEditIcon}
+        label={$t`Edit contact`}
         onClick={onEditPerson}
         />
+      <slot name="buttons" {personUID} />
       <Button plain
+        icon={RemoveIcon}
         label={$t`Remove`}
+        classes="remove"
         onClick={() => onRemovePerson(personUID)}
         />
-      <slot name="buttons" {personUID} />
-    </hbox>
+    </vbox>
   {/if}
 </vbox>
 
@@ -105,13 +94,13 @@
   import { appGlobal } from "../../../logic/app";
   import PersonPicture from "../Person/PersonPicture.svelte";
   import Button from "../../Shared/Button.svelte";
-  import RoundButton from "../../Shared/RoundButton.svelte";
   import Clickable from "../../Shared/Clickable.svelte";
-  import AvatarFallbackIcon from "lucide-svelte/icons/user";
   import EditIcon from "lucide-svelte/icons/pencil";
   import CheckIcon from "lucide-svelte/icons/check";
   import CopyIcon from "lucide-svelte/icons/copy";
   import MailIcon from "lucide-svelte/icons/mail";
+  import ContactEditIcon from "lucide-svelte/icons/user-pen";
+  import RemoveIcon from "lucide-svelte/icons/trash-2";
   import { createIsSame, onKeyEnter } from "../../Util/util";
   import { backgroundError } from "../../Util/error";
   import { t } from "../../../l10n/l10n";
@@ -121,6 +110,8 @@
   export let personUID: PersonUID;
   export let disabled = false;
   export let onRemovePerson: (person: PersonUID) => void | Promise<void>;
+  /** Сразу в режиме правки: адресат только что добавлен, и имя мы угадали из адреса */
+  export let startEditing = false;
 
   let person: Person;
   let contactEntry: ContactEntry;
@@ -144,7 +135,8 @@
     personUID.emailAddress ??= kDummyPerson.emailAddress;
     person = personUID.createPerson(appGlobal.collectedAddressbook);
     contactEntry = person.emailAddresses.find(c => c.value == personUID.emailAddress);
-    isEditing = (!person.addressbook || person.addressbook == appGlobal.collectedAddressbook) && !disabled;
+    // Обычно карточка только показывает имя и адрес; править — кнопкой с карандашом
+    isEditing = startEditing && (!person.addressbook || person.addressbook == appGlobal.collectedAddressbook) && !disabled;
   }
 
   function onClose() {
@@ -182,79 +174,121 @@
 
 <style>
   .person-popup {
-    background-color: var(--leftbar-bg);
-    color: var(--leftbar-fg);
-    border-radius: 5px;
-    box-shadow: 2.281px 1.14px 9.123px 0px rgba(var(--shadow-color), 20%);
+    min-width: 260px;
+    max-width: 340px;
+    /* Сама всплывающая панель полупрозрачная: без своего фона сквозь карточку видна лента */
+    background-color: var(--main-bg);
+    color: var(--main-fg);
   }
-  @media (prefers-color-scheme: dark) {
-    .person-popup {
-      box-shadow: none;
-    }
+  /* В «Журнале» и «Карандаше» — их «лист»: панель вынесена в body, их правила для .popup сюда не доходят */
+  :global(:root[data-style="ledger"]) .person-popup,
+  :global(:root[data-style="pencil"]) .person-popup {
+    background-color: var(--ledger-surface, var(--main-bg));
+    color: var(--ledger-ink, var(--main-fg));
+  }
+  .header {
+    align-items: center;
+    gap: 12px;
+    padding: 12px 8px 12px 12px;
   }
   .picture {
-    justify-content: center;
-    margin: 0px 12px;
+    flex: 0 0 auto;
   }
-  .name-primary-mail {
-    margin: 12px 18px 12px 0px;
+  .identity {
+    min-width: 0;
+    gap: 2px;
   }
-  .name-primary-mail .name {
-    margin-block-end: 3px;
+  .identity .name {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .identity .email {
+    opacity: 0.7;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .identity.editing {
+    gap: 4px;
+  }
+  .identity.editing input {
+    min-width: 12em;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--border-radius);
+    background-color: var(--main-bg);
+    color: var(--main-fg);
+  }
+  .identity.editing input:focus {
+    outline: 2px solid color-mix(in srgb, var(--selected-bg) 45%, transparent);
+    outline-offset: 0;
   }
   .email-row {
     align-items: center;
     min-width: 0;
   }
-  .email-row input,
-  .email-row .email {
-    min-width: 0;
+  .email-row input {
     flex: 1 1 auto;
+    min-width: 0;
   }
-  .email-row .email {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .email-row :global(.email-copy-button) {
+  .header-buttons {
     flex: 0 0 auto;
-    padding: 4px;
+    align-self: flex-start;
+    gap: 2px;
   }
-  .name-primary-mail,
-  .name-primary-mail input {
+  .header-buttons :global(.icon-button) {
+    padding: 6px;
+    border-radius: var(--border-radius);
+    opacity: 0.75;
   }
-  input {
-    min-width: 15em;
+  .header-buttons :global(.icon-button:hover) {
+    opacity: 1;
   }
   .helptext {
-    max-width: 15em;
-    margin: 0px 24px;
+    max-width: 18em;
+    margin: -4px 12px 8px 64px;
     opacity: 50%;
   }
-  .top-right.buttons {
-    justify-content: start;
-    align-items: end;
-    margin: 8px 8px;
-  }
   .other-email-addresses {
-    margin: 0px 12px 12px 68px;
+    gap: 4px;
+    margin: -4px 12px 12px 64px;
   }
   .other-email-address {
     align-items: center;
-    color: #555555;
+    opacity: 0.7;
     cursor: pointer;
+  }
+  .other-email-address:hover {
+    opacity: 1;
   }
   .other-email-address :global(svg) {
     margin-inline-end: 6px;
   }
-  .bottom.buttons {
+  .actions {
+    padding: 4px;
     border-top: 1px solid var(--border);
   }
-  .bottom.buttons > :global(button:not(:first-child)) {
-    border-left: 1px solid var(--border);
+  .actions > :global(button) {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: none;
+    border-radius: var(--border-radius);
+    text-align: start;
   }
-  .bottom.buttons > :global(button) {
-    padding: 8px 16px;
-    border-radius: 0px;
+  .actions > :global(button .icon) {
+    opacity: 0.7;
+  }
+  .actions > :global(button.remove) {
+    color: var(--danger-fg);
+  }
+  .actions > :global(button.remove .icon) {
+    opacity: 1;
   }
 </style>
