@@ -1115,23 +1115,39 @@ app.on('window-all-closed', () => {
 });
 
 // macOS: Capture URL during launch
-app.on("open-url", (_event, url) => {
+app.on("open-url", (event, url) => {
+  // Документация Electron: ссылку обрабатываем сами
+  event.preventDefault();
   startupArgs.url = url;
   startupArgs.notifyObservers();
-
-  if (BrowserWindow.getAllWindows().length == 0 && app.isReady()) {
-    createWindow().catch(console.error);
-  }
+  showPrimaryWindowForOpenRequest();
 });
 // macOS: Capture file open during launch
 app.on("open-file", (_event, file) => {
   startupArgs.file = file;
   startupArgs.notifyObservers();
-
-  if (BrowserWindow.getAllWindows().length == 0 && app.isReady()) {
-    createWindow().catch(console.error);
-  }
+  showPrimaryWindowForOpenRequest();
 });
+
+/** Ссылка или файл от системы (macOS): показать главное окно, создать его, если закрыто.
+ * Главное окно может быть закрыто, а окно виджета — открыто: поэтому проверяем именно
+ * главное окно, а не число окон. До готовности приложения окно создаст whenReady(),
+ * а ссылка дождётся его в startupArgs. */
+function showPrimaryWindowForOpenRequest() {
+  if (!app.isReady()) {
+    return;
+  }
+  if (!primaryWindow || primaryWindow.isDestroyed()) {
+    createWindow().catch(console.error);
+    return;
+  }
+  if (primaryWindow.isMinimized()) {
+    primaryWindow.restore();
+  }
+  if (!isDemoModeRequested()) {
+    primaryWindow.show();
+  }
+}
 
 /** Called within the primary instance when a second instance of our app was called. */
 app.on("second-instance", (_, argv) => {

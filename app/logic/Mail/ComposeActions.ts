@@ -439,8 +439,15 @@ export class ComposeActions {
     addAddresses(this.email.cc, args.getAll("cc"));
     addAddresses(this.email.bcc, args.getAll("bcc"));
     this.email.subject = sanitize.label(args.get("subject"), null);
-    this.email.text = sanitize.label(args.get("body"), null);
-    this.email.html; // Generate HTML from plaintext TODO doesn't work
+    // Редактор показывает HTML: текст из `body` переводим в HTML и возвращаем подпись.
+    // Без `body` письмо не трогаем, иначе пропала бы подпись.
+    let body = sanitize.label(args.get("body"), null);
+    if (body) {
+      let loadedBody = this.email.loadedBody;
+      this.email.rawHTMLDangerous = convertTextToHTML(body);
+      this.applySignature();
+      this.email.loadedBody = loadedBody;
+    }
 
     /* Attachments
       SECURITY DANGER The URL came come from the web, is untrusted, and may be an attack.
