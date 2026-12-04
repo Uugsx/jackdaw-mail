@@ -1,5 +1,5 @@
 import { loadAppTimeZone, applyTimeZoneToWebContents, setMainWindow, startupBackend, shutdownBackend, startupArgs, updateState, checkForUpdateAndNotify, createJPCSecret, isQuittingForUpdate, prepareUpdaterAuth } from '../../backend/backend';
-import { app, shell, BrowserWindow, dialog, session, Menu, MenuItemConstructorOptions, type ContextMenuParams, type WebContents } from 'electron'
+import { app, shell, BrowserWindow, dialog, session, Menu, MenuItemConstructorOptions, screen, type ContextMenuParams, type WebContents } from 'electron'
 import { ipcMain } from 'electron/main';
 import { join } from 'path'
 import { pathToFileURL } from 'url'
@@ -10,6 +10,7 @@ import { installTestProfileGuards, isTestProfile, testJPCPort } from '../../back
 import { nativeDialogLabels, registerNativeDialogHandlers } from '../../backend/nativeDialogs'
 import { connectOAuth2Window } from './oauth2Window'
 import { getSpellcheckSuggestions } from './spellcheck'
+import { normalizeWindowFrame, trackWindowFrame, WindowFrameStore, type RememberedWindowKind, type WindowFrameDefaults } from './windowBounds'
 import {
   nativeMenuActionChannel,
   nativeMenuActions,
@@ -54,6 +55,11 @@ let primaryWindow: BrowserWindow | null = null;
 let currentJPCSecret: string | null = null;
 const composeWindows = new Map<string, { window: BrowserWindow; payload: ComposeWindowMail }>();
 const messageWindows = new Map<string, { window: BrowserWindow; payload: MessageWindowPayload }>();
+const composeWindowDefaults: WindowFrameDefaults = { width: 920, height: 640, minWidth: 520, minHeight: 360 };
+const messageWindowDefaults: WindowFrameDefaults = { width: 1_100, height: 760, minWidth: 560, minHeight: 400 };
+/** Вид окна для сохранения рамки: окно просмотра при ответе становится окном черновика. */
+const rememberedWindowKinds = new WeakMap<BrowserWindow, RememberedWindowKind>();
+let windowFrameStore: WindowFrameStore | null = null;
 const kComposeWindowRequestTimeoutMS = 60_000;
 /** Отправка письма с крупным вложением по медленному SMTP идёт дольше минуты. По таймауту
  * окно показывало ошибку, а главное окно всё равно отправляло: повторное «Отправить»
@@ -307,6 +313,7 @@ function replaceMessageWindowWithComposeWindow(windowID: string, payload: Compos
   messageWindows.delete(windowID);
   notifyMessageWindowClosed(windowID);
   registerComposeWindow(windowID, payload, entry.window);
+  rememberedWindowKinds.set(entry.window, "compose");
   entry.window.setTitle("Jackdaw Mail — Compose");
   // Пока renderer перезагружается, в BrowserWindow оставался старый
   // просмотр письма. Из-за этого пользователь видел заголовок Compose,
@@ -344,15 +351,48 @@ function replaceMessageWindowWithComposeWindow(windowID: string, payload: Compos
   return true;
 }
 
+function getWindowFrameStore(): WindowFrameStore {
+  windowFrameStore ??= new WindowFrameStore(join(app.getPath("userData"), "window-frames.json"));
+  return windowFrameStore;
+}
+
+/** Последняя рамка окна этого вида, проверенная по подключённым экранам. */
+function rememberedWindowFrame(kind: RememberedWindowKind, defaults: WindowFrameDefaults, openCount: number) {
+  const frame = normalizeWindowFrame(
+    getWindowFrameStore().get(kind),
+    screen.getAllDisplays().map(display => display.workArea),
+    screen.getPrimaryDisplay().workArea,
+    defaults,
+    openCount,
+  );
+  const { maximized, ...bounds } = frame;
+  return { bounds: { ...bounds, minWidth: defaults.minWidth, minHeight: defaults.minHeight }, maximized };
+}
+
+function rememberWindowFrame(window: BrowserWindow, kind: RememberedWindowKind, maximized: boolean): void {
+  rememberedWindowKinds.set(window, kind);
+  if (maximized) {
+    // maximize() показывает окно сразу — ждём загрузки, как и обычный show().
+    window.once("ready-to-show", () => {
+      if (!window.isDestroyed()) {
+        window.maximize();
+      }
+    });
+  }
+  trackWindowFrame(window, getWindowFrameStore(), () => rememberedWindowKinds.get(window) ?? kind);
+}
+
+function openWindowCount(windows: Map<string, { window: BrowserWindow }>): number {
+  return [...windows.values()].filter(entry => !entry.window.isDestroyed()).length;
+}
+
 function createComposeWindow(windowID: string, payload: ComposeWindowMail): void {
   if (!currentJPCSecret) {
     return;
   }
+  const composeFrame = rememberedWindowFrame("compose", composeWindowDefaults, openWindowCount(composeWindows));
   const composeWindow = new BrowserWindow({
-    width: 920,
-    height: 640,
-    minWidth: 520,
-    minHeight: 360,
+    ...composeFrame.bounds,
     show: false,
     title: "Jackdaw Mail — Compose",
     autoHideMenuBar: true,
@@ -364,6 +404,7 @@ function createComposeWindow(windowID: string, payload: ComposeWindowMail): void
   });
   setupSpellcheckContextMenu(composeWindow);
   restrictWindowNavigation(composeWindow);
+  rememberWindowFrame(composeWindow, "compose", composeFrame.maximized);
   registerComposeWindow(windowID, payload, composeWindow);
   composeWindow.once("ready-to-show", () => {
     if (!composeWindow.isDestroyed()) {
@@ -387,11 +428,9 @@ function createMessageWindow(windowID: string, payload: MessageWindowPayload): v
   if (!currentJPCSecret) {
     return;
   }
+  const messageFrame = rememberedWindowFrame("message", messageWindowDefaults, openWindowCount(messageWindows));
   const messageWindow = new BrowserWindow({
-    width: 1_100,
-    height: 760,
-    minWidth: 560,
-    minHeight: 400,
+    ...messageFrame.bounds,
     show: false,
     resizable: true,
     minimizable: true,
@@ -406,6 +445,7 @@ function createMessageWindow(windowID: string, payload: MessageWindowPayload): v
   });
   setupSpellcheckContextMenu(messageWindow);
   restrictWindowNavigation(messageWindow);
+  rememberWindowFrame(messageWindow, "message", messageFrame.maximized);
   messageWindows.set(windowID, { window: messageWindow, payload });
   messageWindow.on("closed", () => {
     if (messageWindows.get(windowID)?.window === messageWindow) {
