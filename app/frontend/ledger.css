@@ -617,7 +617,7 @@
 
 /* ---------- Меню и всплывающие панели: строгая плашка ---------- */
 
-:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu, .popup, .context-menu) {
+:root[data-style="ledger"] :is(.main-window:not(.mobile), .standalone-window) :is(.menu:not(.button), .popup, .context-menu) {
   background: var(--ledger-surface);
   border: 1px solid var(--ledger-ink3);
   border-radius: 2px;
