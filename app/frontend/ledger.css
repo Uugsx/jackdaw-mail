@@ -249,10 +249,19 @@
 /* Тема открытого письма — Newsreader */
 :root[data-style] :is(.main-window:not(.mobile), .standalone-window) .message-header .subject-line .subject {
   font-family: var(--ledger-serif);
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   letter-spacing: -0.005em;
+  /* не больше двух строк, дальше — многоточие */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 /* Заголовки групп дат — мелкие прописные с разрядкой, без плашки */

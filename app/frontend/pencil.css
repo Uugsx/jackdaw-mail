@@ -102,7 +102,7 @@
 /* Темы писем в списке и в таблице — с засечками */
 :root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list :is(.subject, .t-subject) {
   font-family: var(--ledger-serif);
-  font-size: 14.5px;
+  font-size: 13px;
   letter-spacing: 0;
 }
 :root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-list .message.unread :is(.subject, .t-subject) {
@@ -111,8 +111,8 @@
 
 /* Тема открытого письма */
 :root[data-style="pencil"] :is(.main-window:not(.mobile), .standalone-window) .message-header .subject-line .subject {
-  font-size: 24px;
-  font-weight: 500;
+  font-size: 18px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
