@@ -12,12 +12,14 @@
   import { mailApp } from "./MailJackdawApp";
   import { openFileInternally } from "../Files/open";
   import { bringAppToFront } from "../AppsBar/selectedApp";
-  import { selectedFolder } from "./Selected";
+  import { selectedAccount, selectedFolder } from "./Selected";
+  import { LaunchArgGuard, waitForSentFolder } from "./mailtoLaunch";
   import { appGlobal } from "../../logic/app";
   import { catchErrors } from "../Util/error";
   import { assert, sleep, type URLString } from "../../logic/util/util";
   import { t } from "../../l10n/l10n";
   import { onMount } from "svelte";
+  import { get } from "svelte/store";
 
   startFavoriteFolderTracking();
 
@@ -33,11 +35,13 @@
 
   $: emailAccounts = appGlobal.emailAccounts;
   $: startupArgs = $emailAccounts.hasItems ? appGlobal.remoteApp?.startupArgs : null;
-  $: catchErrors(() => startupArgs?.url ? runURL($startupArgs.url) : null);
-  $: catchErrors(() => startupArgs?.file ? openFile($startupArgs.file) : null);
+  const urlGuard = new LaunchArgGuard();
+  const fileGuard = new LaunchArgGuard();
+  $: catchErrors(() => startupArgs?.url ? runURL($startupArgs.url) : urlGuard.reset());
+  $: catchErrors(() => startupArgs?.file ? openFile($startupArgs.file) : fileGuard.reset());
 
   async function runURL(url: URLString) {
-    if (!url) {
+    if (!url || !urlGuard.take(url)) {
       return;
     }
     let urlObj = new URL(url);
@@ -48,8 +52,10 @@
   }
 
   async function onMailto(url: URLString) {
-    let account = emailAccounts.first;
+    // Как «Новое письмо» в меню: учётка выбранной папки, иначе первая
+    let account = get(selectedAccount) ?? emailAccounts.first;
     assert(account, $t`Please set up an email account before sending mail`);
+    await waitForSentFolder(account);
     let mail = account.newEMailFrom();
     mail.compose.populateFromMailtoURL(url);
     mailApp.writeMail(mail);
@@ -57,7 +63,7 @@
   }
 
   async function openFile(file: string) {
-    if (file.endsWith(".eml")) {
+    if (file.endsWith(".eml") && fileGuard.take(file)) {
       startupArgs.handled();
       let mime = await appGlobal.remoteApp.readFile(file);
 

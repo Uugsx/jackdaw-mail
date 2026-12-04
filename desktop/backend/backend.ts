@@ -1814,7 +1814,11 @@ class StartupArgs extends Observable {
   /** Clear parameters when a specific handler has understood and handled them */
   handled() {
     this.url = null;
+    this.file = null;
     this.commandline = null;
+    // Как и в обработчиках open-url, уведомляем явно: без этого окно хранит
+    // старое значение и открыло бы ту же ссылку повторно
+    this.notifyObservers();
   }
 }
 export const startupArgs = new StartupArgs();
