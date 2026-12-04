@@ -37,10 +37,10 @@
         <hbox flex class="to-row">
           <MailAutocomplete bind:this={toAutocomplete} addresses={mail.to} otherRecipients={[mail.cc, mail.bcc]} collapseAfter={3}
             placeholder={$t`Add recipient`} tabindex={1} autofocus={mail.to.isEmpty && !floating}
-            searchFunction={searchContactsInOwner}>
+            searchFunction={searchContactsInOwner} dragField={toDragField}>
             <svelte:fragment slot="person-popup-buttons" let:person>
-              <Button plain label={$t`CC`} onClick={() => onMoveToCC(person)} />
-              <Button plain label={$t`BCC`} onClick={() => onMoveToBCC(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to Cc`} onClick={() => onMoveToCC(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to Bcc`} onClick={() => onMoveToBCC(person)} />
             </svelte:fragment>
           </MailAutocomplete>
           <RoundButton
@@ -68,10 +68,10 @@
           <hbox class="label-cell"><span class="label">{$t`Cc`}</span></hbox>
           <MailAutocomplete bind:this={ccAutocomplete} addresses={mail.cc} otherRecipients={[mail.to, mail.bcc]} collapseAfter={3}
             placeholder={$t`Add CC recipient`} tabindex={1}
-            searchFunction={searchContactsInOwner}>
+            searchFunction={searchContactsInOwner} dragField={ccDragField}>
             <svelte:fragment slot="person-popup-buttons" let:person={person}>
-              <Button plain label={$t`To`} onClick={() => onMoveToTo(person)} />
-              <Button plain label={$t`BCC`} onClick={() => onMoveToBCC(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to To`} onClick={() => onMoveToTo(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to Bcc`} onClick={() => onMoveToBCC(person)} />
             </svelte:fragment>
           </MailAutocomplete>
         {/if}
@@ -79,10 +79,10 @@
           <hbox class="label-cell"><span class="label">{$t`Bcc`}</span></hbox>
           <MailAutocomplete bind:this={bccAutocomplete} addresses={mail.bcc} otherRecipients={[mail.to, mail.cc]} collapseAfter={3}
             placeholder={$t`Add BCC recipient`} tabindex={1}
-            searchFunction={searchContactsInOwner}>
+            searchFunction={searchContactsInOwner} dragField={bccDragField}>
             <svelte:fragment slot="person-popup-buttons" let:person>
-              <Button plain label={$t`To`} onClick={() => onMoveToTo(person)} />
-              <Button plain label={$t`CC`} onClick={() => onMoveToCC(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to To`} onClick={() => onMoveToTo(person)} />
+              <Button plain icon={MoveRecipientIcon} label={$t`Move to Cc`} onClick={() => onMoveToCC(person)} />
             </svelte:fragment>
           </MailAutocomplete>
         {/if}
@@ -257,6 +257,8 @@
   import { editorHasNewComposeText } from "./composeBody";
   import { applyQuoteBodyEdit, mergeComposeQuote, quoteDisplayBody, splitComposeQuote } from "./composeQuote";
   import UserCheckIcon from "lucide-svelte/icons/user-check";
+  import MoveRecipientIcon from "lucide-svelte/icons/corner-down-right";
+  import { recipientDragGroup } from "../../Contacts/PersonAutocomplete/recipientDrag";
   import { createEventDispatcher } from "svelte";
   import ComposeRibbon from "./ComposeRibbon.svelte";
   import IdentitySelector from "./IdentitySelector.svelte";
@@ -1079,8 +1081,15 @@
   $: hasCC = $ccList.hasItems;
   $: hasBCC = $bccList.hasItems;
   $: hasAttachments = $attachmentsList.some(attachment => !attachment.hidden);
-  $: showCC = showCCForce;
-  $: showBCC = showBCCForce;
+  /** Поля «Кому», «Копия» и «Скрытая копия» этого окна обмениваются адресатами перетаскиванием */
+  const recipientDragGroupID = "compose-" + Math.random().toString(36).slice(2);
+  $: toDragField = { group: recipientDragGroupID, persons: mail.to };
+  $: ccDragField = { group: recipientDragGroupID, persons: mail.cc, onReceive: () => { showCCForce = true; } };
+  $: bccDragField = { group: recipientDragGroupID, persons: mail.bcc, onReceive: () => { showBCCForce = true; } };
+  /** Пока тянут адресата, скрытые поля показываем как цели */
+  $: draggingRecipient = $recipientDragGroup == recipientDragGroupID;
+  $: showCC = showCCForce || draggingRecipient;
+  $: showBCC = showBCCForce || draggingRecipient;
   $: showAttachments = showAttachmentsForce || hasAttachments;
 </script>
 

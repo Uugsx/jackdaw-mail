@@ -3,6 +3,7 @@
     class:selected={popupOpen}
     class:no-pic={!$person.person?.picture}
     title={person.name + "\n" + person.emailAddress}
+    data-recipient-pill
     bind:this={popupAnchor}>
     <slot name="before-avatar" />
     {#if $person.person?.picture}
@@ -17,6 +18,7 @@
 <Popup bind:popupOpen {popupAnchor} placement="bottom-start" boundaryElSel=".mail-composer-window">
   <PersonPopup personUID={person}
     {onRemovePerson}
+    startEditing={openedForName}
     on:close={onPopupClose}
     {disabled}
     >
@@ -54,10 +56,15 @@
     // The click that added the person is still bubbling up to the window,
     // where `Popup` would take it as a click outside and close us again.
     await sleep(0);
+    openedForName = true;
     popupOpen = true;
   }
 
+  /** Карточка открылась сама, чтобы спросить имя: сразу в режиме правки */
+  let openedForName = false;
+
   function onPopupToggle(event: MouseEvent) {
+    openedForName = false;
     popupOpen = !popupOpen;
   }
 

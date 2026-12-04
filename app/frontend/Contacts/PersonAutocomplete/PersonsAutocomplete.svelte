@@ -1,4 +1,9 @@
-<hbox flex class="persons-autocomplete">
+<hbox flex class="persons-autocomplete"
+  class:draggable-pills={!!dragField && !disabled}
+  use:recipientDropField={disabled ? null : dragField}
+  on:pointerdown={onPointerDown}
+  on:dragstart={onNativeDragStart}
+  bind:this={fieldEl}>
   {#each $persons.each as person, index}
     {#if !isCollapsed || collapseAfter == null || index < collapseAfter}
       <PersonEntry {person}
@@ -59,6 +64,7 @@
   import Button from "../../Shared/Button.svelte";
   import ChevronUpIcon from "lucide-svelte/icons/chevron-up";
   import { t } from "../../../l10n/l10n";
+  import { onRecipientPointerDown, recipientDropField, type RecipientDragField } from "./recipientDrag";
 
   /**
    * The persons that the user selected.
@@ -74,6 +80,22 @@
   ) | null = null;
   export let onAddPerson: (person: PersonUID) => void | Promise<void> = onAddPersonDefault;
   export let onRemovePerson: (person: PersonUID) => void | Promise<void> = onRemovePersonDefault;
+
+  /** Пилюли можно перетаскивать мышью между полями одной группы (Кому/Копия/Скрытая копия) */
+  export let dragField: RecipientDragField | null = null;
+
+  let fieldEl: HTMLElement;
+  function onPointerDown(event: PointerEvent) {
+    if (dragField && !disabled) {
+      onRecipientPointerDown(event, fieldEl);
+    }
+  }
+  /** Иначе браузер начнёт своё перетаскивание картинки или текста пилюли */
+  function onNativeDragStart(event: DragEvent) {
+    if (dragField && (event.target as HTMLElement)?.closest?.("[data-recipient-pill]")) {
+      event.preventDefault();
+    }
+  }
 
   let isCollapsed = true;
   $: hiddenPersonCount = collapseAfter == null ? 0 : Math.max($persons.length - collapseAfter, 0);
@@ -118,6 +140,48 @@
   }
   .persons-autocomplete > :global(*) {
     margin: 3.5px 3px;
+  }
+  .draggable-pills :global([data-recipient-pill]) {
+    cursor: grab;
+  }
+  .draggable-pills {
+    border-radius: var(--border-radius);
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+  }
+  .draggable-pills:global(.recipient-drop-target) {
+    background-color: color-mix(in srgb, var(--selected-bg, #2563eb) 12%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--selected-bg, #2563eb) 55%, transparent);
+  }
+  .persons-autocomplete :global(.recipient-dragging) {
+    opacity: 0.35;
+  }
+  :global(.recipient-drag-ghost) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100000;
+    pointer-events: none;
+    opacity: 0.92;
+    box-shadow: 0 6px 16px rgba(var(--shadow-color, 0, 0, 0), 0.25) !important;
+  }
+  :global(.recipient-drop-marker) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 2px;
+    z-index: 100000;
+    pointer-events: none;
+    border-radius: 1px;
+    background-color: var(--selected-bg, #2563eb);
+  }
+  :global(html.recipient-drag-active),
+  :global(html.recipient-drag-active *) {
+    cursor: grabbing !important;
+    user-select: none !important;
+  }
+  :global(html.recipient-drag-active.recipient-drag-copy),
+  :global(html.recipient-drag-active.recipient-drag-copy *) {
+    cursor: copy !important;
   }
   .persons-autocomplete :global(input.autocomplete-input) {
     border: none;
