@@ -76,8 +76,13 @@ const pendingComposeWindowSearches = new Map<string, {
   timeout: ReturnType<typeof setTimeout>;
 }>();
 const pendingNativeMenuActions = new WeakMap<BrowserWindow, NativeMenuAction>();
+/** Команды для заново открытого главного окна: ждут, пока его рендерер подпишется на меню
+ * (он присылает подписи меню при подписке), иначе `did-finish-load` отправил бы их слишком рано. */
+const nativeMenuActionsAwaitingRenderer = new WeakMap<WebContents, NativeMenuAction>();
 let currentNativeMenuLabels: NativeMenuLabels = {
   about: 'About Jackdaw Mail',
+  checkForUpdates: 'Check for Updates…',
+  settingsEllipsis: 'Settings…',
   services: 'Services',
   hide: 'Hide Jackdaw Mail',
   hideOthers: 'Hide Others',
@@ -135,12 +140,17 @@ const nativeMenuLabelKeys = Object.keys(currentNativeMenuLabels) as (keyof Nativ
 
 registerNativeDialogHandlers();
 
-ipcMain.on(nativeMenuLabelsChannel, (_event, labels: unknown) => {
+ipcMain.on(nativeMenuLabelsChannel, (event, labels: unknown) => {
   if (!isNativeMenuLabels(labels)) {
     return;
   }
   currentNativeMenuLabels = labels;
   createMenu();
+  const awaitingAction = nativeMenuActionsAwaitingRenderer.get(event.sender);
+  if (awaitingAction) {
+    nativeMenuActionsAwaitingRenderer.delete(event.sender);
+    event.sender.send(nativeMenuActionChannel, awaitingAction);
+  }
 });
 
 function isNativeMenuLabels(value: unknown): value is NativeMenuLabels {
@@ -824,6 +834,40 @@ function sendNativeMenuAction(action: NativeMenuAction): void {
   }, 0);
 }
 
+/** Команда меню, которой нужно главное окно: показать (создать, если закрыто) и активировать. */
+function sendNativeMenuActionToPrimaryWindow(action: NativeMenuAction): void {
+  if (!primaryWindow || primaryWindow.isDestroyed()) {
+    createWindow()
+      .then(() => {
+        if (primaryWindow && !primaryWindow.isDestroyed()) {
+          nativeMenuActionsAwaitingRenderer.set(primaryWindow.webContents, action);
+        }
+      })
+      .catch(console.error);
+    return;
+  }
+  if (primaryWindow.isMinimized()) {
+    primaryWindow.restore();
+  }
+  if (!isDemoModeRequested()) {
+    primaryWindow.show();
+    primaryWindow.focus();
+  }
+  sendNativeMenuAction(action);
+}
+
+function primaryWindowMenuItem(
+  label: string,
+  action: NativeMenuAction,
+  accelerator?: string,
+): MenuItemConstructorOptions {
+  return {
+    label,
+    accelerator,
+    click: () => sendNativeMenuActionToPrimaryWindow(action),
+  };
+}
+
 function menuItem(
   label: string,
   action: NativeMenuAction,
@@ -842,6 +886,9 @@ function createMenu() {
     label: app.getName(),
     submenu: [
       { role: 'about', label: labels.about },
+      primaryWindowMenuItem(labels.checkForUpdates, nativeMenuActions.checkForUpdates),
+      { type: 'separator' },
+      primaryWindowMenuItem(labels.settingsEllipsis, nativeMenuActions.openSettings, 'CommandOrControl+,'),
       { type: 'separator' },
       { role: 'services', label: labels.services, submenu: [] },
       { type: 'separator' },
@@ -929,7 +976,16 @@ function createMenu() {
       label: labels.tools,
       submenu: [
         menuItem(labels.getMail, nativeMenuActions.getMail, 'CommandOrControl+Shift+M'),
-        menuItem(labels.settings, nativeMenuActions.openSettings, 'CommandOrControl+,'),
+        // На macOS сочетание ⌘, у пункта «Настройки…» в меню приложения
+        primaryWindowMenuItem(
+          labels.settings,
+          nativeMenuActions.openSettings,
+          process.platform === 'darwin' ? undefined : 'CommandOrControl+,',
+        ),
+        // На macOS пункт в меню приложения, меню «Справка» нет
+        ...(process.platform === 'darwin'
+          ? []
+          : [primaryWindowMenuItem(labels.checkForUpdates, nativeMenuActions.checkForUpdates)]),
       ],
     },
     {

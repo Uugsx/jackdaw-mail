@@ -27,6 +27,7 @@ import { catchErrors } from "../Util/error";
 import { reportsApp } from "../Reports/ReportsJackdawApp";
 import { settingsApp } from "../Settings/Window/SettingsJackdawApp";
 import { openApp } from "../AppsBar/selectedApp";
+import { checkForUpdatesFromMenu } from "./menuUpdateCheck";
 
 type NativeMenuAPI = {
   onNativeMenuAction?: (
@@ -61,6 +62,8 @@ export function syncNativeMenuLabels(): void {
   const api = (globalThis as typeof globalThis & { api?: NativeMenuAPI }).api;
   api?.setNativeMenuLabels?.({
     about: gt`About Jackdaw Mail`,
+    checkForUpdates: gt`Check for Updates…`,
+    settingsEllipsis: gt`Settings…`,
     services: gt`Services`,
     hide: gt`Hide Jackdaw Mail`,
     hideOthers: gt`Hide Others`,
@@ -182,6 +185,9 @@ export async function handleNativeMenuAction(
       return;
     case nativeMenuActions.openSettings:
       openApp(settingsApp, {});
+      return;
+    case nativeMenuActions.checkForUpdates:
+      await checkForUpdatesFromMenu();
       return;
   }
 }
