@@ -3,11 +3,15 @@
   use:recipientDropField={disabled ? null : dragField}
   on:pointerdown={onPointerDown}
   on:dragstart={onNativeDragStart}
+  on:keydown={onKeyDown}
   bind:this={fieldEl}>
   {#each $persons.each as person, index}
     {#if !isCollapsed || collapseAfter == null || index < collapseAfter}
       <PersonEntry {person}
         {onRemovePerson}
+        selected={person == selectedPerson}
+        on:select={() => selectedPerson = person}
+        bind:this={entryEls[index]}
         on:focusNext={onFocusNext}
         {disabled}
         >
@@ -56,6 +60,11 @@
   {/if}
 </hbox>
 
+<svelte:window
+  on:keydown|capture={onWindowKeyDown}
+  on:pointerdown|capture={onWindowFocusOrPointer}
+  on:focusin|capture={onWindowFocusOrPointer} />
+
 <script lang="ts">
   import type { Collection } from "svelte-collections";
   import type { PersonUID } from "../../../logic/Abstract/PersonUID";
@@ -64,6 +73,8 @@
   import Button from "../../Shared/Button.svelte";
   import ChevronUpIcon from "lucide-svelte/icons/chevron-up";
   import { t } from "../../../l10n/l10n";
+  import { tick } from "svelte";
+  import { isEditableElement, recipientKeyAction } from "./recipientKeys";
   import { onRecipientPointerDown, recipientDropField, type RecipientDragField } from "./recipientDrag";
 
   /**
@@ -94,6 +105,101 @@
   function onNativeDragStart(event: DragEvent) {
     if (dragField && (event.target as HTMLElement)?.closest?.("[data-recipient-pill]")) {
       event.preventDefault();
+    }
+  }
+
+  // Выделение пилюли с клавиатуры: Delete/Backspace удаляют, стрелки двигают, Esc снимает
+  let selectedPerson: PersonUID | null = null;
+  let entryEls: PersonEntry[] = [];
+  $: if (selectedPerson && !$persons.contains(selectedPerson)) {
+    selectedPerson = null;
+  }
+
+  async function selectAt(index: number) {
+    let person = persons.contents[index];
+    if (!person) {
+      return;
+    }
+    if (collapseAfter != null && index >= collapseAfter) {
+      isCollapsed = false;
+    }
+    selectedPerson = person;
+    await tick();
+    entryEls[index]?.focus();
+  }
+
+  function goToInput() {
+    selectedPerson = null;
+    autocompleteEl?.focus();
+  }
+
+  async function handleKey(event: KeyboardEvent, inInput: boolean) {
+    if (disabled || event.metaKey || event.ctrlKey || event.altKey) {
+      return;
+    }
+    let input = event.target as HTMLInputElement;
+    let contents = persons.contents;
+    let action = recipientKeyAction(event.key, {
+      count: contents.length,
+      selectedIndex: selectedPerson ? contents.indexOf(selectedPerson) : -1,
+      inInput,
+      inputEmpty: inInput && !input.value,
+    });
+    if (action.type == "none") {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (action.type == "select") {
+      entryEls.forEach(entry => entry?.closePopup());
+      await selectAt(action.index);
+    } else if (action.type == "input") {
+      entryEls.forEach(entry => entry?.closePopup());
+      goToInput();
+    } else if (action.type == "remove") {
+      let person = contents[action.index];
+      entryEls[action.index]?.closePopup();
+      selectedPerson = null;
+      await onRemovePerson(person);
+      await tick();
+      if (action.next == null) {
+        goToInput();
+      } else {
+        await selectAt(action.next);
+      }
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    let target = event.target as HTMLElement;
+    if (target?.closest?.("[data-recipient-pill]")) {
+      void handleKey(event, false);
+    } else if (target?.tagName == "INPUT" && !selectedPerson) {
+      void handleKey(event, true);
+    }
+  }
+
+  /** Фокус в открытой карточке (она вынесена в body) или нигде: клавиши — к выделенной пилюле, если это не поле правки */
+  function onWindowKeyDown(event: KeyboardEvent) {
+    let target = event.target as HTMLElement;
+    if (!selectedPerson || !fieldEl || fieldEl.contains(target) || isEditableElement(target)) {
+      return;
+    }
+    // После клика по кнопке карточки фокус уходит в body; выделение снимает любой клик вне пилюли и карточки
+    if (target?.closest?.(".person-popup") || target == target?.ownerDocument?.body) {
+      void handleKey(event, false);
+    }
+  }
+
+  /** Клик или фокус вне пилюль этого поля и вне карточки снимает выделение */
+  function onWindowFocusOrPointer(event: Event) {
+    if (!selectedPerson) {
+      return;
+    }
+    let target = event.target as HTMLElement;
+    let ownPill = target?.closest?.("[data-recipient-pill]") && fieldEl?.contains(target);
+    if (!ownPill && !target?.closest?.(".popup")) {
+      selectedPerson = null;
     }
   }
 

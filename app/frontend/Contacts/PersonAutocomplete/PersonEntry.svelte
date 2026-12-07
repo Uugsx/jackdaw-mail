@@ -1,9 +1,10 @@
 <Clickable onClick={onPopupToggle}>
   <hbox class="person"
-    class:selected={popupOpen}
+    class:selected={popupOpen || selected}
     class:no-pic={!$person.person?.picture}
     title={person.name + "\n" + person.emailAddress}
     data-recipient-pill
+    tabindex="-1"
     bind:this={popupAnchor}>
     <slot name="before-avatar" />
     {#if $person.person?.picture}
@@ -38,11 +39,13 @@
   import Clickable from "../../Shared/Clickable.svelte";
   import { sleep } from "../../../logic/util/util";
   import { createEventDispatcher, onMount } from 'svelte';
-  const dispatchEvent = createEventDispatcher<{ focusNext: void }>();
+  const dispatchEvent = createEventDispatcher<{ focusNext: void, select: void }>();
 
   export let person: PersonUID;
   export let disabled = false;
   export let onRemovePerson: (person: PersonUID) => void | Promise<void>;
+  /** Пилюля выделена (кликом или стрелками): Delete и Backspace её удаляют */
+  export let selected = false;
 
   // Popup
   let popupOpen = false;
@@ -66,6 +69,16 @@
   function onPopupToggle(event: MouseEvent) {
     openedForName = false;
     popupOpen = !popupOpen;
+    dispatchEvent("select");
+  }
+
+  /** Фокус на пилюлю, чтобы клавиши Delete/Backspace/стрелки шли к ней */
+  export function focus() {
+    popupAnchor?.focus();
+  }
+
+  export function closePopup() {
+    popupOpen = false;
   }
 
   function onPopupClose() {
@@ -87,6 +100,9 @@
   .person:not(.selected):hover {
     background-color: var(--hover-bg);
     color: var(--hover-fg);
+  }
+  .person:focus {
+    outline: none;
   }
   .person.selected {
     background-color: var(--selected-bg);
