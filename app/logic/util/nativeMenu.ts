@@ -4,6 +4,8 @@ export const nativeMenuLabelsChannel = "jackdaw:native-menu-labels";
 
 export type NativeMenuLabels = {
   about: string;
+  checkForUpdates: string;
+  settingsEllipsis: string;
   services: string;
   hide: string;
   hideOthers: string;
@@ -76,6 +78,7 @@ export const nativeMenuActions = {
   delete: "delete",
   getMail: "get-mail",
   openSettings: "open-settings",
+  checkForUpdates: "check-for-updates",
 } as const;
 
 export type NativeMenuAction =
