@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Outlook alternative for Mac with Exchange (EWS/OWA) — Jackdaw Mail</title>
-  <meta name="description" content="Looking for an Outlook alternative on Mac that still works with your Exchange server? Jackdaw Mail connects over EWS/OWA, tracks reply time in working minutes, and is free for one mailbox.">
+  <meta name="description" content="Looking for an Outlook alternative on Mac that still works with your Exchange server? Compare Outlook, Thunderbird, Spark, eM Client, Mailspring and Jackdaw Mail on Exchange support, price and reply-time tracking.">
   <link rel="canonical" href="https://jackdaw-mail.pro/outlook-alternative-mac-exchange/">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Outlook alternative for Mac with Exchange (EWS/OWA)">
@@ -26,42 +26,72 @@
     </header>
     <main class="legal-content">
       <h1>Outlook alternative for Mac that still works with Exchange</h1>
-      <p class="legal-meta">By the author of Jackdaw Mail · Updated November 2026</p>
+      <p class="legal-meta">By the author of Jackdaw Mail · Updated December 2026</p>
 
-      <p>If you left Outlook on Mac because it is slow, or because Microsoft keeps changing it, but your company still runs Exchange, the choice is narrower than it looks. Apple Mail and Thunderbird can read Exchange mail, but calendar, shared mailboxes and server-side rules are where they usually fall short. This page lists what to check, and where Jackdaw Mail (the app I build) fits. Disclosure up front: I am its author.</p>
+      <p>If Outlook on your Mac feels slow, or you do not want to depend on Microsoft's changing apps, but your company still runs its own Exchange server, the choice is narrower than it looks. This page lists what to check in any Outlook replacement, compares the usual candidates using public information, and says where Jackdaw Mail fits. Disclosure up front: I am the author of Jackdaw Mail, so read the comparison with that in mind and check the sources.</p>
+
+      <h2>First: is Outlook for Mac really missing Exchange?</h2>
+      <p>No. Microsoft's own documentation lists on-premises Exchange account setup as supported in the new Outlook for Mac, with some limits (Microsoft lists NTLM, OAuth and basic authentication, and does not list Kerberos or certificate authentication). If Outlook works for you, there is no need to switch. People look for an alternative for other reasons: they want a lighter client, they do not want mail routed through a vendor cloud, or they need something Outlook does not do, such as measuring how fast the team answers email.</p>
 
       <h2>What to check in any Outlook replacement</h2>
       <ul>
         <li><strong>Protocol.</strong> Does it speak EWS, OWA or ActiveSync, or only IMAP? On-premises Exchange often has IMAP turned off.</li>
-        <li><strong>Calendar and meetings.</strong> Invitations, free/busy, room booking, not just mail.</li>
+        <li><strong>Calendar and meetings.</strong> Invitations, free/busy and room booking, not just mail.</li>
         <li><strong>Shared mailboxes.</strong> Opening them and sending as the shared address.</li>
         <li><strong>Server features.</strong> Out-of-office replies, server-side rules, tasks, notes.</li>
-        <li><strong>Where your mail goes.</strong> Direct to your server, or through a vendor cloud.</li>
+        <li><strong>Where your mail goes.</strong> Directly to your server, or through a vendor cloud.</li>
+        <li><strong>Price and licence.</strong> Free tier limits, subscription or one-time payment, open source or not.</li>
       </ul>
+
+      <h2>How the options compare</h2>
+      <p>Facts below come from the vendors' public pages and from the comparison table on the <a href="https://jackdaw-mail.pro/?utm_source=seo&amp;utm_medium=article&amp;utm_campaign=outlook-mac-exchange&amp;ref=seo-outlook-mac#compare">Jackdaw Mail site</a>. Where I have not verified something, the cell says so instead of guessing.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Client</th><th scope="col">Exchange on your own server</th><th scope="col">Price</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Outlook for Mac</th><td>Supported by the new Outlook for Mac, with authentication limits (see above)</td><td>See Microsoft</td><td>Does not track reply time in working minutes</td></tr>
+          <tr><th scope="row">Thunderbird</th><td>Mail over EWS since version 145; calendar and contacts through add-ons</td><td>Free, open source</td><td>Mac, Windows, Linux, Android</td></tr>
+          <tr><th scope="row">Spark</th><td>Yes</td><td>See Readdle</td><td>Push notifications go through Readdle servers, which store account credentials for that purpose</td></tr>
+          <tr><th scope="row">eM Client</th><td>Exchange supported</td><td>Free for personal use with up to 2 accounts; paid Personal and Business licences; 30-day trial (per emclient.com)</td><td>I have not compared its reply-time features</td></tr>
+          <tr><th scope="row">Mailspring</th><td>No EWS or ActiveSync; Exchange only through IMAP, which not every Exchange server offers (per Mailspring's help centre)</td><td>See getmailspring.com</td><td>If IMAP is disabled on your server it will not connect</td></tr>
+          <tr><th scope="row">Jackdaw Mail</th><td>OWA, EWS and ActiveSync: mail, calendar, contacts, shared mailboxes, online archive</td><td>Free for one mailbox; Pro $9.99 per month or $79.99 per year per seat; 7-day trial, no card</td><td>Reply-time tracking and reports in Pro; macOS and Windows</td></tr>
+        </tbody>
+      </table>
 
       <h2>What Jackdaw Mail does</h2>
       <ul>
         <li>Connects to Exchange over OWA, EWS and ActiveSync; also IMAP, CalDAV and CardDAV.</li>
-        <li>New mail arrives immediately via Exchange push notifications.</li>
+        <li>New mail arrives immediately through Exchange push notifications (IMAP IDLE for IMAP and Gmail).</li>
         <li>Shared mailboxes, send-as, out-of-office, server rules, tasks, notes, room booking.</li>
-        <li>Reply time measured in working minutes, an unanswered queue, and reports (Pro).</li>
-        <li>Mail goes straight from your computer to your server. Our servers do not see your messages.</li>
-        <li>Open-source client (EUPL-1.2), macOS 12+ and Windows 10/11, 43 interface languages.</li>
+        <li><strong>Reply time measured in working minutes</strong>, a queue of unanswered emails, reminders before the deadline and reply-speed reports exportable as HTML (Pro). Nights and weekends do not count against you.</li>
+        <li>Mail goes straight between your server and your computer. It is stored locally; passwords are kept in the macOS Keychain.</li>
+        <li>Open-source client (EUPL-1.2), macOS 12+ (Apple Silicon and Intel) and Windows 10/11, 43 interface languages.</li>
       </ul>
       <p><img src="../assets/shot-mail-en.jpg" alt="Jackdaw Mail: message list and an open message" style="max-width:100%;height:auto;border-radius:8px"></p>
 
+      <h2>Who it is for, and who it is not for</h2>
+      <p><strong>A good fit:</strong> teams on on-premises Exchange who answer customers by email (support, sales, purchasing, dispatch) and want to see what is still unanswered; Mac users in an Exchange company who want a client that opens shared mailboxes and a shared calendar; people who prefer an open-source client with no vendor cloud in the middle.</p>
+      <p><strong>Not a fit (yet):</strong> if you rely on Microsoft 365 / Exchange Online through EWS, note that Microsoft is retiring EWS there. Microsoft 365 through Microsoft Graph in Jackdaw Mail is in test mode, so I would not recommend it as your only client for Microsoft 365 today. You also will not find a Linux, iPhone or Android build.</p>
+
       <h2>Limits you should know</h2>
       <ul>
-        <li>Microsoft is retiring EWS for Exchange Online (Microsoft 365). Jackdaw Mail is aimed at on-premises Exchange and OWA; Microsoft 365 support is not complete.</li>
-        <li>Builds are not signed by Apple or Microsoft. macOS and Windows SmartScreen warn on first launch; the code is open and builds come from public GitHub Actions.</li>
-        <li>No Linux build yet.</li>
+        <li>Builds are not signed by Apple or Microsoft. macOS blocks the first launch until you allow it in System Settings → Privacy &amp; Security, and Windows SmartScreen warns on first launch. The code is open and builds come from public GitHub Actions.</li>
+        <li>Calls and chat work between Jackdaw Mail users only (Pro).</li>
+        <li>It is an Electron application.</li>
       </ul>
 
-      <h2>Price</h2>
-      <p>Free for one mailbox. Pro is $9.99 per month or $79.99 per year per seat, with a 7-day trial and no card required.</p>
+      <h2>Questions</h2>
+      <h3>Does it work with on-premises Exchange where IMAP is turned off?</h3>
+      <p>Yes, that is the main case: it connects over OWA, EWS or ActiveSync rather than IMAP.</p>
+      <h3>Is it free?</h3>
+      <p>One mailbox is free with no time limit. Pro adds more accounts, the unanswered queue, reports, HTML signatures, calls and chat. Pro costs $9.99 per month or $79.99 per year per seat (one person, up to two devices), with a 7-day trial and no card required.</p>
+      <h3>Does Jackdaw Mail see my email?</h3>
+      <p>No. Mail travels between your server and your computer. Our servers receive the licence key and device identifier, and for calls and chat a confirmed address, call signalling and encrypted messages. The full list is in the "where data goes" section of the <a href="https://jackdaw-mail.pro/?utm_source=seo&amp;utm_medium=article&amp;utm_campaign=outlook-mac-exchange&amp;ref=seo-outlook-mac#data">product site</a>.</p>
+      <p>On the new Outlook for Windows and on-premises Exchange, see <a href="../new-outlook-on-prem-exchange/">the companion page</a>.</p>
 
       <div class="callout">
-        <p><a href="https://github.com/Uugsx/jackdaw-mail/releases?ref=seo-outlook-mac"><strong>Download for macOS or Windows</strong></a> · <a href="https://jackdaw-mail.pro/?ref=seo-outlook-mac">See the full feature list</a></p>
+        <p><a href="https://github.com/Uugsx/jackdaw-mail/releases?utm_source=seo&amp;utm_medium=article&amp;utm_campaign=outlook-mac-exchange&amp;ref=seo-outlook-mac"><strong>Download for macOS or Windows</strong></a> · <a href="https://jackdaw-mail.pro/?utm_source=seo&amp;utm_medium=article&amp;utm_campaign=outlook-mac-exchange&amp;ref=seo-outlook-mac">See the full feature list</a></p>
       </div>
     </main>
   </div>
