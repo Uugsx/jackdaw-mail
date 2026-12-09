@@ -58,6 +58,7 @@
   <link rel="apple-touch-icon" href="assets/icon-jackdaw-github.png">
 
   <link rel="stylesheet" href="style.css">
+  <script defer src="https://stats.jackdaw-mail.pro/script.js" data-website-id="e9cb8875-e295-44aa-93cf-8c56598f64a2" data-do-not-track="true"></script>
 </head>
 <body>
 
@@ -103,7 +104,7 @@
       <p class="hero-lead" data-i18n="hero.lead">Jackdaw Mail — почтовый клиент для Exchange и OWA, который считает время ответа в рабочих минутах. Он показывает по каждому неотвеченному письму, сколько рабочего времени уже прошло и когда наступит срок ответа, и строит отчёт по скорости ответов за любой период. Коллегам с Jackdaw Mail можно позвонить или написать в зашифрованный чат прямо из письма. Почта загружается напрямую с вашего сервера и хранится на вашем компьютере, а новое письмо появляется в момент доставки на сервер — без проверки по расписанию.</p>
 
       <div class="hero-actions">
-        <a href="https://github.com/Uugsx/jackdaw-mail/releases" id="hero-download-btn" class="btn btn-primary">
+        <a href="https://github.com/Uugsx/jackdaw-mail/releases" id="hero-download-btn" data-umami-event="download-hero" class="btn btn-primary">
           <span id="hero-download-label" data-i18n="hero.download">Скачать Jackdaw Mail</span>
         </a>
         <a href="#start" class="text-link" data-i18n="hero.trial">Pro — 7 дней бесплатно, без карты</a>
@@ -603,6 +604,8 @@
                 href="#plans"
                 class="btn btn-primary billing-checkout-link"
                 data-billing-plan="monthly"
+                data-umami-event="buy-click"
+                data-umami-event-plan="monthly"
                 aria-describedby="billing-monthly-status"
                 ><span data-i18n="plans.checkout">Купить ключ</span></a>
               <p class="billing-status" id="billing-monthly-status" data-billing-status="monthly">
@@ -617,6 +620,8 @@
                 href="#plans"
                 class="btn btn-primary billing-checkout-link"
                 data-billing-plan="yearly"
+                data-umami-event="buy-click"
+                data-umami-event-plan="yearly"
                 aria-describedby="billing-yearly-status"
                 ><span data-i18n="plans.checkout">Купить ключ</span></a>
               <p class="billing-status" id="billing-yearly-status" data-billing-status="yearly">
@@ -664,13 +669,13 @@
                   <th scope="row">macOS</th>
                   <td><code>.dmg</code></td>
                   <td data-i18n="downloads.macos.requirements">macOS 12 и новее, Apple Silicon и Intel</td>
-                  <td><a href="https://github.com/Uugsx/jackdaw-mail/releases" data-i18n="downloads.action">Скачать</a></td>
+                  <td><a href="https://github.com/Uugsx/jackdaw-mail/releases" data-umami-event="download-macos" data-i18n="downloads.action">Скачать</a></td>
                 </tr>
                 <tr id="card-windows">
                   <th scope="row">Windows</th>
                   <td><code>.exe</code>, <code>.msi</code></td>
                   <td data-i18n="downloads.windows.requirements">Windows 10 и 11, 64-бит</td>
-                  <td><a href="https://github.com/Uugsx/jackdaw-mail/releases" data-i18n="downloads.action">Скачать</a></td>
+                  <td><a href="https://github.com/Uugsx/jackdaw-mail/releases" data-umami-event="download-windows" data-i18n="downloads.action">Скачать</a></td>
                 </tr>
               </tbody>
             </table>
