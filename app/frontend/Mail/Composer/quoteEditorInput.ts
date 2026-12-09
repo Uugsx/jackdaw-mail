@@ -1,5 +1,7 @@
 /** Native text editing helpers for the quoted message editor. */
 
+const kMaxInvisibleSkips = 500;
+
 function containsNode(root: HTMLElement, node: Node | null): boolean {
   return !!node && (node === root || root.contains(node));
 }
@@ -107,6 +109,36 @@ function rangeForAdjacentNode(node: Node | null, backwards: boolean): Range | nu
   return result;
 }
 
+const kBlockTags = new Set([
+  "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DIV", "DL", "DT", "DD", "FOOTER", "H1", "H2", "H3", "H4", "H5", "H6",
+  "HEADER", "HR", "LI", "OL", "P", "SECTION", "TABLE", "TBODY", "THEAD", "TFOOT", "TR", "TD", "TH", "UL", "BR",
+]);
+
+function isBlockElement(node: Node | null): boolean {
+  return !!node && node.nodeType == Node.ELEMENT_NODE && kBlockTags.has((node as Element).tagName);
+}
+
+/**
+ * Пробелы и переводы строк между тегами исходного HTML (отступы подписи, таблиц) браузер не показывает.
+ * Если удалять их по одному, Backspace/Delete «ничего не делают» десятки нажатий подряд.
+ */
+function isInvisibleWhitespace(node: Node | null): boolean {
+  if (!node || node.nodeType != Node.TEXT_NODE) {
+    return false;
+  }
+  let text = node as Text;
+  if (text.data.trim() != "") {
+    return false;
+  }
+  if (text.parentElement?.closest("pre")) {
+    return false;
+  }
+  return !text.data.length
+    || /[\r\n]/.test(text.data)
+    || !text.previousSibling || !text.nextSibling
+    || isBlockElement(text.previousSibling) || isBlockElement(text.nextSibling);
+}
+
 function adjacentCharacterRange(root: HTMLElement, range: Range, backwards: boolean): Range | null {
   if (!range.collapsed || range.startContainer.nodeType != Node.TEXT_NODE) {
     if (!range.collapsed) {
@@ -120,7 +152,14 @@ function adjacentCharacterRange(root: HTMLElement, range: Range, backwards: bool
     let adjacent = backwards
       ? element.childNodes[range.startOffset - 1]
       : element.childNodes[range.startOffset];
-    return rangeForAdjacentNode(adjacent ? deepestNode(adjacent, backwards) : null, backwards);
+    if (adjacent) {
+      return rangeForAdjacentNode(deepestNode(adjacent, backwards), backwards);
+    }
+    // Курсор у границы элемента (начало абзаца, конец ячейки): соседний символ лежит за его пределами
+    return rangeForAdjacentNode(
+      element === root ? null : (backwards ? previousNode(root, element) : nextNode(root, element)),
+      backwards,
+    );
   }
 
   let text = range.startContainer as Text;
@@ -147,6 +186,16 @@ function adjacentCharacterRange(root: HTMLElement, range: Range, backwards: bool
 
 function deleteSelection(root: HTMLElement, range: Range, backwards: boolean): boolean {
   let target = range.collapsed ? adjacentCharacterRange(root, range, backwards) : range;
+  // Невидимые пробелы стираем и идём дальше, пока не дойдём до видимого символа
+  for (let guard = 0; target && range.collapsed && guard < kMaxInvisibleSkips; guard++) {
+    let node = target.startContainer;
+    if (!(isInvisibleWhitespace(node) && node === target.endContainer)) {
+      break;
+    }
+    // Живой Range сам сдвинется после удаления узла
+    (node as Text).remove();
+    target = adjacentCharacterRange(root, range, backwards);
+  }
   if (!target) {
     return false;
   }
