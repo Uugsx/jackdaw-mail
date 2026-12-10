@@ -19,6 +19,7 @@ import { ArrayColl, type Collection } from "svelte-collections";
 import { addSenderToCC } from "./composeRecipients";
 import { playNotificationSound } from "../../frontend/Shared/NotificationSound";
 import { normalizeSignatureHTML } from "./SignatureHTML";
+import { inlineComposeStyles } from "./ComposeSendStyles";
 import { splitComposeQuote } from "../../frontend/Mail/Composer/composeQuote";
 import { hasProFeature, proEntitlement, refreshProEntitlement } from "../Billing/ProEntitlement";
 import { notifyMailSent } from "./Collision/mailSent";
@@ -622,13 +623,26 @@ export class ComposeActions {
     if (deferred && !account.canDeferSendOnServer) {
       throw new NotSupported("The server cannot send messages later");
     }
-    let mail = await SendEncrypted.encryptAsNeeded(this.email);
-    if (deferred) {
-      await account.send(mail, deferred);
-    } else {
-      await account.send(mail);
-      void playNotificationSound("mail-outgoing");
-      notifyMailSent(this.email);
+    // После `regenerateTextFromHTML()`: в текстовой версии пробелы остаются обычными
+    let editorHTML = this.email.rawHTMLDangerous;
+    if (editorHTML) {
+      this.email.rawHTMLDangerous = inlineComposeStyles(editorHTML);
+    }
+    try {
+      let mail = await SendEncrypted.encryptAsNeeded(this.email);
+      if (deferred) {
+        await account.send(mail, deferred);
+      } else {
+        await account.send(mail);
+        void playNotificationSound("mail-outgoing");
+        notifyMailSent(this.email);
+      }
+    } catch (ex) {
+      // Письмо не ушло: в редакторе и черновике остаётся то, что писал пользователь
+      if (editorHTML) {
+        this.email.rawHTMLDangerous = editorHTML;
+      }
+      throw ex;
     }
 
     await this.markComposeSourceFlags();
