@@ -100,8 +100,9 @@
 
   <main>
     <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy">
       <h1 id="hero-title" class="hero-title" data-i18n="hero.title">Ни одно важное письмо не останется без ответа</h1>
-      <p class="hero-lead" data-i18n="hero.lead">Jackdaw Mail — почтовый клиент для Exchange и OWA, который считает время ответа в рабочих минутах. Он показывает по каждому неотвеченному письму, сколько рабочего времени уже прошло и когда наступит срок ответа, и строит отчёт по скорости ответов за любой период. Коллегам с Jackdaw Mail можно позвонить или написать в зашифрованный чат прямо из письма. Почта загружается напрямую с вашего сервера и хранится на вашем компьютере, а новое письмо появляется в момент доставки на сервер — без проверки по расписанию.</p>
+      <p class="hero-lead" data-i18n="hero.lead">Почтовый клиент для Exchange и OWA. По каждому неотвеченному письму видно, сколько рабочих минут уже прошло и когда наступит срок ответа.</p>
 
       <div class="hero-actions">
         <a href="https://github.com/Uugsx/jackdaw-mail/releases" id="hero-download-btn" data-umami-event="download-hero" class="btn btn-primary">
@@ -116,8 +117,15 @@
         · <span data-i18n="hero.free">бесплатно для одного ящика</span>
         · <span data-i18n="hero.pro">Pro — $9.99 в месяц</span>
       </p>
+      </div>
 
-      <div class="app-window" id="app-window" role="img" data-i18n="hero.windowLabel" data-i18n-attr="aria-label" aria-label="Окно Jackdaw Mail: входящие письма со сроком ответа"></div>
+      <figure class="hero-shot">
+        <img src="assets/shot-sla.jpg" data-language-image data-image-ru="assets/shot-sla.jpg" data-image-en="assets/shot-sla-en.jpg" width="1800" height="1007" loading="eager" fetchpriority="high" decoding="async" data-i18n="showcase.sla.imageAlt" data-i18n-attr="alt" alt="Живой контроль ответов: письма без ответа и просроченные">
+      </figure>
+    </section>
+
+    <section class="tagline container" aria-labelledby="tagline-text">
+      <p id="tagline-text"><span data-i18n="tagline.a">Jackdaw Mail считает только рабочее время. Выходные и ночь не съедают срок, а</span> <span class="tagline-em" data-i18n="tagline.em">просроченное письмо</span> <span data-i18n="tagline.b">видно раньше, чем о нём напомнит клиент.</span></p>
     </section>
 
     <section id="showcase" class="showcase container" aria-labelledby="showcase-heading">
@@ -187,10 +195,6 @@
         </div>
         <p class="carousel-note" data-i18n="showcase.note">Люди, компании и данные на экранах вымышленные.</p>
       </div>
-    </section>
-
-    <section class="tagline container" aria-labelledby="tagline-text">
-      <p id="tagline-text"><span data-i18n="tagline.a">Jackdaw Mail считает только рабочее время. Выходные и ночь не съедают срок, а</span> <span class="tagline-em" data-i18n="tagline.em">просроченное письмо</span> <span data-i18n="tagline.b">видно раньше, чем о нём напомнит клиент.</span></p>
     </section>
 
     <section id="benefits" class="section container" aria-labelledby="benefits-title">
