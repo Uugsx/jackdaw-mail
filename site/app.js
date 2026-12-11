@@ -485,7 +485,16 @@
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
+      const next = current === 'dark' ? 'light' : 'dark';
+      // Новая тема раскрывается кругом от кнопки, где браузер это умеет
+      if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        applyTheme(next);
+        return;
+      }
+      const box = themeToggle.getBoundingClientRect();
+      document.documentElement.style.setProperty('--vt-x', `${box.left + box.width / 2}px`);
+      document.documentElement.style.setProperty('--vt-y', `${box.top + box.height / 2}px`);
+      document.startViewTransition(() => applyTheme(next));
     });
   }
 
