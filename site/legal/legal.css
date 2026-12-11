@@ -10,13 +10,13 @@
   --accent: #9a5a0e;
   --button-bg: #1a1d21;
   --button-fg: #ffffff;
-  --press: cubic-bezier(0.16, 1, 0.3, 1);
+  --press: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #131518;
-    --surface: #1b1e22;
+    --paper: #131209;
+    --surface: #1f1f1f;
     --ink: #e9e7e2;
     --ink-secondary: #a9adb3;
     --ink-muted: #8a8f96;
@@ -24,7 +24,7 @@
     --rule-strong: #e9e7e2;
     --accent: #e0a24a;
     --button-bg: #e9e7e2;
-    --button-fg: #131518;
+    --button-fg: #131209;
   }
 }
 
@@ -252,3 +252,8 @@ td {
   border-top: 1px solid currentColor;
   border-top-color: color-mix(in srgb, currentColor 20%, transparent);
 }
+
+/* Редизайн: заголовки как на главной */
+h1, h2 { letter-spacing: -0.03em; text-wrap: balance; }
+h1 { font-weight: 600; background: linear-gradient(90deg, var(--ink), var(--ink-muted)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.06em; }
+h2 { font-weight: 600; }
