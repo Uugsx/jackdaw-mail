@@ -96,3 +96,16 @@ jobs:
       - name: Remove SSH key
         if: always()
         run: rm -f ~/.ssh/updates_mirror ~/.ssh/updates_mirror_known_hosts
+
+  # Страница «История обновлений» показывает выпуски основного канала
+  site:
+    needs: channel
+    if: needs.channel.outputs.promoted != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Обновить сайт
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy-site.yml --repo "${{ github.repository }}" --ref main

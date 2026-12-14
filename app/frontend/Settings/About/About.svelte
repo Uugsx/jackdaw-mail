@@ -19,6 +19,11 @@
       <Update />
     </vbox>
 
+    <hbox class="history">
+      <Button label={$t`Update history`} classes="secondary" onClick={() => historyOpen = true} />
+    </hbox>
+    <WhatsNewDialog bind:open={historyOpen} title={$t`Update history`} releases={updateHistory()} />
+
     {#if otaCapable && pilotChannel !== null}
       <vbox class="channel">
         <Checkbox toggle
@@ -43,6 +48,9 @@
   import { appGlobal } from "../../../logic/app";
   import { appName, appVersion, siteRoot } from '../../../logic/build';
   import Update from './Update.svelte';
+  import Button from '../../Shared/Button.svelte';
+  import WhatsNewDialog from '../../Shared/WhatsNewDialog.svelte';
+  import { updateHistory } from '../../../logic/WhatsNew/whatsNew';
   import Checkbox from '../../Shared/Checkbox.svelte';
   import ErrorMessageInline from '../../Shared/ErrorMessageInline.svelte';
   import T from '../../../l10n/T.svelte';
@@ -55,6 +63,7 @@
   }
 
   let displayVersion = appVersion;
+  let historyOpen = false;
   let otaCapable = isOtaVersion(appVersion);
   /** Пробный канал обновлений; null — backend ещё не ответил или старый backend без каналов */
   let pilotChannel: boolean | null = null;
@@ -153,6 +162,9 @@
   }
   .update {
     margin-block-start: 24px;
+  }
+  .history {
+    margin-block-start: 12px;
   }
   .channel {
     margin-block-start: 20px;

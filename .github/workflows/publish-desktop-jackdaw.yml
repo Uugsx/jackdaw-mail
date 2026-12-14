@@ -72,9 +72,11 @@ jobs:
           # Черновик: пока файлы загружаются, выпуск не видит никто, даже пробный канал.
           # finalize публикует его как prerelease (пробный канал), в основной канал
           # (latest) его переводит только promote-desktop-jackdaw.yml.
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          NOTES=$(node app/build/changelog.mjs notes "${BASE}.${OTA_BUILD_SUFFIX}") || NOTES="Jackdaw Mail desktop."
           gh release create "$TAG" --repo Uugsx/jackdaw-mail --draft --prerelease \
             --title "${BASE}.${OTA_BUILD_SUFFIX}" \
-            --notes "Jackdaw Mail desktop."
+            --notes "$NOTES"
 
   mac:
     needs: prepare
@@ -92,6 +94,12 @@ jobs:
         shell: bash
         env:
           OTA_BUILD_SUFFIX: ${{ needs.prepare.outputs.ota_build_suffix }}
+      - name: Номера версий в списке изменений
+        shell: bash
+        run: |
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          node app/build/changelog.mjs stamp "$(node -p "require('./app/package.json').version")" \
+            || echo "::warning::Список изменений без номеров версий"
       - run: sudo -H pip install setuptools
       - run: cd app; yarn install
       - run: cd lib; yarn install
@@ -190,6 +198,12 @@ jobs:
         shell: bash
         env:
           OTA_BUILD_SUFFIX: ${{ needs.prepare.outputs.ota_build_suffix }}
+      - name: Номера версий в списке изменений
+        shell: bash
+        run: |
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          node app/build/changelog.mjs stamp "$(node -p "require('./app/package.json').version")" \
+            || echo "::warning::Список изменений без номеров версий"
       - run: cd app; yarn install
       - run: cd lib; yarn install
       - run: cd desktop; yarn install
@@ -297,9 +311,11 @@ jobs:
           done
           # Пробный канал: опубликованный prerelease. Основной канал (latest) не меняется,
           # его переводит promote-desktop-jackdaw.yml после выдержки или вручную.
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          NOTES=$(node app/build/changelog.mjs notes "${BASE}.${OTA_BUILD_SUFFIX}") || NOTES="Jackdaw Mail desktop."
           if [ -n "$KEEP" ]; then
             gh api -X PATCH "repos/Uugsx/jackdaw-mail/releases/$KEEP" \
-              -f body="Jackdaw Mail desktop." \
+              -f body="$NOTES" \
               -f name="${BASE}.${OTA_BUILD_SUFFIX}" \
               -F draft=false -F prerelease=true -f make_latest=false
           fi

@@ -76,6 +76,7 @@
   </hbox>
   <ComposeFloatingLayer />
   <SendToast />
+  <WhatsNewDialog bind:open={whatsNewOpen} title={$t`What's new`} releases={whatsNew} />
 </vbox>
 <MeetBackground />
 <JackdawChatBackground />
@@ -184,7 +185,9 @@
   import type { MessageWindowPayload, MessageWindowReplyMode } from "../../logic/Mail/MessageWindowProtocol";
   import { getUILocale, locale, t } from "../../l10n/l10n";
   import { rtlLocales } from "../../l10n/list";
-  import { appName } from "../../logic/build";
+  import { appName, appVersion } from "../../logic/build";
+  import { takeReleasesAfterUpdate, type Release } from "../../logic/WhatsNew/whatsNew";
+  import WhatsNewDialog from "../Shared/WhatsNewDialog.svelte";
   import { openExternalURL } from "../../logic/util/os-integration";
   import { onDestroy, onMount } from "svelte";
   import debounce from "lodash/debounce";
@@ -320,6 +323,7 @@
     }
     // #endif
     startUpdateNotificationWatcher();
+    showWhatsNew();
     startUsageStatsPing();
     if (appGlobal.emailAccounts.isEmpty && appGlobal.chatAccounts.isEmpty) {
       await setup();
@@ -335,6 +339,15 @@
       $selectedAccount = appGlobal.emailAccounts.first;
       // `MailApp` selects the inbox, once we read the folders
     }
+  }
+
+  let whatsNew: Release[] = [];
+  let whatsNewOpen = false;
+  function showWhatsNew() {
+    // Без аккаунтов и прошлой метки это чистая установка
+    whatsNew = takeReleasesAfterUpdate(appVersion,
+      !appGlobal.emailAccounts.isEmpty || !appGlobal.chatAccounts.isEmpty);
+    whatsNewOpen = whatsNew.length > 0;
   }
 
   async function setup() {
