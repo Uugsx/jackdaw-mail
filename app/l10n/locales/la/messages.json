@@ -1638,5 +1638,12 @@
   "31/meG": "Nullae exceptiones adhuc.",
   "q4lXaH": "Dies brevis",
   "qS5//Q": "Gray",
-  "6WYHX4": "Select a mail account above: without it the schedule and exceptions are not saved and do not affect SLA."
+  "6WYHX4": "Select a mail account above: without it the schedule and exceptions are not saved and do not affect SLA.",
+  "SMaFdc": "Subscriptionem revocare",
+  "CGp+4F": "Petitio revocandi missa est",
+  "epmiSH": "Visne huius indicis epistularum subscriptionem revocare?",
+  "IAwDz9": "Paginam aperire",
+  "ynBnta": "Epistula ab {from} ad {0} mittetur.",
+  "NhbMPu": "Petitio ad {0} mittetur.",
+  "AYDdeK": "Pagina apud {0} in navigatro aperietur."
 }

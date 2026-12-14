@@ -3407,5 +3407,12 @@
   "USYuP6": "Check for Updates…",
   "uVbUP8": "Settings…",
   "twDC4m": "You have the latest version: {0}",
-  "fIWlYH": "Could not check for updates."
+  "fIWlYH": "Could not check for updates.",
+  "SMaFdc": "Unsubscribe",
+  "CGp+4F": "Unsubscribe request sent",
+  "epmiSH": "Unsubscribe from this mailing list?",
+  "IAwDz9": "Open page",
+  "ynBnta": "An email will be sent from {from} to {0}.",
+  "NhbMPu": "A request will be sent to {0}.",
+  "AYDdeK": "The page at {0} will open in your browser."
 }

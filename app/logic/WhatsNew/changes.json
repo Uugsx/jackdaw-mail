@@ -1,5 +1,15 @@
 [
   {
+    "id": "unsubscribe-button",
+    "date": "2026-12-14",
+    "ru": [
+      "У писем рассылки в шапке появилась кнопка «Отписаться»: не нужно искать ссылку внизу. Перед отпиской программа спросит подтверждение."
+    ],
+    "en": [
+      "Mailing list messages now have an Unsubscribe button in the header, so you do not need to look for the link at the bottom. The app asks you to confirm first."
+    ]
+  },
+  {
     "id": "whats-new",
     "date": "2026-12-14",
     "ru": [

@@ -9,6 +9,7 @@ import { WebContents } from './WebContents';
 import { expectedSha512ForAsset, isSha512Match, pickMacDmgAsset } from './updateAssets';
 import { applyMirrorToProvider, kMirrorStallTimeoutMs, mirrorUrlFor, resolveUpdateMirrorBase } from './updateMirror';
 import { isPublicFetchHost } from './netGuard';
+import { unsubscribeOneClick } from './oneClickUnsubscribe';
 import { applyTestProfile, isTestProfile, testFilesDir, testJPCPort, testUpdateFeedHost } from './testProfile';
 import { kTimeZoneFileName, parseTimeZone, serializeTimeZone, validTimeZone } from './timeZone';
 import { kUpdateChannelFileName, parseUpdateChannel, serializeUpdateChannel, shouldAllowPrerelease, type UpdateChannel } from './updateChannel';
@@ -189,6 +190,7 @@ async function createSharedAppObject() {
     writeTextToClipboard,
     writeImageToClipboard,
     openExternalURL,
+    unsubscribeOneClick,
     openWidgetSignIn,
     openWidgetPopout,
     focusWidgetPopout,

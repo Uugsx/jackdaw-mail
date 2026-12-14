@@ -3402,5 +3402,12 @@
   "/T1AW3": "Quitar recordatorio",
   "kMj7IK": "Responde al mensaje «{0}»",
   "RXfnKf": "Este mensaje no admite recordatorio",
-  "x5s6Bt": "Es hora de responder"
+  "x5s6Bt": "Es hora de responder",
+  "SMaFdc": "Cancelar suscripción",
+  "CGp+4F": "Solicitud de baja enviada",
+  "epmiSH": "¿Cancelar la suscripción a esta lista de correo?",
+  "IAwDz9": "Abrir página",
+  "ynBnta": "Se enviará un correo de {from} a {0}.",
+  "NhbMPu": "Se enviará una solicitud a {0}.",
+  "AYDdeK": "La página de {0} se abrirá en el navegador."
 }
