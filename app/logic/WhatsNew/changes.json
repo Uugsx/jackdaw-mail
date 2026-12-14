@@ -1,5 +1,15 @@
 [
   {
+    "id": "translations-catchup",
+    "date": "2026-12-15",
+    "ru": [
+      "Добавлены недостающие переводы: надписи недавних функций на всех поддерживаемых языках больше не остаются на английском."
+    ],
+    "en": [
+      "Added missing translations: labels of recent features no longer stay in English in the supported languages."
+    ]
+  },
+  {
     "id": "unsubscribe-button",
     "date": "2026-12-14",
     "ru": [
