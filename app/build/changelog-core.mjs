@@ -15,7 +15,7 @@ export function compareVersions(a, b) {
 /**
  * @param entries записи из changes.json
  * @param tagged выпущенные теги: [{ version, ids }]
- * @param current версия для записей, которых нет ни в одном теге; null — оставить без версии
+ * @param current версия для записей, которых нет ни в одном теге; null: оставить без версии
  */
 export function assignVersions(entries, tagged, current) {
   let sorted = [...tagged].sort((a, b) => compareVersions(a.version, b.version));

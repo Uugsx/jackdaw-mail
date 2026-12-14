@@ -63,7 +63,7 @@ describe("номера версий и тексты для CI", () => {
       expect(change.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(change.ru.length).toBeGreaterThan(0);
       expect(change.en.length).toBe(change.ru.length);
-      expect(JSON.stringify(change)).not.toContain("—");
+      expect(JSON.stringify(change)).not.toContain("\u2014");
     }
   });
 });

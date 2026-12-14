@@ -23,7 +23,7 @@ export function updateHistory(entries: any[] = changes): Release[] {
 
 /**
  * Что показать после обновления.
- * @param seen последняя версия, для которой окно уже учтено; null — метки ещё нет
+ * @param seen последняя версия, для которой окно уже учтено; null: метки ещё нет
  * @param existingUser есть настроенные аккаунты: без метки это обновление, а не чистая установка
  */
 export function releasesToShow(seen: string | null, current: string, existingUser: boolean,
