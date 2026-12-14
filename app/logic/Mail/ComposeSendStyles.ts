@@ -7,9 +7,9 @@
  * Меняется только свой текст: всё, начиная с цитаты исходного письма, не трогаем.
  */
 
-/** Совпадает с `body` в content-body.css — этим шрифтом текст виден в редакторе */
-const editorFontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif";
-const editorFontSize = "16px";
+/** Шрифт письма по умолчанию: им редактор показывает текст без своего оформления */
+let editorFontFamily = "Aptos, Calibri, Arial, sans-serif";
+let editorFontSize = "11pt";
 const nbsp = " ";
 const tabWidth = 4;
 
@@ -17,6 +17,12 @@ const tabWidth = 4;
 const quoteSelector = "p.quote-header, blockquote[cite], blockquote[type=cite], .gmail_quote, hr";
 const headingSelector = "h1, h2, h3, h4, h5, h6";
 const textBlockSelector = `p, ${headingSelector}`;
+
+/** Окно письма сообщает шрифт из настроек, тот же, что в его CSS */
+export function setComposeEditorFont(family: string, size: string) {
+  editorFontFamily = family;
+  editorFontSize = size;
+}
 
 export function inlineComposeStyles(html: string): string {
   // Целый HTML-документ — это перенаправленное чужое письмо, а не текст из редактора
@@ -68,6 +74,9 @@ function styleTree(root: HTMLElement) {
       addDefaultStyle(element, "border-collapse: collapse; line-height: 1");
     } else if (element.matches("td, th") && !inSignature && !element.closest("blockquote")) {
       addDefaultStyle(element, "border: 1px solid #ccc; padding: 4px 8px; vertical-align: top");
+    }
+    if (element.matches("code") && element.closest("[style*=font-family]")) {
+      addDefaultStyle(element, "font-family: inherit");
     }
     if (element.matches(textBlockSelector)) {
       keepSpaces(element);

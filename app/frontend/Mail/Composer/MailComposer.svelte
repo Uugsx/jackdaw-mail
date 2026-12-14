@@ -162,12 +162,14 @@
             <Scroll visibleScrollbars={floating} hideHorizontalScrollbar={standalone && !floating}>
             <SMLComposer {mail} />
             <vbox class="editor" class:loading={loading} spellcheck={$spellcheckEnabled.value}
-              style:zoom={editorZoom / 100}>
+              style:zoom={editorZoom / 100}
+              style:--compose-font-family={composeFontFamily}
+              style:--compose-font-size={composeFontSize}>
               <HTMLEditor bind:html={editableHtml} bind:editor tabindex={1}
                 fixedImageSize={true}
                 onImagePaste={onImagePaste}
                 onFilesPaste={files => addAttachmentsOrCloudLinks(mail, files, editor)}
-                extraExtensions={composeEditorExtensions}
+                extraExtensions={mailBodyExtensions}
                 on:change={onEditorChange} />
               <MentionSuggest {editor} {mail} searchFunction={searchContactsInOwner} />
             </vbox>
@@ -255,6 +257,8 @@
   import { queueSend } from "../SendLater/sendQueue";
   import { focusComposeTypingArea } from "./composeCursor";
   import { editorHasNewComposeText } from "./composeBody";
+  import { ComposePasteNormalize } from "../../Shared/Editor/pasteNormalize";
+  import { setComposeEditorFont } from "../../../logic/Mail/ComposeSendStyles";
   import { applyQuoteBodyEdit, mergeComposeQuote, quoteDisplayBody, splitComposeQuote } from "./composeQuote";
   import UserCheckIcon from "lucide-svelte/icons/user-check";
   import MoveRecipientIcon from "lucide-svelte/icons/corner-down-right";
@@ -359,6 +363,14 @@
     }).catch(backgroundError);
   }
   let editorZoom = 100;
+
+  const mailBodyExtensions = [...composeEditorExtensions, ComposePasteNormalize];
+  // Один шрифт для всего текста без своего оформления: в редакторе и у получателя
+  $: composeFontFamily = $defaultFontFamilySetting.value || composeDefaultFontFamily;
+  $: composeFontSize = fontSizeToCSS(composeFontSizes.includes($defaultFontSizeSetting.value)
+    ? $defaultFontSizeSetting.value
+    : composeDefaultFontSize);
+  $: setComposeEditorFont(composeFontFamily, composeFontSize);
   let encryptionError: string | null = null;
 
   // HACK to reload the HTMLEditor to force it to load the new text
@@ -1314,6 +1326,8 @@
     opacity: 0.72;
   }
   .editor :global(.ProseMirror) {
+    font-family: var(--compose-font-family);
+    font-size: var(--compose-font-size);
     /* Оставляем прокрутку композера на внешней поверхности. Вложенная
        горизонтальная прокрутка смещается браузером при фокусе на медиа,
        из-за чего отступ пропадает и текст касается рамки письма. */
