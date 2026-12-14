@@ -59,6 +59,9 @@
             <Recipient recipient={$message.from} showFullEmail={true} />
           {/if}
           <EncryptionButtons {message} bind:isExpanded={isEncryptionExpanded} />
+          {#if !readOnly}
+            <UnsubscribeButton {message} />
+          {/if}
         </hbox>
         <hbox flex class="identity-spacer" />
         <hbox class="message-actions">
@@ -152,6 +155,7 @@
   import ErrorMessageInline from "../../Shared/ErrorMessageInline.svelte";
   import ShowReplyBanner from "./ShowReplyBanner.svelte";
   import ReadReceiptBanner from "./ReadReceiptBanner.svelte";
+  import UnsubscribeButton from "./UnsubscribeButton.svelte";
   import VotingBanner from "../Voting/VotingBanner.svelte";
   import CollisionBadge from "../Collision/CollisionBadge.svelte";
   import { beginCollisionActivity } from "../Collision/collisionPresence";

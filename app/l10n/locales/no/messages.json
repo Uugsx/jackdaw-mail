@@ -958,5 +958,12 @@
   "Ha8HBl": "Notater lagres i Exchange. Legg til en Exchange- eller Outlook på nettet-konto for å bruke dem.",
   "Z0uUAi": "Mappen kunne ikke tømmes helt. Prøv igjen senere.",
   "qS5//Q": "Gray",
-  "6WYHX4": "Select a mail account above: without it the schedule and exceptions are not saved and do not affect SLA."
+  "6WYHX4": "Select a mail account above: without it the schedule and exceptions are not saved and do not affect SLA.",
+  "SMaFdc": "Meld av",
+  "CGp+4F": "Forespørsel om avmelding sendt",
+  "epmiSH": "Melde deg av denne e-postlisten?",
+  "IAwDz9": "Åpne siden",
+  "ynBnta": "En e-post sendes fra {from} til {0}.",
+  "NhbMPu": "En forespørsel sendes til {0}.",
+  "AYDdeK": "Siden på {0} åpnes i nettleseren."
 }
