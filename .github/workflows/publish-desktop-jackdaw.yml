@@ -344,8 +344,10 @@ jobs:
       (github.event_name == 'push' || inputs.release_type == 'prerelease')
     runs-on: ubuntu-latest
     continue-on-error: true
+    # write нужен только для чтения черновика: выпуск публикует finalize уже после этого job,
+    # а с contents: read GitHub отвечает «release not found»
     permissions:
-      contents: read
+      contents: write
     concurrency:
       group: updates-mirror-mac
       cancel-in-progress: false
@@ -356,6 +358,8 @@ jobs:
       MIRROR_USER: ${{ vars.UPDATES_MIRROR_USER }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Sync release assets to the update mirror
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -387,8 +391,10 @@ jobs:
       (github.event_name == 'push' || inputs.release_type == 'prerelease')
     runs-on: ubuntu-latest
     continue-on-error: true
+    # write нужен только для чтения черновика: выпуск публикует finalize уже после этого job,
+    # а с contents: read GitHub отвечает «release not found»
     permissions:
-      contents: read
+      contents: write
     concurrency:
       group: updates-mirror-win
       cancel-in-progress: false
@@ -399,6 +405,8 @@ jobs:
       MIRROR_USER: ${{ vars.UPDATES_MIRROR_USER }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Sync release assets to the update mirror
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
