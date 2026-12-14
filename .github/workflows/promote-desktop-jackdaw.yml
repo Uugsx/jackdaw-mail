@@ -96,3 +96,38 @@ jobs:
       - name: Remove SSH key
         if: always()
         run: rm -f ~/.ssh/updates_mirror ~/.ssh/updates_mirror_known_hosts
+
+  # Homebrew-тап (Uugsx/homebrew-jackdaw): версия и sha256 cask следуют за основным каналом.
+  # Запись в тап — через deploy-ключ только этого репозитория (секрет HOMEBREW_TAP_SSH_KEY).
+  homebrew:
+    needs: channel
+    if: needs.channel.outputs.promoted != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+    concurrency:
+      group: homebrew-tap
+      cancel-in-progress: false
+    env:
+      TAP_SSH_KEY: ${{ secrets.HOMEBREW_TAP_SSH_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Update the Homebrew tap
+        env:
+          TAG: ${{ needs.channel.outputs.promoted }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TAP_SSH_KEY" ]; then
+            echo "::warning::HOMEBREW_TAP_SSH_KEY is not set, skipping."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$TAP_SSH_KEY" > ~/.ssh/tap_key
+          chmod 600 ~/.ssh/tap_key
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/tap_key -o IdentitiesOnly=yes"
+          bash .github/scripts/homebrew-tap-bump.sh "$TAG" "$REPO" git@github.com:Uugsx/homebrew-jackdaw.git
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/tap_key
