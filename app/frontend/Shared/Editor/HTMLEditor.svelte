@@ -7,6 +7,7 @@
   import StarterKit from '@tiptap/starter-kit';
   import LinkFeature from '@tiptap/extension-link';
   import CodeWordFeature from '@tiptap/extension-code';
+  import CodeBlockFeature from '@tiptap/extension-code-block';
   import ImageResize from 'tiptap-extension-resize-image';
   import { SplitBlockquote } from './SplitBlockquote';
   import { Footer } from './Footer';
@@ -57,9 +58,13 @@
           bold: false,
           italic: false,
           strike: false,
+          code: false,
+          codeBlock: false,
         }),
         LinkFeature,
-        CodeWordFeature,
+        // Код не должен запрещать заливку, цвет и шрифт на выделенном тексте
+        CodeWordFeature.extend({ excludes: "" }),
+        CodeBlockFeature.extend({ marks: "_" }),
         SplitBlockquote,
         Footer,
         ImageResize.configure({
@@ -186,6 +191,10 @@
     text-decoration: inherit;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
+  }
+
+  .html-editor :global(span[style*="font-family"] code) {
+    font-family: inherit;
   }
 
   .html-editor :global(blockquote) {

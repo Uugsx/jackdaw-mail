@@ -550,6 +550,7 @@
   import { t } from "../../../l10n/l10n";
   import SendIcon from "lucide-svelte/icons/send";
   import ClipboardPasteIcon from "lucide-svelte/icons/clipboard-paste";
+  import { normalizePastedMailHTML } from "../../Shared/Editor/pasteNormalize";
   import ScissorsIcon from "lucide-svelte/icons/scissors";
   import CopyIcon from "lucide-svelte/icons/copy";
   import BrushIcon from "lucide-svelte/icons/brush";
@@ -1148,7 +1149,9 @@
           quoteEditor.applyCommand("insertHTML", html, quoteSelection);
           clearSavedSelection();
         } else {
-          editor?.chain().focus().insertContent(html).run();
+          // Кнопка «Вставить» идёт мимо обработчика вставки редактора
+          let content = mode === "source" ? html : normalizePastedMailHTML(html);
+          editor?.chain().focus().insertContent(content).run();
         }
         return;
       }

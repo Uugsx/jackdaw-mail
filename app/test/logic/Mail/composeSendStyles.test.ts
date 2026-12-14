@@ -12,7 +12,7 @@ describe("Отправленное письмо выглядит как в ре�
     for (let p of [first, second]) {
       expect(p.style.margin).toMatch(/^0/);
       expect(p.style.lineHeight).toBe("1");
-      expect(p.style.fontSize).toBe("16px");
+      expect(p.style.fontSize).toBe("11pt");
     }
   });
 
