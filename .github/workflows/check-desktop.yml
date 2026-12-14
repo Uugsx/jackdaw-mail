@@ -40,8 +40,21 @@ jobs:
       # проверяем подписи реестра npm, чтобы подменённый пакет не попал в выпуск.
       - name: Подписи пакетов npm
         run: |
+          # Реестр иногда отдаёт не JSON на attestations (сбой на стороне npm).
+          # Повторяем проверку до 4 раз; проверка при этом не отключается:
+          # если все попытки падают, шаг падает.
+          verify_signatures() {
+            for attempt in 1 2 3 4; do
+              if (cd "$1" && npm audit signatures); then
+                return 0
+              fi
+              echo "npm audit signatures: попытка $attempt в $1 не прошла, повтор через 20 с"
+              sleep 20
+            done
+            return 1
+          }
           for dir in app lib desktop desktop/backend; do
-            (cd "$dir" && npm audit signatures)
+            verify_signatures "$dir"
           done
       - name: Тестовая конфигурация OAuth
         run: cp OAuth2Secrets.local.example.ts OAuth2Secrets.user.ts
