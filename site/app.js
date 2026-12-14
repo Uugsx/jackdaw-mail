@@ -299,7 +299,7 @@
     "footer.copyright": "© 2026 Jackdaw Mail",
     "footer.label": "Project links",
     "footer.github": "Source code",
-    "footer.releases": "Release history",
+    "footer.releases": "What's new",
     "footer.issue": "Report an issue",
     "footer.license": "License",
     "footer.terms": "Terms of Use",

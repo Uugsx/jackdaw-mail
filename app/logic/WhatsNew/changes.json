@@ -1,0 +1,466 @@
+[
+  {
+    "id": "whats-new",
+    "date": "2026-12-14",
+    "ru": [
+      "После обновления программа один раз показывает, что нового.",
+      "Вся история обновлений доступна в «Настройки → О программе»."
+    ],
+    "en": [
+      "After an update, the app shows what is new, once.",
+      "The full update history is available in Settings → About."
+    ]
+  },
+  {
+    "id": "v392",
+    "version": "0.10.392",
+    "date": "2026-12-14",
+    "ru": [
+      "В тёмной теме заметнее линии и границы."
+    ],
+    "en": [
+      "Lines and borders are easier to see in the dark theme."
+    ]
+  },
+  {
+    "id": "v390",
+    "version": "0.10.390",
+    "date": "2026-12-14",
+    "ru": [
+      "Письмо набирается одним шрифтом, оформление применяется ко всему выделенному.",
+      "Вставленный из других программ текст не приносит чужое оформление."
+    ],
+    "en": [
+      "A message is typed in one font, and formatting applies to the whole selection.",
+      "Text pasted from other apps no longer brings its own styling."
+    ]
+  },
+  {
+    "id": "v389",
+    "version": "0.10.389",
+    "date": "2026-12-10",
+    "ru": [
+      "Отправленное письмо выглядит так же, как в окне написания."
+    ],
+    "en": [
+      "Sent messages look the same as in the editor."
+    ]
+  },
+  {
+    "id": "v388",
+    "version": "0.10.388",
+    "date": "2026-12-09",
+    "ru": [
+      "Подпись в письме удаляется как обычный текст."
+    ],
+    "en": [
+      "The signature can be deleted like ordinary text."
+    ]
+  },
+  {
+    "id": "v387",
+    "version": "0.10.387",
+    "date": "2026-12-07",
+    "ru": [
+      "В меню приложения на Mac появились «Проверить обновления…» и «Настройки…»."
+    ],
+    "en": [
+      "The Mac app menu now has Check for Updates and Settings."
+    ]
+  },
+  {
+    "id": "v386",
+    "version": "0.10.386",
+    "date": "2026-12-07",
+    "ru": [
+      "Адресата можно удалить клавишей Delete или Backspace."
+    ],
+    "en": [
+      "A recipient can be removed with Delete or Backspace."
+    ]
+  },
+  {
+    "id": "v385",
+    "version": "0.10.385",
+    "date": "2026-12-04",
+    "ru": [
+      "Ссылки на адрес почты (mailto) открывают окно нового письма."
+    ],
+    "en": [
+      "Email address links (mailto) open a new message window."
+    ]
+  },
+  {
+    "id": "v384",
+    "version": "0.10.384",
+    "date": "2026-12-04",
+    "ru": [
+      "Исправлена подсветка кнопок в оформлениях «Журнал» и «Карандаш»."
+    ],
+    "en": [
+      "Fixed button highlighting in the Journal and Pencil styles."
+    ]
+  },
+  {
+    "id": "v383",
+    "version": "0.10.383",
+    "date": "2026-12-04",
+    "ru": [
+      "Адресатов можно перетаскивать между «Кому», «Копия» и «Скрытая копия».",
+      "Новая карточка адресата.",
+      "В «Журнале» и «Карандаше» тема письма стала умеренного размера."
+    ],
+    "en": [
+      "Recipients can be dragged between To, Cc and Bcc.",
+      "A new recipient card.",
+      "Subject lines are smaller in the Journal and Pencil styles."
+    ]
+  },
+  {
+    "id": "v381",
+    "version": "0.10.381",
+    "date": "2026-12-04",
+    "ru": [
+      "Окна ответа и письма запоминают размер и положение."
+    ],
+    "en": [
+      "Reply and message windows remember their size and position."
+    ]
+  },
+  {
+    "id": "v380",
+    "version": "0.10.380",
+    "date": "2026-12-03",
+    "ru": [
+      "Оформление «Журнал» переделано целиком.",
+      "Оформление Liquid Glass убрано."
+    ],
+    "en": [
+      "The Journal style has been fully redesigned.",
+      "The Liquid Glass style has been removed."
+    ]
+  },
+  {
+    "id": "v377",
+    "version": "0.10.377",
+    "date": "2026-12-03",
+    "ru": [
+      "Оформление «Карандаш» переделано целиком: свои значки, кнопки и меню."
+    ],
+    "en": [
+      "The Pencil style has been fully redesigned with its own icons, buttons and menus."
+    ]
+  },
+  {
+    "id": "v376",
+    "version": "0.10.376",
+    "date": "2026-12-03",
+    "ru": [
+      "В «Журнале» и «Карандаше» лучше видны непрочитанные письма."
+    ],
+    "en": [
+      "Unread messages stand out better in the Journal and Pencil styles."
+    ]
+  },
+  {
+    "id": "v375",
+    "version": "0.10.375",
+    "date": "2026-12-03",
+    "ru": [
+      "Мелкие исправления в настройках и окне письма."
+    ],
+    "en": [
+      "Small fixes in settings and the message view."
+    ]
+  },
+  {
+    "id": "v372",
+    "version": "0.10.372",
+    "date": "2026-12-03",
+    "ru": [
+      "Исправления папок и кнопок в оформлениях «Журнал» и «Карандаш»."
+    ],
+    "en": [
+      "Fixes for folders and buttons in the Journal and Pencil styles."
+    ]
+  },
+  {
+    "id": "v371",
+    "version": "0.10.371",
+    "date": "2026-12-03",
+    "ru": [
+      "Письма плавно растворяются у краёв списка при прокрутке."
+    ],
+    "en": [
+      "Messages fade softly at the edges of the list while scrolling."
+    ]
+  },
+  {
+    "id": "v370",
+    "version": "0.10.370",
+    "date": "2026-12-03",
+    "ru": [
+      "Исправлено изменение ширины столбцов в таблице писем."
+    ],
+    "en": [
+      "Fixed column resizing in the message table."
+    ]
+  },
+  {
+    "id": "v369",
+    "version": "0.10.369",
+    "date": "2026-12-03",
+    "ru": [
+      "Два новых оформления: «Журнал» и «Карандаш». Включаются в настройках внешнего вида.",
+      "Категории подстраиваются под ширину колонки."
+    ],
+    "en": [
+      "Two new styles, Journal and Pencil. Turn them on in appearance settings.",
+      "Categories adapt to the column width."
+    ]
+  },
+  {
+    "id": "v365",
+    "version": "0.10.365",
+    "date": "2026-12-02",
+    "ru": [
+      "Удаление всех писем в большой папке Exchange больше не зависает."
+    ],
+    "en": [
+      "Deleting all messages in a large Exchange folder no longer hangs."
+    ]
+  },
+  {
+    "id": "v364",
+    "version": "0.10.364",
+    "date": "2026-12-01",
+    "ru": [
+      "Без задержки отмены окно письма закрывается сразу, отправка идёт в фоне."
+    ],
+    "en": [
+      "With no undo delay, the compose window closes at once and sending continues in the background."
+    ]
+  },
+  {
+    "id": "v363",
+    "version": "0.10.363",
+    "date": "2026-12-01",
+    "ru": [
+      "При «Внутренней ошибке сервера» Exchange программа проверяет отправку и повторяет её."
+    ],
+    "en": [
+      "If Exchange reports an internal server error, the app checks whether the message was sent and retries."
+    ]
+  },
+  {
+    "id": "v362",
+    "version": "0.10.362",
+    "date": "2026-12-01",
+    "ru": [
+      "Исправлена отправка из общего ящика Exchange."
+    ],
+    "en": [
+      "Fixed sending from an Exchange shared mailbox."
+    ]
+  },
+  {
+    "id": "v361",
+    "version": "0.10.361",
+    "date": "2026-11-26",
+    "ru": [
+      "Черновик ответа из общего ящика сохраняется без ошибки входа."
+    ],
+    "en": [
+      "Saving a reply draft from a shared mailbox no longer fails with a login error."
+    ]
+  },
+  {
+    "id": "v360",
+    "version": "0.10.360",
+    "date": "2026-11-26",
+    "ru": [
+      "Старые таблицы Excel (.xls) открываются для просмотра прямо в программе."
+    ],
+    "en": [
+      "Old Excel files (.xls) can be previewed inside the app."
+    ]
+  },
+  {
+    "id": "v359",
+    "version": "0.10.359",
+    "date": "2026-11-26",
+    "ru": [
+      "Исправлено сохранение вложений и просмотр текстов в кодировке Windows-1251."
+    ],
+    "en": [
+      "Fixed saving attachments and previewing Windows-1251 text files."
+    ]
+  },
+  {
+    "id": "v358",
+    "version": "0.10.358",
+    "date": "2026-11-25",
+    "ru": [
+      "Исправлено окно фильтров поиска."
+    ],
+    "en": [
+      "Fixed the search filter window."
+    ]
+  },
+  {
+    "id": "v357",
+    "version": "0.10.357",
+    "date": "2026-11-25",
+    "ru": [
+      "Поиск в папке учитывает открытую папку и папки сетевого архива."
+    ],
+    "en": [
+      "Folder search follows the open folder and includes online archive folders."
+    ]
+  },
+  {
+    "id": "v356",
+    "version": "0.10.356",
+    "date": "2026-11-25",
+    "ru": [
+      "Главное окно стало плотнее: на экране помещается больше."
+    ],
+    "en": [
+      "The main window is more compact and fits more on screen."
+    ]
+  },
+  {
+    "id": "v355",
+    "version": "0.10.355",
+    "date": "2026-11-24",
+    "ru": [
+      "Выделенный текст переводится прямо в письме."
+    ],
+    "en": [
+      "Selected text is translated right inside the message."
+    ]
+  },
+  {
+    "id": "v353",
+    "version": "0.10.353",
+    "date": "2026-11-24",
+    "ru": [
+      "Можно перевести только выделенное. Подписи, шапки писем и код не переводятся."
+    ],
+    "en": [
+      "You can translate just a selection. Signatures, headers and code are left as is."
+    ]
+  },
+  {
+    "id": "v351",
+    "version": "0.10.351",
+    "date": "2026-11-24",
+    "ru": [
+      "Онлайн-перевод писем без ключа и без загрузки модели."
+    ],
+    "en": [
+      "Online message translation with no key and no model download."
+    ]
+  },
+  {
+    "id": "v348",
+    "version": "0.10.348",
+    "date": "2026-11-24",
+    "ru": [
+      "Часовой пояс программы можно задать отдельно от пояса компьютера."
+    ],
+    "en": [
+      "The app time zone can be set separately from the computer time zone."
+    ]
+  },
+  {
+    "id": "v346",
+    "version": "0.10.346",
+    "date": "2026-11-24",
+    "ru": [
+      "Категории письма не слетают, а удалённое насовсем письмо сразу пропадает из списка."
+    ],
+    "en": [
+      "Categories no longer revert, and permanently deleted messages disappear at once."
+    ]
+  },
+  {
+    "id": "v345",
+    "version": "0.10.345",
+    "date": "2026-11-19",
+    "ru": [
+      "На значке «Календарь» виден счётчик событий на сегодня."
+    ],
+    "en": [
+      "The Calendar icon shows how many events you have today."
+    ]
+  },
+  {
+    "id": "v344",
+    "version": "0.10.344",
+    "date": "2026-11-19",
+    "ru": [
+      "Анонимная статистика использования. Её можно выключить в настройках."
+    ],
+    "en": [
+      "Anonymous usage statistics. You can turn them off in settings."
+    ]
+  },
+  {
+    "id": "v343",
+    "version": "0.10.343",
+    "date": "2026-11-18",
+    "ru": [
+      "Сообщение «Не удалось найти сервер» пропадает, когда сеть вернулась."
+    ],
+    "en": [
+      "The server not found notice goes away once the network is back."
+    ]
+  },
+  {
+    "id": "v342",
+    "version": "0.10.342",
+    "date": "2026-11-17",
+    "ru": [
+      "Исправлены категории писем и открытие письма из «Задач»."
+    ],
+    "en": [
+      "Fixed message categories and opening a message from Tasks."
+    ]
+  },
+  {
+    "id": "v334",
+    "version": "0.10.334",
+    "date": "2026-11-12",
+    "ru": [
+      "Карточка отправителя и получателя с должностью, телефонами и быстрыми действиями."
+    ],
+    "en": [
+      "A sender and recipient card with job title, phones and quick actions."
+    ]
+  },
+  {
+    "id": "v333",
+    "version": "0.10.333",
+    "date": "2026-11-11",
+    "ru": [
+      "Если пароль не подошёл, новый можно ввести прямо из предупреждения.",
+      "Подсказки в ручной настройке сервера и при проблемах с сетью."
+    ],
+    "en": [
+      "If a password is rejected, you can enter a new one right from the warning.",
+      "Hints in manual server setup and for network problems."
+    ]
+  },
+  {
+    "id": "v329",
+    "version": "0.10.329",
+    "date": "2026-11-11",
+    "ru": [
+      "Напоминание «Ответить на письмо» в нужное время."
+    ],
+    "en": [
+      "A reminder to reply to a message at a chosen time."
+    ]
+  }
+]

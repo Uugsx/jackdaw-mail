@@ -96,7 +96,8 @@ Example after a Windows-only fix:
 
 - Waits for **both** mac and windows (housekeeping only, ~10 s)
 - Deletes duplicate releases with the same tag (keeps the one with **most assets**)
-- Normalizes release title/notes
+- Normalizes release title/notes: текст из `app/logic/WhatsNew/changes.json` (`app/build/changelog.mjs notes`), без записей для версии: «Jackdaw Mail desktop.»
+- Jobs `mac` и `windows` перед сборкой проставляют в этом файле номера версий по тегам (`changelog.mjs stamp`)
 - Публикует черновик как **prerelease** (`draft=false, prerelease=true, make_latest=false`) —
   с этого момента выпуск в **пробном канале**. Основной канал (`latest`) не меняется.
 
@@ -108,7 +109,7 @@ Example after a Windows-only fix:
 After a successful push-triggered desktop publish, `.github/workflows/cleanup-github-history.yml`
 keeps the main-channel release (`latest`), **two previous** main-channel releases (rollback
 targets) and every release newer than `latest` (pilot, held, unfinished drafts). It removes older
-releases, their release tags, and completed historical Actions runs. **Never** reduce this to «keep
+releases (their **tags stay**: `changelog.mjs` uses them to number the user changelog) and completed historical Actions runs. **Never** reduce this to «keep
 only the newest release»: the newest one is a pilot, and `latest` would disappear. The cleanup deliberately waits for a
 successful publish, so a failed build cannot delete the last working OTA release. In-progress
 runs, the current publish run, and the cleanup run are preserved; tags that are not attached

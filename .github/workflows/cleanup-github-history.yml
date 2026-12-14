@@ -75,6 +75,7 @@ jobs:
               echo "Keeping $TAG"
               continue
             fi
-            echo "Deleting old release and tag: $TAG"
-            gh release delete "$TAG" --repo "$REPOSITORY" --yes --cleanup-tag
+            # Тег остаётся: по нему список изменений узнаёт номер версии (app/build/changelog.mjs)
+            echo "Deleting old release: $TAG"
+            gh release delete "$TAG" --repo "$REPOSITORY" --yes
           done

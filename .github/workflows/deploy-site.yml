@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'app/logic/WhatsNew/changes.json'
+      - 'app/build/changelog*.mjs'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 
@@ -26,6 +28,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: История обновлений на странице сайта
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Только выпуски основного канала: пробные на сайте не показываются
+        run: |
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          latest="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)" \
+            && node app/build/changelog.mjs site "${latest#v}" \
+            || echo "::warning::Страница истории обновлений осталась как в репозитории"
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
@@ -64,6 +75,16 @@ jobs:
       - name: Checkout
         if: steps.config.outputs.ready == 'true'
         uses: actions/checkout@v4
+      - name: История обновлений на странице сайта
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Только выпуски основного канала: пробные на сайте не показываются
+        run: |
+          git fetch --depth=1 origin '+refs/tags/v0.10.*:refs/tags/v0.10.*' || true
+          latest="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)" \
+            && node app/build/changelog.mjs site "${latest#v}" \
+            || echo "::warning::Страница истории обновлений осталась как в репозитории"
       - name: Configure SSH
         if: steps.config.outputs.ready == 'true'
         run: |

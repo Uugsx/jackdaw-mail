@@ -13,6 +13,19 @@ Jackdaw Mail OTA is **not** stock electron-builder only. It includes:
 
 Do **not** revert to parallel publish without the `prepare` release shell (causes duplicate releases and broken Windows OTA).
 
+## Список изменений для пользователей
+
+Каждое заметное пользователю изменение (функция, исправление, вид) в том же PR добавляет запись
+в начало `app/logic/WhatsNew/changes.json`: `{"id": "краткое-имя", "date": "ГГГГ-ММ-ДД", "ru": [...], "en": [...]}`.
+
+- Номер версии не писать: его назначает CI по тегам (`app/build/changelog.mjs`).
+- `id` уникален и после выпуска не меняется.
+- Простой язык, без технических подробностей и длинного тире.
+- CI, сборку и внутренние переделки не записывать.
+
+Отсюда берутся окно «Что нового», «История обновлений» в программе, страница `/whats-new/` на сайте
+и текст выпуска GitHub. `CHANGELOG.md` в корне это старый технический журнал, пользователи его не видят.
+
 ## Other build docs
 
 - [docs/systems/desktop-build/overview.md](docs/systems/desktop-build/overview.md)
