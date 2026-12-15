@@ -420,7 +420,8 @@ export interface MailAccountStorage {
   saveMessageTags(email: EMail): Promise<void>;
   deleteMessage(email: EMail): Promise<void>;
   readAllMessages(folder: Folder, limit?: number, startWith?: number): Promise<void>;
-  readAllMessagesMainProperties(folder: Folder, limit?: number, startWith?: number): Promise<void>;
+  /** @returns сколько строк прочитано из хранилища (если хранилище это умеет) */
+  readAllMessagesMainProperties(folder: Folder, limit?: number, startWith?: number): Promise<number | void>;
 
   // Необязательные пакетные варианты: одна транзакция на все письма.
   // Хранилище без них получает те же письма по одному.
