@@ -1145,7 +1145,7 @@ export class SQLEMail {
    *
    * Reads only the date, subject, read status and maybe the first sender and recipient
    */
-  static async readAllMainProperties(folder: Folder, limit?: number, startWith?: number): Promise<void> {
+  static async readAllMainProperties(folder: Folder, limit?: number, startWith?: number): Promise<number> {
     if (startWith && !limit) {
       limit = -1;
     }
@@ -1161,7 +1161,7 @@ export class SQLEMail {
         isRead, isStarred, isReplied, isForwarded, isImportant, isSpam
       FROM email
       WHERE folderID = ${folder.dbID}
-      ORDER BY dateSent DESC
+      ORDER BY dateSent DESC, id DESC
       $${limit ? sql` LIMIT ${limit} ` : sql``}
       $${startWith ? sql` OFFSET ${startWith} ` : sql``}
     `) as any;
@@ -1287,5 +1287,6 @@ export class SQLEMail {
       folder.messages.unregisterObserver(invalidateCache);
     }
     folder.messages.addAll(newEmails);
+    return emailRows.length;
   }
 }

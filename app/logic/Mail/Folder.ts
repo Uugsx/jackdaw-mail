@@ -12,6 +12,9 @@ import { assert, AbstractFunction } from "../util/util";
 import { gt } from "../../l10n/l10n";
 import { trackMailSync } from "./mailSyncStatus";
 
+/** Сколько писем папки читается из базы за один запрос при открытии папки */
+const kReadFolderPageSize = 2000;
+
 export type MailTransferProgressCallback = (completed: number) => void;
 
 export type FolderClearProgress = {
@@ -138,7 +141,14 @@ export class Folder extends Observable implements TreeItem<Folder> {
       await this.storage.readAllMessagesMainProperties(this, 200);
       console.timeEnd(log + " first 200");
       console.time(log);
-      await this.storage.readAllMessagesMainProperties(this, null, 200);
+      // Остальное читаем страницами: пик памяти в процессе базы и при передаче
+      // не растёт с размером папки, а интерфейс успевает отрисоваться между страницами.
+      for (let offset = 200; ; offset += kReadFolderPageSize) {
+        let rowCount = await this.storage.readAllMessagesMainProperties(this, kReadFolderPageSize, offset);
+        if (typeof rowCount != "number" || rowCount < kReadFolderPageSize) {
+          break;
+        }
+      }
       console.timeEnd(log);
       this.refreshMessageContacts();
       this.haveReadFolder = true;

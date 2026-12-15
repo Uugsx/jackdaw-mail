@@ -1,5 +1,15 @@
 [
   {
+    "id": "less-memory",
+    "date": "2026-12-15",
+    "ru": [
+      "Программа стала меньше занимать памяти при работе с большими папками: письма читаются порциями, а освобождённая память возвращается системе."
+    ],
+    "en": [
+      "The app now uses less memory with large folders: messages are loaded in batches and freed memory is returned to the system."
+    ]
+  },
+  {
     "id": "unsubscribe-button",
     "date": "2026-12-14",
     "ru": [
