@@ -15,7 +15,7 @@
       <Notice ex={loadError} message={errorMessage} onRetry={load} />
     </vbox>
   {:else if mail}
-    <MailComposer {mail} standalone
+    <MailComposer bind:this={composer} {mail} standalone
       sendInOwner={sendInOwner}
       searchContactsInOwner={searchContactsInOwner}
       on:close={closeWindow} />
@@ -38,6 +38,7 @@
   import { deserializeComposeMail, serializeComposeMail } from "./composeWindow";
   import { getComposeLinkURL } from "./composeLink";
   import MailComposer from "./MailComposer.svelte";
+  import { catchErrors } from "../../Util/error";
   import NotificationBar from "../../MainWindow/NotificationBar.svelte";
   import { backgroundError } from "../../Util/error";
   import { notifications } from "../../MainWindow/Notification";
@@ -47,6 +48,7 @@
   export let composeWindowID: string;
 
   let mail: EMail | null = null;
+  let composer: MailComposer | null = null;
   let loading = true;
   let errorMessage: string | null = null;
   let loadError: unknown = null;
@@ -134,6 +136,14 @@
   onMount(() => {
     applyThemeAttribute(getLocalStorage("appearance.theme", "system").value);
     void load();
+    // Красная кнопка окна и Cmd+W идут через редактор: он спросит про черновик
+    return (window as any).api?.onComposeWindowCloseRequest?.(() => {
+      if (composer && !loading && !errorMessage) {
+        catchErrors(() => composer.requestClose());
+      } else {
+        closeWindow();
+      }
+    });
   });
 </script>
 

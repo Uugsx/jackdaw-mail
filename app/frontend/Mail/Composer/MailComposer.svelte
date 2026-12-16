@@ -1,3 +1,10 @@
+{#if closeDialogOpen}
+  <ComposeCloseDialog
+    savedBefore={savedSnapshot !== null}
+    busy={closeDialogBusy}
+    onChoice={choice => catchErrors(() => onCloseChoice(choice))} />
+{/if}
+
 <FileDropTarget
   on:add-files={(event) => catchErrors(() => onFilesDrop(event))}
   on:inline-files={(event) => catchErrors(() => onFileInlineDrop(event))}
@@ -25,7 +32,17 @@
               padding="6px"
               onClick={onSaveDraft}
               />
-            <CloseButton {mail} chrome on:close={onClose} />
+            <!-- У отдельного окна есть свой крестик системы -->
+            {#if !standalone}
+              <RoundButton
+                classes="plain toolbar-chrome"
+                label={$t`Close`}
+                icon={CloseIcon}
+                iconSize="16px"
+                padding="6px"
+                onClick={() => catchErrors(requestClose)}
+                />
+            {/if}
           </hbox>
         {/if}
       </hbox>
@@ -280,6 +297,9 @@
   import Button from "../../Shared/Button.svelte";
   import Scroll from "../../Shared/Scroll.svelte";
   import SaveIcon from "lucide-svelte/icons/save";
+  import CloseIcon from "lucide-svelte/icons/x";
+  import ComposeCloseDialog from "./ComposeCloseDialog.svelte";
+  import { composeSnapshot, shouldAskToSaveDraft } from "./composeCloseCheck";
   import { t, gt } from "../../../l10n/l10n";
   import { applyTemplateToCompose, loadTemplateForInsert, saveComposeAsTemplate } from "../Templates/mailTemplates";
   import { templateNameFromSubject } from "../../../logic/Mail/Templates/MailTemplate";
@@ -392,6 +412,8 @@
     quoteBodyHtml = "";
     defaultComposeFormattingApplied = false;
     lateSignatureChecked = false;
+    savedSnapshot = null;
+    closeDialogOpen = false;
     if (proEntitlement.value.status == "checking") {
       void refreshProEntitlement().catch(backgroundError);
     }
@@ -564,6 +586,10 @@
       applyDefaultComposeFormatting();
       await tick();
       setCursorDefault();
+      if (mail.isDraft && savedSnapshot === null) {
+        syncComposeHtml();
+        savedSnapshot = composeSnapshot(mail);
+      }
       composeContentReady = true;
     } finally {
       loadingEditorContent = false;
@@ -1042,7 +1068,53 @@
       return;
     }
     syncComposeHtml();
+    let snapshot = composeSnapshot(mail);
     await mail.compose.saveAsDraft();
+    savedSnapshot = snapshot;
+  }
+
+  /** Письмо, каким оно лежит в черновиках. null — ещё не сохраняли. */
+  let savedSnapshot: string | null = null;
+  let closeDialogOpen = false;
+  let closeDialogBusy = false;
+
+  /** Пользователь закрывает письмо: крестиком или кнопкой окна. Как в Outlook, спрашиваем о черновике. */
+  export async function requestClose() {
+    if (closing || closeDialogOpen || sending) {
+      return;
+    }
+    if (!composeContentReady) {
+      onClose();
+      return;
+    }
+    syncComposeHtml();
+    await commitPendingRecipients();
+    if (!shouldAskToSaveDraft(mail, savedSnapshot)) {
+      onClose();
+      return;
+    }
+    closeDialogOpen = true;
+  }
+
+  async function onCloseChoice(choice: "save" | "discard" | "cancel") {
+    if (choice == "cancel") {
+      closeDialogOpen = false;
+      return;
+    }
+    if (choice == "save") {
+      closeDialogBusy = true;
+      try {
+        await onSaveDraft();
+      } catch (ex) {
+        // Письмо остаётся открытым, чтобы текст не пропал
+        closeDialogOpen = false;
+        throw ex;
+      } finally {
+        closeDialogBusy = false;
+      }
+    }
+    closeDialogOpen = false;
+    onClose();
   }
 
   /** Sync editor HTML before save/close from floating window chrome. */

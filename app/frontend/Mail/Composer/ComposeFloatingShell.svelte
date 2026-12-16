@@ -14,12 +14,10 @@
         on:click|stopPropagation={onSaveDraft}>
         <SaveIcon size="16px" />
       </button>
-      <CloseButton
-        mail={entry.mail}
-        chrome
-        compact
-        beforeSave={syncBeforeSave}
-        on:close={onCloseRequest} />
+      <button type="button" class="qat-btn" title={$t`Close`} aria-label={$t`Close`}
+        on:click|stopPropagation={onCloseClick}>
+        <CloseIcon size="16px" />
+      </button>
     </hbox>
     <hbox flex class="float-title font-smallest">
       {entryTitle}
@@ -52,7 +50,8 @@
 
 <script lang="ts">
   import MailComposer from "./MailComposer.svelte";
-  import CloseButton from "./CloseButton.svelte";
+  import CloseIcon from "lucide-svelte/icons/x";
+  import { tick } from "svelte";
   import {
     closeFloatingCompose,
     focusFloatingCompose,
@@ -81,8 +80,15 @@
     fromLabel,
   ].filter(Boolean).join(" • ");
 
-  function syncBeforeSave() {
-    composer?.syncEditorContent();
+  function onCloseClick() {
+    catchErrors(async () => {
+      if (minimized) {
+        // Свёрнутый редактор не смонтирован, а вопрос про черновик задаёт он
+        updateFloatingCompose(entry.id, { minimized: false });
+        await tick();
+      }
+      await composer?.requestClose();
+    });
   }
 
   function onSaveDraft() {
