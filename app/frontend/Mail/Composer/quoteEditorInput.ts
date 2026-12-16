@@ -1,6 +1,9 @@
 /** Native text editing helpers for the quoted message editor. */
 
 const kMaxInvisibleSkips = 500;
+const kNbsp = "\u00a0";
+/** Пробельные символы, которые HTML схлопывает. Неразрывный пробел к ним не относится. */
+const kCollapsibleSpace = /[ \t\r\n\f]/;
 
 function containsNode(root: HTMLElement, node: Node | null): boolean {
   return !!node && (node === root || root.contains(node));
@@ -58,6 +61,152 @@ function replaceSelection(range: Range, content: Node): void {
   nextRange.setStartAfter(lastInsertedNode);
   nextRange.collapse(true);
   setQuoteSelection(nextRange);
+}
+
+function keepsSpaces(node: Node): boolean {
+  let element = node.nodeType == Node.ELEMENT_NODE ? node as Element : node.parentElement;
+  return !!element && (!!element.closest("pre") ||
+    /^(pre|pre-wrap|break-spaces)$/.test(getComputedStyle(element).whiteSpace));
+}
+
+/** Соседний с позицией символ в той же строке; null на границе блока или у `<br>`. */
+function neighbourChar(root: HTMLElement, container: Node, offset: number, backwards: boolean): string | null {
+  let node: Node | null;
+  if (container.nodeType == Node.TEXT_NODE) {
+    let data = (container as Text).data;
+    let index = backwards ? offset - 1 : offset;
+    if (index >= 0 && index < data.length) {
+      return data[index];
+    }
+    node = siblingInLine(root, container, backwards);
+  } else {
+    node = container.childNodes[backwards ? offset - 1 : offset] ??
+      (container === root || isBlockElement(container) ? null : siblingInLine(root, container, backwards));
+  }
+  while (node) {
+    if (node.nodeType == Node.TEXT_NODE) {
+      let data = (node as Text).data;
+      if (data.length) {
+        return data[backwards ? data.length - 1 : 0];
+      }
+    } else if (node.nodeType == Node.ELEMENT_NODE) {
+      if (isBlockElement(node)) {
+        return null;
+      }
+      if ((node as Element).tagName == "IMG") {
+        return "x";
+      }
+      let child = backwards ? node.lastChild : node.firstChild;
+      if (child) {
+        node = child;
+        continue;
+      }
+    }
+    node = siblingInLine(root, node, backwards);
+  }
+  return null;
+}
+
+function siblingInLine(root: HTMLElement, node: Node, backwards: boolean): Node | null {
+  let current: Node | null = node;
+  while (current && current !== root) {
+    let sibling = backwards ? current.previousSibling : current.nextSibling;
+    if (sibling) {
+      return sibling;
+    }
+    current = current.parentNode;
+    if (isBlockElement(current)) {
+      return null;
+    }
+  }
+  return null;
+}
+
+function isLineEdgeOrSpace(char: string | null): boolean {
+  return char === null || kCollapsibleSpace.test(char);
+}
+
+/**
+ * HTML не показывает пробел в конце строки и второй пробел подряд: курсор стоит на месте.
+ * Как и браузер, такие пробелы вставляем неразрывными.
+ */
+function withVisibleSpaces(text: string, before: string | null, after: string | null): string {
+  let lines = text.split(/\r\n|\r|\n/);
+  return lines.map((line, lineIndex) => {
+    let chars = line.split("");
+    let first = lineIndex ? null : before;
+    let last = lineIndex == lines.length - 1 ? after : null;
+    for (let i = 0; i < chars.length; i++) {
+      if (chars[i] == " " &&
+          (isLineEdgeOrSpace(i ? chars[i - 1] : first) || isLineEdgeOrSpace(i < chars.length - 1 ? chars[i + 1] : last))) {
+        chars[i] = kNbsp;
+      }
+    }
+    return chars.join("");
+  }).join("\n");
+}
+
+/** Неразрывный пробел, за которым появилось слово, снова делаем обычным, чтобы строка переносилась. */
+function releaseSpaceBefore(root: HTMLElement, range: Range): void {
+  let text = range.startContainer as Text;
+  let offset = range.startOffset;
+  if (text.nodeType != Node.TEXT_NODE || !offset) {
+    let node: Node | null = text.nodeType == Node.TEXT_NODE
+      ? siblingInLine(root, text, true)
+      : text.childNodes[offset - 1] ?? null;
+    while (node && node.nodeType == Node.ELEMENT_NODE && !isBlockElement(node) && node.lastChild) {
+      node = node.lastChild;
+    }
+    if (node?.nodeType != Node.TEXT_NODE || !(node as Text).data.length) {
+      return;
+    }
+    text = node as Text;
+    offset = text.data.length;
+  }
+  if (text.data[offset - 1] != kNbsp || isLineEdgeOrSpace(neighbourChar(root, text, offset - 1, true))) {
+    return;
+  }
+  // Присваивание data сбросило бы границы Range внутри узла
+  let { startContainer, startOffset } = range;
+  text.replaceData(offset - 1, 1, " ");
+  range.setStart(startContainer, startOffset);
+  range.collapse(true);
+}
+
+function insertText(root: HTMLElement, range: Range, text: string): void {
+  range.deleteContents();
+  range.collapse(true);
+  if (!keepsSpaces(range.startContainer)) {
+    if (!kCollapsibleSpace.test(text[0])) {
+      releaseSpaceBefore(root, range);
+    }
+    text = withVisibleSpaces(text,
+      neighbourChar(root, range.startContainer, range.startOffset, true),
+      neighbourChar(root, range.startContainer, range.startOffset, false));
+  }
+  replaceSelection(range, insertTextFragment(text));
+}
+
+/** После удаления пробел мог оказаться в конце или начале строки и перестать отображаться. */
+function keepSpaceVisible(root: HTMLElement, range: Range): void {
+  let { startContainer: container, startOffset: offset } = range;
+  if (container.nodeType != Node.TEXT_NODE || keepsSpaces(container)) {
+    return;
+  }
+  let text = container as Text;
+  let before = neighbourChar(root, text, offset, true);
+  let after = neighbourChar(root, text, offset, false);
+  if (text.data[offset - 1] == " " && isLineEdgeOrSpace(after)
+      && !isLineEdgeOrSpace(neighbourChar(root, text, offset - 1, true))) {
+    text.replaceData(offset - 1, 1, kNbsp);
+  } else if (text.data[offset] == " " && before === null
+      && !isLineEdgeOrSpace(neighbourChar(root, text, offset + 1, false))) {
+    text.replaceData(offset, 1, kNbsp);
+  } else {
+    return;
+  }
+  range.setStart(text, offset);
+  range.collapse(true);
 }
 
 function deepestNode(node: Node, backwards: boolean): Node {
@@ -127,7 +276,7 @@ function isInvisibleWhitespace(node: Node | null): boolean {
     return false;
   }
   let text = node as Text;
-  if (text.data.trim() != "") {
+  if (/[^ \t\r\n\f]/.test(text.data)) {
     return false;
   }
   if (text.parentElement?.closest("pre")) {
@@ -201,6 +350,7 @@ function deleteSelection(root: HTMLElement, range: Range, backwards: boolean): b
   }
   target.deleteContents();
   target.collapse(true);
+  keepSpaceVisible(root, target);
   setQuoteSelection(target);
   return true;
 }
@@ -225,7 +375,7 @@ export function applyQuoteTextInput(root: HTMLElement, event: InputEvent): boole
       if (!text) {
         return false;
       }
-      replaceSelection(range, insertTextFragment(text));
+      insertText(root, range, text);
       return true;
     }
     case "insertFromPaste": {
@@ -233,7 +383,7 @@ export function applyQuoteTextInput(root: HTMLElement, event: InputEvent): boole
       if (!text) {
         return false;
       }
-      replaceSelection(range, insertTextFragment(text));
+      insertText(root, range, text);
       return true;
     }
     case "insertParagraph":
@@ -251,6 +401,7 @@ export function applyQuoteTextInput(root: HTMLElement, event: InputEvent): boole
       }
       range.deleteContents();
       range.collapse(true);
+      keepSpaceVisible(root, range);
       setQuoteSelection(range);
       return true;
     default:
