@@ -195,7 +195,7 @@
                 {#if showQuoteAttribution && mail.composeSource && mail.inReplyTo}
                   <p class="quote-header">{mail.composeSource.compose.quotePrefixLine()}</p>
                 {/if}
-                <ComposeQuoteEditor bind:this={quoteEditor} html={quoteBodyHtml} on:change={onQuoteChange} />
+                <ComposeQuoteEditor bind:this={quoteEditor} html={quoteBodyHtml} spellcheck={$spellcheckEnabled.value} on:change={onQuoteChange} />
               </vbox>
             {/if}
           </Scroll>
@@ -347,7 +347,7 @@
   let toAutocomplete: MailAutocomplete;
   let ccAutocomplete: MailAutocomplete;
   let bccAutocomplete: MailAutocomplete;
-  let spellcheckEnabled = getLocalStorage("mail.send.spellcheck.enabled", false);
+  let spellcheckEnabled = getLocalStorage("mail.send.spellcheck.enabled", true);
   let warnMissingAttachmentSetting = getLocalStorage("mail.send.warnMissingAttachment", true);
   let quoteAttributionSetting = getLocalStorage("mail.send.quote.attribution", false);
   let defaultFontFamilySetting = getLocalStorage("mail.compose.defaultFontFamily", composeDefaultFontFamily);

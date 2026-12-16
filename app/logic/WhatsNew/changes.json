@@ -1,5 +1,15 @@
 [
   {
+    "id": "compose-spellcheck-on",
+    "date": "2026-12-16",
+    "ru": [
+      "Проверка орфографии в письме включена, в том числе когда вы пишете ответы прямо внутри процитированного текста. Выключить можно кнопкой на ленте или в настройках отправки."
+    ],
+    "en": [
+      "Spell checking is on when you write a message, including when you type answers inside the quoted text. You can turn it off from the ribbon or in the sending settings."
+    ]
+  },
+  {
     "id": "compose-close-ask-draft",
     "date": "2026-12-16",
     "ru": [

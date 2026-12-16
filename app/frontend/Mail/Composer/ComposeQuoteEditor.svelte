@@ -3,7 +3,7 @@
   bind:this={rootEl}
   class="compose-quote-html"
   contenteditable="true"
-  spellcheck={false}
+  {spellcheck}
   tabindex={0}
   role="textbox"
   aria-multiline="true"
@@ -33,6 +33,7 @@
 
   /** Sanitized HTML (original message body or forward quote). */
   export let html: string;
+  export let spellcheck = false;
 
   let rootEl: HTMLDivElement;
   let history: QuoteHistory | null = null;
