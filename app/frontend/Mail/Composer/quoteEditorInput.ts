@@ -177,6 +177,7 @@ function insertText(root: HTMLElement, range: Range, text: string): void {
   range.deleteContents();
   range.collapse(true);
   if (!keepsSpaces(range.startContainer)) {
+    dropInvisibleSpaces(root, range);
     if (!kCollapsibleSpace.test(text[0])) {
       releaseSpaceBefore(root, range);
     }
@@ -187,25 +188,96 @@ function insertText(root: HTMLElement, range: Range, text: string): void {
   replaceSelection(range, insertTextFragment(text));
 }
 
+type CharPosition = { text: Text; index: number };
+
+/** Ближайший текстовый символ в той же строке, в том числе в соседних текстовых узлах и span. */
+function charPosition(root: HTMLElement, container: Node, offset: number, backwards: boolean): CharPosition | null {
+  let node: Node | null;
+  if (container.nodeType == Node.TEXT_NODE) {
+    let index = backwards ? offset - 1 : offset;
+    if (index >= 0 && index < (container as Text).data.length) {
+      return { text: container as Text, index };
+    }
+    node = siblingInLine(root, container, backwards);
+  } else {
+    node = container.childNodes[backwards ? offset - 1 : offset] ??
+      (container === root || isBlockElement(container) ? null : siblingInLine(root, container, backwards));
+  }
+  while (node) {
+    if (node.nodeType == Node.TEXT_NODE) {
+      let length = (node as Text).data.length;
+      if (length) {
+        return { text: node as Text, index: backwards ? length - 1 : 0 };
+      }
+    } else if (node.nodeType == Node.ELEMENT_NODE) {
+      if (isBlockElement(node) || (node as Element).tagName == "IMG") {
+        return null;
+      }
+      let child = backwards ? node.lastChild : node.firstChild;
+      if (child) {
+        node = child;
+        continue;
+      }
+    }
+    node = siblingInLine(root, node, backwards);
+  }
+  return null;
+}
+
+/**
+ * В исходном письме перед концом строки часто лежат пробелы, которых не видно.
+ * После набранной буквы они стали бы видны, и текст начался бы с отступа.
+ */
+function dropInvisibleSpaces(root: HTMLElement, range: Range): void {
+  let spaces: CharPosition[] = [];
+  let position = charPosition(root, range.startContainer, range.startOffset, true);
+  while (position && kCollapsibleSpace.test(position.text.data[position.index])) {
+    spaces.push(position);
+    position = charPosition(root, position.text, position.index, true);
+  }
+  if (!spaces.length) {
+    return;
+  }
+  let atLineStart = !position && neighbourChar(root, spaces[spaces.length - 1].text, spaces[spaces.length - 1].index, true) === null;
+  let next = charPosition(root, range.startContainer, range.startOffset, false);
+  while (next && kCollapsibleSpace.test(next.text.data[next.index])) {
+    next = charPosition(root, next.text, next.index + 1, false);
+  }
+  let atLineEnd = !next && neighbourChar(root, range.startContainer, range.startOffset, false) !== "x";
+  if (!atLineStart && !atLineEnd) {
+    return;
+  }
+  for (let { text, index } of spaces) {
+    text.deleteData(index, 1);
+  }
+  let first = spaces[spaces.length - 1];
+  range.setStart(first.text, first.index);
+  range.collapse(true);
+}
+
 /** После удаления пробел мог оказаться в конце или начале строки и перестать отображаться. */
 function keepSpaceVisible(root: HTMLElement, range: Range): void {
   let { startContainer: container, startOffset: offset } = range;
-  if (container.nodeType != Node.TEXT_NODE || keepsSpaces(container)) {
+  if (keepsSpaces(container)) {
     return;
   }
-  let text = container as Text;
-  let before = neighbourChar(root, text, offset, true);
-  let after = neighbourChar(root, text, offset, false);
-  if (text.data[offset - 1] == " " && isLineEdgeOrSpace(after)
-      && !isLineEdgeOrSpace(neighbourChar(root, text, offset - 1, true))) {
-    text.replaceData(offset - 1, 1, kNbsp);
-  } else if (text.data[offset] == " " && before === null
-      && !isLineEdgeOrSpace(neighbourChar(root, text, offset + 1, false))) {
-    text.replaceData(offset, 1, kNbsp);
-  } else {
+  let before = charPosition(root, container, offset, true);
+  let after = charPosition(root, container, offset, false);
+  let target: CharPosition | null = null;
+  if (before && before.text.data[before.index] == " "
+      && isLineEdgeOrSpace(neighbourChar(root, container, offset, false))
+      && !isLineEdgeOrSpace(neighbourChar(root, before.text, before.index, true))) {
+    target = before;
+  } else if (after && after.text.data[after.index] == " "
+      && neighbourChar(root, container, offset, true) === null
+      && !isLineEdgeOrSpace(neighbourChar(root, after.text, after.index + 1, false))) {
+    target = after;
+  }
+  if (!target) {
     return;
   }
-  range.setStart(text, offset);
+  target.text.replaceData(target.index, 1, kNbsp);
+  range.setStart(container, offset);
   range.collapse(true);
 }
 
