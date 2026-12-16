@@ -14,6 +14,8 @@ import {
 import {
   composeWindowCloseChannel,
   composeWindowClosedChannel,
+  composeWindowCloseGuardChannel,
+  composeWindowCloseRequestChannel,
   composeWindowDataChannel,
   composeWindowFocusChannel,
   composeWindowOpenChannel,
@@ -73,6 +75,16 @@ const api = {
   },
   closeComposeWindow: (windowID: string): void => {
     ipcRenderer.send(composeWindowCloseChannel, windowID)
+  },
+  /** Пока подписка жива, окно не закрывается само, а просит об этом renderer */
+  onComposeWindowCloseRequest: (callback: () => void): (() => void) => {
+    const listener = (): void => callback()
+    ipcRenderer.on(composeWindowCloseRequestChannel, listener)
+    ipcRenderer.send(composeWindowCloseGuardChannel, true)
+    return () => {
+      ipcRenderer.removeListener(composeWindowCloseRequestChannel, listener)
+      ipcRenderer.send(composeWindowCloseGuardChannel, false)
+    }
   },
   getComposeWindowData: (windowID: string): Promise<ComposeWindowMail | null> => {
     return ipcRenderer.invoke(composeWindowDataChannel, windowID)
