@@ -1,5 +1,15 @@
 [
   {
+    "id": "compose-draft-autosave",
+    "date": "2026-12-16",
+    "ru": [
+      "Письмо, которое вы пишете, само сохраняется в черновиках примерно раз в полминуты. Если закрыть письмо, Jackdaw спросит, оставить ли черновик."
+    ],
+    "en": [
+      "A message you are writing is saved to Drafts automatically about every half a minute. When you close it, Jackdaw asks whether to keep the draft."
+    ]
+  },
+  {
     "id": "compose-spellcheck-on",
     "date": "2026-12-16",
     "ru": [

@@ -8,9 +8,11 @@
     bind:this={dialogElement}
     on:keydown={onKeydown}>
     <h2 id="compose-close-title">
-      {savedBefore ? $t`Save the changes to this draft?` : $t`Save this message as a draft?`}
+      {autosaved ? $t`Keep the draft of this message?` : savedBefore ? $t`Save the changes to this draft?` : $t`Save this message as a draft?`}
     </h2>
-    <p>{savedBefore
+    <p>{autosaved
+      ? $t`The draft was saved automatically. If you choose No, it will be deleted.`
+      : savedBefore
       ? $t`If you choose No, the draft stays as it was saved last time.`
       : $t`If you choose No, the text of the message will be lost.`}</p>
     <div class="actions">
@@ -27,6 +29,8 @@
   import { t } from "../../../l10n/l10n";
 
   export let savedBefore = false;
+  /** Черновик создан автосохранением, пользователь его ещё не сохранял */
+  export let autosaved = false;
   export let busy = false;
   export let onChoice: (choice: "save" | "discard" | "cancel") => void;
 

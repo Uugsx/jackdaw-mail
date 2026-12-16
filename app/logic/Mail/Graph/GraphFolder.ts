@@ -318,7 +318,10 @@ export class GraphFolder extends Folder {
   }
 
   async addMessage(email: EMail) {
-    this.messages.add(email as GraphEMail);
+    // Черновик сохраняют повторно (автосохранение): то же письмо второй раз в список не класть
+    if (!this.messages.contains(email as GraphEMail)) {
+      this.messages.add(email as GraphEMail);
+    }
   }
 
   protected async moveOrCopyMessagesOnServer(action: "move" | "copy", messages: Collection<GraphEMail>) {

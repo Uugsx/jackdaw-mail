@@ -1,5 +1,6 @@
 import type { EMail } from "./EMail";
 import { SpecialFolder } from "./Folder";
+import { DeleteStrategy } from "./MailAccount";
 import { Attachment, ContentDisposition } from "../Abstract/Attachment";
 import { PersonUID, findOrCreatePersonUID } from "../Abstract/PersonUID";
 import { MailIdentity } from "./MailIdentity";
@@ -649,8 +650,17 @@ export class ComposeActions {
     await this.startFollowUpAfterSend(account.dbID, deferred?.sendAt);
 
     this.email.folder = previousFolder;
-    this.deleteDrafts(previousDrafts)
+    this.deleteSentDrafts(previousDrafts)
       .catch(backgroundError);
+  }
+
+  /** Черновик мог быть автосохранён из отдельного окна: тогда здесь о нём
+   * ещё не знают, ищем его копии на сервере */
+  protected async deleteSentDrafts(previousDrafts: Collection<EMail>): Promise<void> {
+    if (previousDrafts.isEmpty) {
+      previousDrafts = new ArrayColl(await this.listDraftCopies());
+    }
+    await this.deleteDrafts(previousDrafts);
   }
 
   /** Письмо уже ушло: ошибка напоминания не должна выглядеть как ошибка отправки. */
@@ -673,11 +683,47 @@ export class ComposeActions {
     }
   }
 
-  async saveAsDraft(): Promise<void> {
+  /**
+   * Автосохранение черновика, пока письмо пишут.
+   *
+   * IMAP и EWS на каждое сохранение создают новую копию. Прежние копии удаляем
+   * мимо корзины, и только когда новая уже видна на сервере.
+   */
+  async autosaveDraft(): Promise<void> {
+    let before = new Set((await this.listDraftCopies()).map(copy => copy.pID));
+    await this.saveAsDraft({ keepPreviousDrafts: true });
+    let copies = await this.listDraftCopies();
+    if (!copies.some(copy => !before.has(copy.pID))) {
+      return;
+    }
+    for (let copy of copies.filter(copy => before.has(copy.pID))) {
+      await copy.deleteMessage(DeleteStrategy.DeleteImmediately);
+    }
+  }
+
+  /** Все копии этого письма в «Черновиках», по Message-ID, после сверки с сервером */
+  protected async listDraftCopies(): Promise<EMail[]> {
+    let account = this.email.folder?.account ?? this.email.identity?.account;
+    let messageID = this.email.messageID;
+    let mainAccount = account?.mainAccount as MailAccount | null;
+    let accounts = mainAccount && mainAccount != account ? [account, mainAccount] : [account];
+    let copies: EMail[] = [];
+    for (let draftAccount of accounts) {
+      let folder = draftAccount?.findSpecialFolder(SpecialFolder.Drafts);
+      if (!folder || !messageID) {
+        continue;
+      }
+      await folder.listMessages();
+      copies.push(...folder.messages.contents.filter(mail => mail.messageID == messageID));
+    }
+    return copies;
+  }
+
+  async saveAsDraft(options: { keepPreviousDrafts?: boolean } = {}): Promise<void> {
     let account = this.email.folder?.account ?? this.email.identity?.account;
     assert(account, "Need mail account to save draft");
     try {
-      await this.saveAsDraftIn(account);
+      await this.saveAsDraftIn(account, options);
     } catch (ex) {
       // Общий ящик (Exchange): сервер может не дать записать в его «Черновики»,
       // хотя читать ящик можно. Как Outlook, сохраняем в основной ящик.
@@ -689,7 +735,7 @@ export class ComposeActions {
       // передало бы при отправке другой ящик, и отправка бы не прошла.
       let ownFolder = this.email.folder;
       try {
-        await this.saveAsDraftIn(mainAccount);
+        await this.saveAsDraftIn(mainAccount, options);
       } finally {
         this.email.folder = ownFolder;
       }
@@ -700,7 +746,7 @@ export class ComposeActions {
     }
   }
 
-  protected async saveAsDraftIn(account: MailAccount): Promise<void> {
+  protected async saveAsDraftIn(account: MailAccount, options: { keepPreviousDrafts?: boolean } = {}): Promise<void> {
     let draftFolder = account.getSpecialFolder(SpecialFolder.Drafts);
     if (!draftFolder) {
       draftFolder = await account.createToplevelFolder("Drafts");
@@ -724,7 +770,9 @@ export class ComposeActions {
     this.email.regenerateTextFromHTML();
     await draftFolder.addMessage(this.email);
 
-    await this.deleteDrafts(previousDrafts);
+    if (!options.keepPreviousDrafts) {
+      await this.deleteDrafts(previousDrafts);
+    }
   }
 
   getDrafts(): Collection<EMail> {
