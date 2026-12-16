@@ -1,5 +1,15 @@
 [
   {
+    "id": "reply-quote-image-resize",
+    "date": "2026-12-16",
+    "ru": [
+      "Размер картинки в процитированном письме при ответе можно менять: кликните по ней и потяните за уголок. Просмотр открывается по двойному клику."
+    ],
+    "en": [
+      "You can resize an image inside the quoted message when replying: click it and drag a corner. Double-click opens the preview."
+    ]
+  },
+  {
     "id": "reply-quote-editor-like-usual",
     "date": "2026-12-16",
     "ru": [

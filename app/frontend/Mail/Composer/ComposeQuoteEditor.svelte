@@ -28,6 +28,7 @@
   } from "./quoteEditorCommands";
   import { applyQuoteTextInput } from "./quoteEditorInput";
   import { QuoteHistory } from "./quoteEditorHistory";
+  import { QuoteImageResizer } from "./quoteImageResize";
   import { clearDarkColorMarks, composeEditorDark, htmlWithoutDarkColorMarks, markDarkColors } from "./composeDarkColors";
 
   /** Sanitized HTML (original message body or forward quote). */
@@ -49,7 +50,14 @@
   }
 
   const dispatch = createEventDispatcher<{ change: string }>();
-  const kImageDoubleClickDelay = 220;
+  let resizer: QuoteImageResizer | null = null;
+  function selectImage(img: HTMLImageElement) {
+    resizer ??= new QuoteImageResizer(rootEl,
+      () => history?.before("resizeImage"),
+      () => rootEl.dispatchEvent(new Event("input", { bubbles: true })));
+    resizer.select(img);
+  }
+  onDestroy(() => resizer?.hide());
 
   function onChange(bodyHtml: string) {
     dispatch("change", bodyHtml);
@@ -114,16 +122,8 @@
       return;
     }
     event.preventDefault();
-    clearPendingImageClick();
+    resizer?.hide();
     openImage(img);
-  }
-
-  let pendingImageClick: ReturnType<typeof setTimeout> | null = null;
-  function clearPendingImageClick() {
-    if (pendingImageClick) {
-      clearTimeout(pendingImageClick);
-      pendingImageClick = null;
-    }
   }
 
   function onClick(event: MouseEvent) {
@@ -134,15 +134,10 @@
     if (!img || !(img instanceof HTMLImageElement)) {
       return;
     }
+    // Один клик выделяет картинку для изменения размера, просмотр открывает двойной
     event.preventDefault();
-    clearPendingImageClick();
-    pendingImageClick = setTimeout(() => {
-      pendingImageClick = null;
-      openImage(img);
-    }, kImageDoubleClickDelay);
+    selectImage(img);
   }
-
-  onDestroy(clearPendingImageClick);
 
   let lastTouchEnd = 0;
   function onTouchEnd(event: TouchEvent) {
