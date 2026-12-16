@@ -116,4 +116,50 @@ describe("пробел в цитате ответа виден сразу", () =
     applyQuoteTextInput(root, new InputEvent("beforeinput", { inputType: "deleteContentBackward" }));
     expect(p.textContent).toBe("слово");
   });
+
+  function backspace(root: HTMLElement): void {
+    applyQuoteTextInput(root, new InputEvent("beforeinput", { inputType: "deleteContentBackward" }));
+  }
+
+  it("пробел остаётся видимым после удаления набранного за ним слова", () => {
+    let root = quote("<p>Вопрос?</p>");
+    let p = caretAtEnd(root, "p");
+    type(root, " ", "а");
+    backspace(root);
+    expect(p.textContent).toBe(`Вопрос?${nbsp}`);
+    type(root, "я");
+    expect(p.textContent).toBe("Вопрос? я");
+  });
+
+  it("второе слово стёрто: пробел после первого виден", () => {
+    let root = quote("<p>Вопрос?</p>");
+    let p = caretAtEnd(root, "p");
+    type(root, " ", "а", " ", "б");
+    backspace(root);
+    expect(p.textContent).toBe(`Вопрос? а${nbsp}`);
+  });
+
+  it.each([
+    ["пробел", "<p>Вопрос? </p>"],
+    ["перевод строки и отступ", "<p>Вопрос?\n   </p>"],
+    ["пробел в отдельном span", "<p>Вопрос?<span> </span></p>"],
+  ])("невидимый хвост исходного письма не становится отступом: %s", (_name, html) => {
+    let root = quote(html);
+    let p = root.querySelector("p")!;
+    let last: Node = p;
+    while (last.lastChild) {
+      last = last.lastChild;
+    }
+    caret(last, (last as Text).data.length);
+    type(root, "а");
+    expect(p.textContent).toBe("Вопрос?а");
+  });
+
+  it("видимый пробел между словами при наборе не пропадает", () => {
+    let root = quote("<p>раз <b>два</b></p>");
+    let p = root.querySelector("p")!;
+    caret(p.firstChild!, 4);
+    type(root, "и");
+    expect(p.textContent).toBe("раз идва");
+  });
 });
