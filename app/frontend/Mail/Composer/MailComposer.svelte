@@ -174,7 +174,7 @@
               <MentionSuggest {editor} {mail} searchFunction={searchContactsInOwner} />
             </vbox>
             {#if composeQuoteHtml}
-              <vbox class="compose-quote">
+              <vbox class="compose-quote" style:zoom={editorZoom / 100}>
                 {#if showQuoteAttribution && mail.composeSource && mail.inReplyTo}
                   <p class="quote-header">{mail.composeSource.compose.quotePrefixLine()}</p>
                 {/if}
