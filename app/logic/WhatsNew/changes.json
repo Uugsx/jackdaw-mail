@@ -1,5 +1,11 @@
 [
   {
+    "id": "reply-quote-space",
+    "date": "2026-12-16",
+    "ru": ["Если писать ответ внутри процитированного письма, пробел снова ставится сразу, а не после следующей буквы."],
+    "en": ["When you type a reply inside the quoted message, a space now appears right away instead of after the next letter."]
+  },
+  {
     "id": "less-memory",
     "date": "2026-12-15",
     "ru": [
