@@ -326,13 +326,13 @@
             </button>
             <button type="button" class="ribbon-btn" title={$t`Undo the last change`}
               on:mousedown={rememberEditorSelection}
-              disabled={!editor.can().chain().focus().undo().run()}
+              disabled={!quoteSelectionActive && !editor.can().chain().focus().undo().run()}
               on:click={() => runFormattingCommand("undo", () => editor.chain().focus().undo().run())}>
               <UndoIcon size="18px" />
             </button>
             <button type="button" class="ribbon-btn" title={$t`Redo the change that was undone before`}
               on:mousedown={rememberEditorSelection}
-              disabled={!editor.can().chain().focus().redo().run()}
+              disabled={!quoteSelectionActive && !editor.can().chain().focus().redo().run()}
               on:click={() => runFormattingCommand("redo", () => editor.chain().focus().redo().run())}>
               <RedoIcon size="18px" />
             </button>
