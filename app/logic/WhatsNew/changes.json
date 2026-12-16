@@ -10,6 +10,16 @@
     ]
   },
   {
+    "id": "reply-quote-editor-like-usual",
+    "date": "2026-12-16",
+    "ru": [
+      "Текст в процитированном письме при ответе правится как обычно: работает отмена по Cmd+Z (Ctrl+Z), Backspace в начале строки склеивает строки, Enter в конце строки сразу переносит курсор, эмодзи и флаги стираются целиком."
+    ],
+    "en": [
+      "Editing the quoted message in a reply now works as usual: Undo with Cmd+Z (Ctrl+Z), Backspace at the start of a line joins the lines, Enter at the end of a line moves the caret right away, emoji and flags are deleted whole."
+    ]
+  },
+  {
     "id": "reply-quote-space-after-delete",
     "date": "2026-12-16",
     "ru": ["Если стереть написанное при ответе внутри цитаты и начать печатать снова, текст больше не начинается с неожиданного пробела."],

@@ -27,12 +27,26 @@
     type QuoteEditorStyle,
   } from "./quoteEditorCommands";
   import { applyQuoteTextInput } from "./quoteEditorInput";
+  import { QuoteHistory } from "./quoteEditorHistory";
   import { clearDarkColorMarks, composeEditorDark, htmlWithoutDarkColorMarks, markDarkColors } from "./composeDarkColors";
 
   /** Sanitized HTML (original message body or forward quote). */
   export let html: string;
 
   let rootEl: HTMLDivElement;
+  let history: QuoteHistory | null = null;
+  /** Идёт отмена или повтор: их событие input в историю не записывается. */
+  let restoring = false;
+
+  function undoRedo(redo: boolean): boolean {
+    let changed = redo ? history?.redo() : history?.undo();
+    if (changed) {
+      restoring = true;
+      rootEl.dispatchEvent(new Event("input", { bubbles: true }));
+      restoring = false;
+    }
+    return !!changed;
+  }
 
   const dispatch = createEventDispatcher<{ change: string }>();
   const kImageDoubleClickDelay = 220;
@@ -42,7 +56,16 @@
   }
 
   function onBeforeInput(event: InputEvent) {
-    if (event.defaultPrevented || !rootEl || !applyQuoteTextInput(rootEl, event)) {
+    if (event.defaultPrevented || !rootEl) {
+      return;
+    }
+    if (event.inputType == "historyUndo" || event.inputType == "historyRedo") {
+      event.preventDefault();
+      undoRedo(event.inputType == "historyRedo");
+      return;
+    }
+    history?.before(event.inputType);
+    if (!applyQuoteTextInput(rootEl, event)) {
       return;
     }
     event.preventDefault();
@@ -65,7 +88,14 @@
     value?: string | null,
     range?: Range | null,
   ): boolean {
-    return rootEl ? applyQuoteCommand(rootEl, command, value, range) : false;
+    if (!rootEl) {
+      return false;
+    }
+    if (command == "undo" || command == "redo") {
+      return undoRedo(command == "redo");
+    }
+    history?.before(command);
+    return applyQuoteCommand(rootEl, command, value, range);
   }
 
   function openImage(img: HTMLImageElement) {
@@ -139,6 +169,14 @@
     if (event.key == "Tab") {
       event.stopPropagation();
     }
+    if ((event.metaKey || event.ctrlKey) && !event.altKey) {
+      let redo = event.code == "KeyZ" && event.shiftKey || event.code == "KeyY" && event.ctrlKey;
+      if (event.code == "KeyZ" || redo) {
+        event.preventDefault();
+        event.stopPropagation();
+        undoRedo(redo);
+      }
+    }
   }
 
   type QuoteEditableParams = {
@@ -187,12 +225,16 @@
       node.innerHTML = nextHtml;
       lastHtml = nextHtml;
       syncing = false;
+      history?.reset();
       refreshDarkColors();
     }
 
     function onInput() {
       if (syncing) {
         return;
+      }
+      if (!restoring) {
+        history?.after();
       }
       lastHtml = htmlWithoutDarkColorMarks(node);
       params.onChange(lastHtml);
@@ -210,6 +252,7 @@
       dark = value;
       refreshDarkColors();
     });
+    history = new QuoteHistory(node);
     setHtml(params.html);
     node.addEventListener("input", onInput);
 
