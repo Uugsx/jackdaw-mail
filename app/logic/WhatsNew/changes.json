@@ -10,6 +10,12 @@
     ]
   },
   {
+    "id": "reply-quote-space-after-delete",
+    "date": "2026-12-16",
+    "ru": ["Если стереть написанное при ответе внутри цитаты и начать печатать снова, текст больше не начинается с неожиданного пробела."],
+    "en": ["If you delete what you typed inside the quoted message and start typing again, the text no longer begins with an unexpected space."]
+  },
+  {
     "id": "compose-zoom-quote",
     "date": "2026-12-16",
     "ru": ["Масштаб в окне письма теперь уменьшает и увеличивает и текст цитаты."],
