@@ -291,7 +291,11 @@ export class FakeFolder extends Folder {
     return new FakeEMail(this);
   }
   async addMessage(message: EMail) {
-    this.messages.add(message);
+    // Как настоящие протоколы: письмо теперь лежит в этой папке (иначе черновик не удалить)
+    message.folder = this;
+    if (!this.messages.contains(message)) {
+      this.messages.add(message);
+    }
   }
   async moveMessagesHere(messages: Collection<EMail>) {
     let sourceFolder = messages.first.folder;
@@ -346,9 +350,9 @@ export class FakeEMail extends EMail {
 
 class FakeComposeActions extends ComposeActions {
   declare email: FakeEMail;
-  async saveAsDraft(): Promise<void> {
+  async saveAsDraft(options: { keepPreviousDrafts?: boolean } = {}): Promise<void> {
     this.email.sent = new Date();
-    await super.saveAsDraft();
+    await super.saveAsDraft(options);
   }
   async send() {
     this.email.sent = new Date();
