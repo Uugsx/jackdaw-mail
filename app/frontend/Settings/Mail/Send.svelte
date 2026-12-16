@@ -247,7 +247,7 @@
   let formatSetting = getLocalStorage("mail.send.format", "html");
   let quoteSetting = getLocalStorage("mail.send.quote", "below");
   let quoteAttributionSetting = getLocalStorage("mail.send.quote.attribution", false);
-  let spellcheckEnabledSetting = getLocalStorage("mail.send.spellcheck.enabled", false);
+  let spellcheckEnabledSetting = getLocalStorage("mail.send.spellcheck.enabled", true);
   let warnMissingAttachmentSetting = getLocalStorage("mail.send.warnMissingAttachment", true);
   // Через нормализацию: старое или испорченное значение показывает 5 секунд
   let undoDelay = normalizeUndoSendDelay(undoSendDelaySetting.value);

@@ -1,6 +1,7 @@
 {#if closeDialogOpen}
   <ComposeCloseDialog
     savedBefore={savedSnapshot !== null}
+    autosaved={autosavedOnly}
     busy={closeDialogBusy}
     onChoice={choice => catchErrors(() => onCloseChoice(choice))} />
 {/if}
@@ -195,7 +196,7 @@
                 {#if showQuoteAttribution && mail.composeSource && mail.inReplyTo}
                   <p class="quote-header">{mail.composeSource.compose.quotePrefixLine()}</p>
                 {/if}
-                <ComposeQuoteEditor bind:this={quoteEditor} html={quoteBodyHtml} on:change={onQuoteChange} />
+                <ComposeQuoteEditor bind:this={quoteEditor} html={quoteBodyHtml} spellcheck={$spellcheckEnabled.value} on:change={onQuoteChange} />
               </vbox>
             {/if}
           </Scroll>
@@ -347,7 +348,7 @@
   let toAutocomplete: MailAutocomplete;
   let ccAutocomplete: MailAutocomplete;
   let bccAutocomplete: MailAutocomplete;
-  let spellcheckEnabled = getLocalStorage("mail.send.spellcheck.enabled", false);
+  let spellcheckEnabled = getLocalStorage("mail.send.spellcheck.enabled", true);
   let warnMissingAttachmentSetting = getLocalStorage("mail.send.warnMissingAttachment", true);
   let quoteAttributionSetting = getLocalStorage("mail.send.quote.attribution", false);
   let defaultFontFamilySetting = getLocalStorage("mail.compose.defaultFontFamily", composeDefaultFontFamily);
@@ -413,6 +414,8 @@
     defaultComposeFormattingApplied = false;
     lateSignatureChecked = false;
     savedSnapshot = null;
+    autosavedOnly = false;
+    autosaveFailedSnapshot = null;
     closeDialogOpen = false;
     if (proEntitlement.value.status == "checking") {
       void refreshProEntitlement().catch(backgroundError);
@@ -624,7 +627,11 @@
     };
   }
 
+  let autosaveSecondsSetting = getLocalStorage("mail.compose.autosave.seconds", 30);
+  let autosaveTimer = setInterval(() => void autosave(), autosaveSecondsSetting.value * 1000);
+
   onDestroy(() => {
+    clearInterval(autosaveTimer);
     removeEditorSelectionListener?.();
     removeEditorSelectionListener = null;
     observedEditor = null;
@@ -1052,6 +1059,7 @@
       if (!sendInOwner) {
         await resolveComposeRecipients(mail);
       }
+      await autosaveRunning;
       if (sendInOwner) {
         await sendInOwner(sendAt);
       } else {
@@ -1067,10 +1075,49 @@
     if (!await waitForComposeReady()) {
       return;
     }
+    await autosaveRunning;
     syncComposeHtml();
     let snapshot = composeSnapshot(mail);
     await mail.compose.saveAsDraft();
     savedSnapshot = snapshot;
+    autosavedOnly = false;
+  }
+
+  /** Черновик создан автосохранением: при закрытии спрашиваем, оставить ли его */
+  let autosavedOnly = false;
+  let autosaveRunning: Promise<void> | null = null;
+  /** Это содержимое уже не удалось сохранить: не долбим сервер, ждём новых правок */
+  let autosaveFailedSnapshot: string | null = null;
+
+  async function autosave() {
+    if (autosaveRunning || !composeContentReady || loading || closing || sending ||
+        closeDialogOpen || !mail || mail.shouldEncrypt || appGlobal.isMobile) {
+      return;
+    }
+    syncComposeHtml();
+    let snapshot = composeSnapshot(mail);
+    if (snapshot == autosaveFailedSnapshot || !shouldAskToSaveDraft(mail, savedSnapshot)) {
+      return;
+    }
+    let target = mail;
+    autosaveRunning = (async () => {
+      try {
+        await target.compose.autosaveDraft();
+        if (target != mail) {
+          return;
+        }
+        autosavedOnly ||= savedSnapshot === null;
+        savedSnapshot = snapshot;
+      } catch (ex) {
+        autosaveFailedSnapshot = snapshot;
+        backgroundError(ex);
+      }
+    })();
+    try {
+      await autosaveRunning;
+    } finally {
+      autosaveRunning = null;
+    }
   }
 
   /** Письмо, каким оно лежит в черновиках. null — ещё не сохраняли. */
@@ -1087,9 +1134,13 @@
       onClose();
       return;
     }
+    await autosaveRunning;
+    if (closing || closeDialogOpen || sending) {
+      return;
+    }
     syncComposeHtml();
     await commitPendingRecipients();
-    if (!shouldAskToSaveDraft(mail, savedSnapshot)) {
+    if (!autosavedOnly && !shouldAskToSaveDraft(mail, savedSnapshot)) {
       onClose();
       return;
     }
@@ -1109,6 +1160,15 @@
         // Письмо остаётся открытым, чтобы текст не пропал
         closeDialogOpen = false;
         throw ex;
+      } finally {
+        closeDialogBusy = false;
+      }
+    } else if (autosavedOnly) {
+      closeDialogBusy = true;
+      try {
+        await mail.compose.deleteDrafts();
+      } catch (ex) {
+        backgroundError(ex);
       } finally {
         closeDialogBusy = false;
       }
