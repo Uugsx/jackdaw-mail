@@ -22,6 +22,7 @@ declare global {
       openComposeWindow(windowID: string, payload: ComposeWindowMail): void
       focusComposeWindow(windowID: string): void
       closeComposeWindow(windowID: string): void
+  onComposeWindowCloseRequest(callback: () => void): () => void
       getComposeWindowData(windowID: string): Promise<ComposeWindowMail | null>
       sendComposeWindowMail(windowID: string, payload: ComposeWindowMail): Promise<ComposeWindowSendResult>
       searchComposeWindowContacts(windowID: string, searchText: string): Promise<ComposeWindowPerson[]>

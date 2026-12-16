@@ -10,6 +10,18 @@
     ]
   },
   {
+    "id": "compose-close-ask-draft",
+    "date": "2026-12-16",
+    "ru": [
+      "Если закрыть письмо с набранным текстом, Jackdaw спросит, сохранить ли его в черновиках: Да, Нет или Отмена.",
+      "В отдельном окне письма остался один крестик: системный."
+    ],
+    "en": [
+      "If you close a message you have started writing, Jackdaw asks whether to save it as a draft: Yes, No or Cancel.",
+      "A separate compose window now has only one close button: the system one."
+    ]
+  },
+  {
     "id": "reply-quote-image-resize",
     "date": "2026-12-16",
     "ru": [

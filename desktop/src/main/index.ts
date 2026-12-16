@@ -21,6 +21,8 @@ import {
 import {
   composeWindowCloseChannel,
   composeWindowClosedChannel,
+  composeWindowCloseGuardChannel,
+  composeWindowCloseRequestChannel,
   composeWindowDataChannel,
   composeWindowFocusChannel,
   composeWindowOpenChannel,
@@ -55,6 +57,10 @@ let primaryWindow: BrowserWindow | null = null;
 let currentJPCSecret: string | null = null;
 const composeWindows = new Map<string, { window: BrowserWindow; payload: ComposeWindowMail }>();
 const messageWindows = new Map<string, { window: BrowserWindow; payload: MessageWindowPayload }>();
+/** Окна письма, чей renderer готов спросить про черновик перед закрытием */
+const guardedComposeContents = new WeakSet<Electron.WebContents>();
+/** Окна письма, которые закрывает сама программа: письмо отправлено или пользователь уже ответил */
+const approvedComposeCloses = new WeakSet<BrowserWindow>();
 const composeWindowDefaults: WindowFrameDefaults = { width: 920, height: 640, minWidth: 520, minHeight: 360 };
 const messageWindowDefaults: WindowFrameDefaults = { width: 1_100, height: 760, minWidth: 560, minHeight: 400 };
 /** Вид окна для сохранения рамки: окно просмотра при ответе становится окном черновика. */
@@ -268,6 +274,7 @@ function failPendingComposeWindowSearches(): void {
 function closeComposeWindows(): void {
   for (const entry of composeWindows.values()) {
     if (!entry.window.isDestroyed()) {
+      approvedComposeCloses.add(entry.window);
       entry.window.close();
     }
   }
@@ -300,6 +307,23 @@ function loadRendererWindow(window: BrowserWindow, hash: string): Promise<void> 
 
 function registerComposeWindow(windowID: string, payload: ComposeWindowMail, composeWindow: BrowserWindow): void {
   composeWindows.set(windowID, { window: composeWindow, payload });
+  const contents = composeWindow.webContents;
+  const dropGuard = () => guardedComposeContents.delete(contents);
+  contents.on("render-process-gone", dropGuard);
+  contents.on("did-start-navigation", details => {
+    if (details.isMainFrame && !details.isSameDocument) {
+      dropGuard();
+    }
+  });
+  composeWindow.on("unresponsive", dropGuard);
+  composeWindow.on("close", event => {
+    if (approvedComposeCloses.has(composeWindow) || !guardedComposeContents.has(contents) ||
+        isQuittingForUpdate() || contents.isDestroyed() || contents.isCrashed()) {
+      return;
+    }
+    event.preventDefault();
+    contents.send(composeWindowCloseRequestChannel);
+  });
   composeWindow.on("closed", () => {
     if (composeWindows.get(windowID)?.window === composeWindow) {
       composeWindows.delete(windowID);
@@ -548,6 +572,19 @@ ipcMain.on(messageWindowFocusChannel, (event, windowID: unknown) => {
   messageWindow.focus();
 });
 
+ipcMain.on(composeWindowCloseGuardChannel, (event, enabled: unknown) => {
+  const isComposeWindow = [...composeWindows.values()]
+    .some(entry => !entry.window.isDestroyed() && entry.window.webContents === event.sender);
+  if (!isComposeWindow) {
+    return;
+  }
+  if (enabled === true) {
+    guardedComposeContents.add(event.sender);
+  } else {
+    guardedComposeContents.delete(event.sender);
+  }
+});
+
 ipcMain.on(composeWindowCloseChannel, (event, windowID: unknown) => {
   if (!isComposeWindowID(windowID)) {
     return;
@@ -557,6 +594,7 @@ ipcMain.on(composeWindowCloseChannel, (event, windowID: unknown) => {
       (event.sender !== entry.window.webContents && !isPrimaryRenderer(event.sender))) {
     return;
   }
+  approvedComposeCloses.add(entry.window);
   entry.window.close();
 });
 
