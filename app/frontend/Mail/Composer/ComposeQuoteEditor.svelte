@@ -278,12 +278,14 @@
     overflow-x: hidden;
     overflow-wrap: anywhere;
     word-break: break-word;
+    /* Тот же шрифт, что у текста письма выше: иначе строки в цитате крупнее своих */
     font-family:
-      -apple-system, BlinkMacSystemFont,
-      "Segoe UI", system-ui,
-      "Helvetica Neue", Helvetica, Arial, sans-serif;
+      var(--compose-font-family,
+        -apple-system, BlinkMacSystemFont,
+        "Segoe UI", system-ui,
+        "Helvetica Neue", Helvetica, Arial, sans-serif);
     line-height: 1.45;
-    font-size: 16px;
+    font-size: var(--compose-font-size, 16px);
     font-weight: 400;
     color: inherit;
     font-synthesis: none;

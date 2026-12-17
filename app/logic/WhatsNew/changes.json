@@ -1,5 +1,15 @@
 [
   {
+    "id": "compose-quote-same-font",
+    "date": "2026-12-17",
+    "ru": [
+      "Текст в процитированной части письма теперь того же шрифта и размера, что и ваш текст выше: строки, которые вы дописываете в цитате, больше не выглядят крупнее остальных."
+    ],
+    "en": [
+      "Text in the quoted part of a message now uses the same font and size as your own text above, so lines you add inside the quote no longer look larger than the rest."
+    ]
+  },
+  {
     "id": "compose-draft-autosave",
     "date": "2026-12-16",
     "ru": [
