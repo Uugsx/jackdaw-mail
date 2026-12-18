@@ -6,7 +6,7 @@ import JPCWebSocket from '../../lib/jpc-ws';
 import * as OWA from './owa';
 import { appName, production } from '../../app/logic/build';
 import { WebContents } from './WebContents';
-import { expectedSha512ForAsset, isSha512Match, pickMacDmgAsset } from './updateAssets';
+import { expectedSha512ForAsset, isSha512Match, obsoleteDmgNames, pickMacDmgAsset } from './updateAssets';
 import { applyMirrorToProvider, kMirrorStallTimeoutMs, mirrorUrlFor, resolveUpdateMirrorBase } from './updateMirror';
 import { isPublicFetchHost } from './netGuard';
 import { unsubscribeOneClick } from './oneClickUnsubscribe';
@@ -1028,6 +1028,10 @@ function configureAutoUpdater() {
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
   applyUpdateChannel();
+  if (process.platform === "darwin") {
+    // Установленный образ больше не нужен
+    void removeObsoleteMacDmgs({ installedVersion: app.getVersion() });
+  }
   let testFeedHost = testUpdateFeedHost();
   if (testFeedHost) {
     // Только профиль автопроверок (его нет в выпусках): ответы GitHub подменяет локальный сервер
@@ -1376,6 +1380,24 @@ async function verifyMacDmgChecksum(dmgPath: string, assetName: string, version:
   }
 }
 
+function macDmgCacheDir(): string {
+  return path.join(app.getPath("cache"), "jackdaw-updates");
+}
+
+async function removeObsoleteMacDmgs(options: { keepName?: string, installedVersion?: string }) {
+  try {
+    let cacheDir = macDmgCacheDir();
+    for (let name of obsoleteDmgNames(await fsPromises.readdir(cacheDir), options)) {
+      await fsPromises.rm(path.join(cacheDir, name), { force: true });
+    }
+  } catch (ex) {
+    // Папки ещё нет или файл занят: уборка не должна мешать обновлению
+    if ((ex as NodeJS.ErrnoException)?.code != "ENOENT") {
+      console.warn("Could not clean old update images:", (ex as Error)?.message ?? ex);
+    }
+  }
+}
+
 async function downloadMacDmgUpdate(version: string | null | undefined) {
   if (!version) {
     throw new Error("No update version to download");
@@ -1386,9 +1408,10 @@ async function downloadMacDmgUpdate(version: string | null | undefined) {
     if (!dmgAsset) {
       throw new Error(`No .dmg for version ${version} in its release`);
     }
-    let cacheDir = path.join(app.getPath("cache"), "jackdaw-updates");
+    let cacheDir = macDmgCacheDir();
     await fsPromises.mkdir(cacheDir, { recursive: true });
     let dmgPath = path.join(cacheDir, dmgAsset.name);
+    await removeObsoleteMacDmgs({ keepName: dmgAsset.name });
     updateState.phase = "downloading";
     updateState.progress = 0;
     updateState.error = null;
