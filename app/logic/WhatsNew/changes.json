@@ -1,5 +1,15 @@
 [
   {
+    "id": "mac-update-images-cleanup",
+    "date": "2026-12-18",
+    "ru": [
+      "Mac: старые образы обновлений больше не копятся на диске, они удаляются сами."
+    ],
+    "en": [
+      "Mac: old update images no longer pile up on disk, they are removed automatically."
+    ]
+  },
+  {
     "id": "compose-quote-same-font",
     "date": "2026-12-17",
     "ru": [
