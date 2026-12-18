@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { pickMacDmgAsset } from "../../../desktop/backend/updateAssets";
+import { obsoleteDmgNames, pickMacDmgAsset } from "../../../desktop/backend/updateAssets";
 
 describe("DMG для обновления Mac", () => {
   test("в релизе после перезапуска сборки берёт DMG новой версии, а не прошлой", () => {
@@ -26,5 +26,19 @@ describe("DMG для обновления Mac", () => {
     expect(pickMacDmgAsset([{ name: "Jackdaw-Mail.dmg" }, { name: "latest-mac.yml" }], "1.0.0")?.name)
       .toBe("Jackdaw-Mail.dmg");
     expect(pickMacDmgAsset([{ name: "latest-mac.yml" }], "1.0.0")).toBeNull();
+  });
+});
+
+describe("уборка старых DMG", () => {
+  let names = ["jackdaw-mail-0.10.99.dmg", "jackdaw-mail-0.10.404.dmg", "jackdaw-mail-0.10.405.dmg", "other.dmg", "notes.txt"];
+
+  test("перед загрузкой оставляет только нужный образ и чужие файлы", () => {
+    expect(obsoleteDmgNames(names, { keepName: "jackdaw-mail-0.10.405.dmg" }))
+      .toEqual(["jackdaw-mail-0.10.99.dmg", "jackdaw-mail-0.10.404.dmg"]);
+  });
+
+  test("при запуске удаляет установленную и старые версии, но не ждущую установки", () => {
+    expect(obsoleteDmgNames(names, { installedVersion: "0.10.404" }))
+      .toEqual(["jackdaw-mail-0.10.99.dmg", "jackdaw-mail-0.10.404.dmg"]);
   });
 });
