@@ -1437,9 +1437,8 @@
     padding-block-start: 4px;
   }
   .editor {
-    margin: 12px 0;
-    padding-block: 12px 16px;
-    padding-inline: 12px;
+    margin: 0;
+    padding: 0;
     max-width: none;
     width: auto;
     min-width: 0;
@@ -1447,6 +1446,17 @@
     box-sizing: border-box;
     /* Подсказка @упоминаний позиционируется относительно редактора */
     position: relative;
+  }
+  /* Без цитаты под ним редактор занимает весь лист */
+  .editor:last-child,
+  .editor:last-child :global(.html-editor),
+  .editor:last-child :global(.ProseMirror) {
+    flex: 1 0 auto;
+  }
+  .editor:last-child,
+  .editor:last-child :global(.html-editor) {
+    display: flex;
+    flex-direction: column;
   }
   .editor :global(a.jackdaw-mention) {
     background-color: rgba(0, 120, 212, 0.12);
@@ -1460,6 +1470,8 @@
     opacity: 0.72;
   }
   .editor :global(.ProseMirror) {
+    /* Поля листа внутри редактора: клик и выделение мышью работают с любого места */
+    padding: 24px 12px 28px;
     font-family: var(--compose-font-family);
     font-size: var(--compose-font-size);
     /* Оставляем прокрутку композера на внешней поверхности. Вложенная

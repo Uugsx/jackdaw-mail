@@ -10,6 +10,20 @@
     ]
   },
   {
+    "id": "compose-context-menu-paste",
+    "date": "2026-12-18",
+    "ru": [
+      "Меню по правой кнопке в письме и полях ввода: вырезать, копировать, вставить, вставить без форматирования.",
+      "Вставленный текст получает тот же межстрочный интервал и отступы, что и набранный.",
+      "Выделять текст письма мышью можно и начиная с пустого места вокруг него."
+    ],
+    "en": [
+      "Right-click menu in the message and input fields: cut, copy, paste, paste without formatting.",
+      "Pasted text now gets the same line spacing and indents as typed text.",
+      "You can start selecting message text from the empty area around it."
+    ]
+  },
+  {
     "id": "mac-update-images-cleanup",
     "date": "2026-12-18",
     "ru": [
