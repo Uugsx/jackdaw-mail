@@ -10,6 +10,7 @@ import { installTestProfileGuards, isTestProfile, testJPCPort } from '../../back
 import { nativeDialogLabels, registerNativeDialogHandlers } from '../../backend/nativeDialogs'
 import { connectOAuth2Window } from './oauth2Window'
 import { getSpellcheckSuggestions } from './spellcheck'
+import { editMenuItems } from './editMenu'
 import { normalizeWindowFrame, trackWindowFrame, WindowFrameStore, type RememberedWindowKind, type WindowFrameDefaults } from './windowBounds'
 import {
   nativeMenuActionChannel,
@@ -436,7 +437,7 @@ function createComposeWindow(windowID: string, payload: ComposeWindowMail): void
       webviewTag: true,
     },
   });
-  setupSpellcheckContextMenu(composeWindow);
+  setupEditContextMenu(composeWindow);
   restrictWindowNavigation(composeWindow);
   rememberWindowFrame(composeWindow, "compose", composeFrame.maximized);
   registerComposeWindow(windowID, payload, composeWindow);
@@ -477,7 +478,7 @@ function createMessageWindow(windowID: string, payload: MessageWindowPayload): v
       webviewTag: true,
     },
   });
-  setupSpellcheckContextMenu(messageWindow);
+  setupEditContextMenu(messageWindow);
   restrictWindowNavigation(messageWindow);
   rememberWindowFrame(messageWindow, "message", messageFrame.maximized);
   messageWindows.set(windowID, { window: messageWindow, payload });
@@ -834,7 +835,7 @@ async function createWindow(): Promise<void> {
       return { action: 'deny' }
     })
 
-    setupSpellcheckContextMenu(mainWindow);
+    setupEditContextMenu(mainWindow);
     restrictWindowNavigation(mainWindow);
 
     mainWindow.webContents.on('did-create-window', (child, details) => {
@@ -1039,39 +1040,44 @@ function createMenu() {
   Menu.setApplicationMenu(menu);
 }
 
-function setupSpellcheckContextMenu(mainWindow: BrowserWindow): void {
-  mainWindow.webContents.on("context-menu", (event, params) => {
-    if (!params.isEditable || !params.misspelledWord) {
+function setupEditContextMenu(window: BrowserWindow): void {
+  window.webContents.on("context-menu", (event, params) => {
+    let hasSpelling = params.isEditable && !!params.misspelledWord;
+    if (!hasSpelling && !editMenuItems(params, app.getLocale()).length) {
       return;
     }
     event.preventDefault();
 
-    void showSpellcheckContextMenu(mainWindow, params);
+    void showEditContextMenu(window, params);
   });
 }
 
-async function showSpellcheckContextMenu(
-  mainWindow: BrowserWindow,
+async function showEditContextMenu(
+  window: BrowserWindow,
   params: ContextMenuParams,
 ): Promise<void> {
-  const suggestions = await getSpellcheckSuggestions(
-    params.misspelledWord,
-    params.dictionarySuggestions,
-  );
-  let menuItems: MenuItemConstructorOptions[] = suggestions.map((suggestion, index) => ({
-    id: `spellcheckerSuggestion${index}`,
-    label: suggestion,
-    click: (): void => mainWindow.webContents.replaceMisspelling(suggestion),
-  }));
-  if (suggestions.length) {
-    menuItems.push({ type: "separator" });
+  let menuItems: MenuItemConstructorOptions[] = [];
+  if (params.isEditable && params.misspelledWord) {
+    const suggestions = await getSpellcheckSuggestions(
+      params.misspelledWord,
+      params.dictionarySuggestions,
+    );
+    menuItems = suggestions.map((suggestion, index) => ({
+      id: `spellcheckerSuggestion${index}`,
+      label: suggestion,
+      click: (): void => window.webContents.replaceMisspelling(suggestion),
+    }));
+    if (suggestions.length) {
+      menuItems.push({ type: "separator" });
+    }
+    menuItems.push({
+      id: "spellcheckerAddToDictionary",
+      label: "Add word to dictionary",
+      click: (): void => window.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord),
+    }, { type: "separator" });
   }
-  menuItems.push({
-    id: "spellcheckerAddToDictionary",
-    label: "Add word to dictionary",
-    click: (): void => mainWindow.webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord),
-  });
-  Menu.buildFromTemplate(menuItems).popup({ window: mainWindow, frame: params.frame });
+  menuItems.push(...editMenuItems(params, app.getLocale()));
+  Menu.buildFromTemplate(menuItems).popup({ window, frame: params.frame });
 }
 
 let owaSessionsReleased = false;

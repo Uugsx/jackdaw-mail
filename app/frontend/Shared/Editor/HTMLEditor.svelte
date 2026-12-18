@@ -102,7 +102,9 @@
           if (!file || event.clipboardData?.getData("text/plain")?.trim()) {
             return false;
           }
-          const displayWidth = view.dom.clientWidth || rootEl.clientWidth;
+          const { paddingLeft, paddingRight } = getComputedStyle(view.dom);
+          const displayWidth = (view.dom.clientWidth || rootEl.clientWidth) -
+            (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0);
           if (!displayWidth) {
             return false;
           }
