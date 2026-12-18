@@ -1,5 +1,6 @@
 import { Extension } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
+import { Fragment, Slice, type Node as PMNode, type ResolvedPos } from "@tiptap/pm/model";
 
 /** Ширина табуляции во вставленном коде */
 const kTab = "    ";
@@ -91,9 +92,57 @@ export function normalizePastedMailHTML(html: string): string {
   return doc.body.innerHTML;
 }
 
+/**
+ * Простой текст: строка — абзац, пустые строки остаются пустыми абзацами.
+ * Стандартный разбор ProseMirror их выбрасывает, и текст слипается.
+ */
+export function parsePastedMailText(text: string, context: ResolvedPos): Slice {
+  let schema = context.doc.type.schema;
+  let marks = context.marks();
+  let lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  let paragraphs = lines.map(line =>
+    schema.nodes.paragraph.create(null, line ? schema.text(line, marks) : null));
+  return new Slice(Fragment.fromArray(paragraphs), 1, 1);
+}
+
+/** Оформление абзаца, которое пользователь видит в месте вставки */
+const kInheritedAttrs = ["lineHeight", "textAlign", "style"];
+
+/**
+ * Вставленные абзацы без своего оформления берут интервал, выравнивание и отступы
+ * абзаца под курсором: иначе они слипаются и отличаются от набранных рядом.
+ */
+export function inheritParagraphFormatting(slice: Slice, target: PMNode): Slice {
+  if (target.type.name != "paragraph" || !kInheritedAttrs.some(name => target.attrs[name])) {
+    return slice;
+  }
+  let apply = (fragment: Fragment): Fragment => {
+    let nodes: PMNode[] = [];
+    fragment.forEach(node => {
+      if (node.type.name != "paragraph") {
+        nodes.push(node.isText ? node : node.copy(apply(node.content)));
+        return;
+      }
+      let attrs = { ...node.attrs };
+      for (let name of kInheritedAttrs) {
+        attrs[name] ||= target.attrs[name];
+      }
+      nodes.push(node.type.create(attrs, node.content, node.marks));
+    });
+    return Fragment.fromArray(nodes);
+  };
+  return new Slice(apply(slice.content), slice.openStart, slice.openEnd);
+}
+
 export const ComposePasteNormalize = Extension.create({
   name: "composePasteNormalize",
   addProseMirrorPlugins() {
-    return [new Plugin({ props: { transformPastedHTML: normalizePastedMailHTML } })];
+    return [new Plugin({
+      props: {
+        transformPastedHTML: normalizePastedMailHTML,
+        clipboardTextParser: parsePastedMailText,
+        transformPasted: (slice, view) => inheritParagraphFormatting(slice, view.state.selection.$from.parent),
+      },
+    })];
   },
 });
