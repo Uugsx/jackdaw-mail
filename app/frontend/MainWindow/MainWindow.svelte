@@ -77,6 +77,9 @@
   <ComposeFloatingLayer />
   <SendToast />
   <WhatsNewDialog bind:open={whatsNewOpen} title={$t`What's new`} releases={whatsNew} />
+  {#if !appGlobal.isMobile}
+    <AppTour ready={tourReady} blocked={whatsNewOpen} bind:open={tourOpen} />
+  {/if}
 </vbox>
 <MeetBackground />
 <JackdawChatBackground />
@@ -188,6 +191,9 @@
   import { appName, appVersion } from "../../logic/build";
   import { takeReleasesAfterUpdate, type Release } from "../../logic/WhatsNew/whatsNew";
   import WhatsNewDialog from "../Shared/WhatsNewDialog.svelte";
+  import AppTour from "../Shared/Tour/AppTour.svelte";
+  import { initTours } from "../../logic/Tour/tour";
+  import { hasProFeature } from "../../logic/Billing/ProEntitlement";
   import { openExternalURL } from "../../logic/util/os-integration";
   import { onDestroy, onMount } from "svelte";
   import debounce from "lodash/debounce";
@@ -324,6 +330,10 @@
     // #endif
     startUpdateNotificationWatcher();
     showWhatsNew();
+    // #if [!WEBMAIL]
+    initTours(!appGlobal.emailAccounts.isEmpty, hasProFeature("reports"));
+    tourReady = true;
+    // #endif
     startUsageStatsPing();
     if (appGlobal.emailAccounts.isEmpty && appGlobal.chatAccounts.isEmpty) {
       await setup();
@@ -341,6 +351,8 @@
     }
   }
 
+  let tourReady = false;
+  let tourOpen = false;
   let whatsNew: Release[] = [];
   let whatsNewOpen = false;
   function showWhatsNew() {
@@ -503,6 +515,10 @@
   }
 
   function onGlobalShortcutKeydown(event: KeyboardEvent): void {
+    // Пока идёт тур, горячие клавиши не трогают письма под затемнением
+    if (tourOpen) {
+      return;
+    }
     if (onConfiguredShortcutKeydown(event)) {
       return;
     }
