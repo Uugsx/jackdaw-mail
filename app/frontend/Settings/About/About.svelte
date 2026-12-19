@@ -21,6 +21,7 @@
 
     <hbox class="history">
       <Button label={$t`Update history`} classes="secondary" onClick={() => historyOpen = true} />
+      <Button label={$t`Show the tour`} classes="secondary" onClick={showTour} />
     </hbox>
     <WhatsNewDialog bind:open={historyOpen} title={$t`Update history`} releases={updateHistory()} />
 
@@ -51,6 +52,9 @@
   import Button from '../../Shared/Button.svelte';
   import WhatsNewDialog from '../../Shared/WhatsNewDialog.svelte';
   import { updateHistory } from '../../../logic/WhatsNew/whatsNew';
+  import { replayTours } from '../../../logic/Tour/tour';
+  import { openApp } from '../../AppsBar/selectedApp';
+  import { mailApp } from '../../Mail/MailJackdawApp';
   import Checkbox from '../../Shared/Checkbox.svelte';
   import ErrorMessageInline from '../../Shared/ErrorMessageInline.svelte';
   import T from '../../../l10n/T.svelte';
@@ -64,6 +68,11 @@
 
   let displayVersion = appVersion;
   let historyOpen = false;
+
+  function showTour() {
+    replayTours();
+    openApp(mailApp, {});
+  }
   let otaCapable = isOtaVersion(appVersion);
   /** Пробный канал обновлений; null — backend ещё не ответил или старый backend без каналов */
   let pilotChannel: boolean | null = null;
@@ -164,6 +173,8 @@
     margin-block-start: 24px;
   }
   .history {
+    flex-wrap: wrap;
+    gap: 8px;
     margin-block-start: 12px;
   }
   .channel {

@@ -10,6 +10,16 @@
     ]
   },
   {
+    "id": "first-launch-tour",
+    "date": "2026-12-19",
+    "ru": [
+      "Подсказки при первом запуске показывают, где что находится. После включения Pro есть отдельный тур. Повторить можно в настройках, раздел «О программе»."
+    ],
+    "en": [
+      "A short tour on first launch shows where everything is. A separate tour appears when Pro is turned on. You can replay it in Settings, About."
+    ]
+  },
+  {
     "id": "mac-installer-window",
     "date": "2026-12-19",
     "ru": [
