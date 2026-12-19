@@ -4,3 +4,4 @@ out
 *.log*
 yarn.lock
 *.icns
+!build/icon.icns
