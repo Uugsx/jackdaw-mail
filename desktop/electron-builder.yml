@@ -48,6 +48,32 @@ mac:
   x64ArchFiles: '**/{bufferutil,utf-8-validate}.node'
 dmg:
   artifactName: ${name}-${version}.${ext}
+  # Фон рисует build/make-dmg-background.py (обычное и Retina-разрешение в одном TIFF)
+  background: build/background.tiff
+  iconSize: 112
+  iconTextSize: 13
+  window:
+    width: 660
+    height: 420
+  contents:
+    - x: 180
+      y: 252
+    - x: 480
+      y: 252
+      type: link
+      path: /Applications
+    # Служебные файлы тома уводим ниже окна: при включённом показе скрытых файлов
+    # Finder клал их поверх фона. Копируется тот же файл, что уже лежит в томе.
+    - x: 180
+      y: 700
+      type: file
+      name: .background.tiff
+      path: build/background.tiff
+    - x: 480
+      y: 700
+      type: file
+      name: .VolumeIcon.icns
+      path: build/icon.icns
 linux:
   target:
     - AppImage

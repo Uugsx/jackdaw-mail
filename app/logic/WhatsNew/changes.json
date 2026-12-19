@@ -1,5 +1,15 @@
 [
   {
+    "id": "mac-installer-window",
+    "date": "2026-12-19",
+    "ru": [
+      "Новое оформление окна установки на Mac: фирменная галка и подсказка, куда перетащить приложение."
+    ],
+    "en": [
+      "New look for the Mac installer window: the jackdaw and a hint showing where to drag the app."
+    ]
+  },
+  {
     "id": "compose-context-menu-paste",
     "date": "2026-12-18",
     "ru": [
