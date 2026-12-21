@@ -21,6 +21,11 @@
     label={$t`Save as`}
     tooltip={$t`Save in a folder on your computer`}
     icon={SaveIcon} />
+  <MenuItem
+    onClick={copy}
+    label={$t`Copy`}
+    tooltip={$t`Copy to the clipboard`}
+    icon={CopyIcon} />
   <!--
   <MenuItem
     onClick={deleteIt}
@@ -37,6 +42,7 @@
   import OpenIcon from "lucide-svelte/icons/external-link";
   import FolderIcon from "lucide-svelte/icons/folder";
   import SaveIcon from "lucide-svelte/icons/save";
+  import CopyIcon from "lucide-svelte/icons/copy";
   import PreviewIcon from "lucide-svelte/icons/eye";
   import { canPreviewAttachment, previewAttachment } from "../Attachments/attachmentPreview";
   import DeleteIcon from "lucide-svelte/icons/trash-2";
@@ -55,6 +61,9 @@
   }
   async function saveFile() {
     await attachment.saveFile();
+  }
+  async function copy() {
+    await attachment.copyToClipboard();
   }
   async function deleteIt() {
     await attachment.deleteFile();
