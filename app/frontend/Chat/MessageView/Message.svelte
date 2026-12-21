@@ -10,7 +10,26 @@
   deliveryStatus={$message instanceof ChatMessage ? $message.deliveryStatus : DeliveryStatus.Unknown}
   on:pointerenter={onHoverStart}
   on:pointerleave={onHoverEnd}
+  on:contextmenu={event => contextMenu.onContextMenu(event)}
   >
+  <ContextMenu bind:this={contextMenu}>
+    <MenuItem onClick={() => copyMessageText(message)} label={$t`Copy`} icon={CopyIcon} iconSize="16px" />
+    {#if $message instanceof ChatMessage && $message.canEdit}
+      <MenuItem onClick={() => editMessage(message)} label={$t`Edit`} icon={EditIcon} iconSize="16px" />
+    {/if}
+    {#if $message instanceof ChatMessage && $message.canReply}
+      <MenuItem onClick={() => replyToMessage(message)} label={$t`Reply`} icon={ReplyIcon} iconSize="16px" />
+    {/if}
+    <!-- Mail shown as a chat has no delete here: that would delete the email itself -->
+    {#if $message instanceof ChatMessage && $message.canDeleteForOthers}
+      <MenuItem onClick={() => deleteMessage(message)} label={$t`Delete for myself`} icon={TrashIcon} iconSize="16px" />
+      <MenuItem onClick={() => deleteMessageForOthers(message)} label={$t`Delete for everybody`} icon={TrashIcon} iconSize="16px" />
+    {:else if $message instanceof ChatMessage && $message.deletesOnlyLocally}
+      <MenuItem onClick={() => deleteMessageForMyself(message)} label={$t`Delete for myself`} icon={TrashIcon} iconSize="16px" />
+    {:else if $message instanceof ChatMessage}
+      <MenuItem onClick={() => deleteMessage(message)} label={$t`Delete`} icon={TrashIcon} iconSize="16px" />
+    {/if}
+  </ContextMenu>
   {#if !displayOutgoing}
     <vbox class="avatar"  from={$author?.name}>
       {#if author?.picture && !followup}
@@ -171,8 +190,15 @@
   import Button from "../../Shared/Button.svelte";
   import RetryIcon from "lucide-svelte/icons/rotate-cw";
   import { t } from "../../../l10n/l10n";
+  import ContextMenu from "../../Shared/Menu/ContextMenu.svelte";
+  import MenuItem from "../../Shared/Menu/MenuItem.svelte";
+  import CopyIcon from "lucide-svelte/icons/copy";
+  import EditIcon from "lucide-svelte/icons/pencil";
+  import TrashIcon from "lucide-svelte/icons/trash-2";
+  import { copyMessageText, deleteMessage, deleteMessageForMyself, deleteMessageForOthers, editMessage, replyToMessage } from "./messageActions";
 
   export let message: Message;
+  let contextMenu: ContextMenu;
   export let previousMessage: Message = null;
   export let hideHeaderFollowup = false;
   export let openMenuOnMessageHover = false;

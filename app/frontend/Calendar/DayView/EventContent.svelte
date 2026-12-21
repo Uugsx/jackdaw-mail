@@ -1,6 +1,7 @@
 <Clickable onClick={onSelect} onDoubleClick={onOpen}>
   <hbox class="event font-small" flex
-    title={eventAsText}>
+    title={eventAsText}
+    on:contextmenu={event => eventMenu.onContextMenu(event)}>
     {#if (showTime && !textInNextHour) || startsJustBefore}
       <!--{event.startTime.toLocaleTimeString(getDateTimeLocale(), { hour: "numeric", minute: "numeric" })}-->
       <hbox class="time">{startTime}</hbox>
@@ -12,6 +13,7 @@
     {/if}
   </hbox>
 </Clickable>
+<EventContextMenu bind:this={eventMenu} {event} />
 
 <script lang="ts">
   import type { Event } from "../../../logic/Calendar/Event";
@@ -21,7 +23,10 @@
   import { getDurationString } from "../../Util/date";
   import { getDateTimeLocale } from "../../../l10n/l10n";
 
+  import EventContextMenu from "../EventContextMenu.svelte";
+
   export let event: Event;
+  let eventMenu: EventContextMenu;
   export let start: Date;
   export let end: Date;
   export let forceShowText = false;

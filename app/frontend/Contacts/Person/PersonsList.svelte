@@ -1,4 +1,7 @@
 <vbox flex class="persons" class:mobile={appGlobal.isMobile}>
+  {#if withContextMenu}
+    <PersonContextMenu bind:this={personMenu} />
+  {/if}
   {#if showSearch}
     <SearchField bind:searchTerm
       placeholder={$t`Search directory or contacts`}
@@ -15,7 +18,8 @@
     on:init={ev => ev.detail.scrollToItem(selected)}
     on:selected
     columns="auto">
-    <vbox class="person" slot="row" let:item={person}>
+    <vbox class="person" slot="row" let:item={person}
+      on:contextmenu={withContextMenu ? event => openPersonMenu(event, person) : null}>
       {#if $$slots["picture-badge"]}
         <PersonLine {person} isSelected={person == selected} {pictureSize} {picturePlaceholder} on:click>
           <slot name="picture-badge" slot="picture-badge" {person} />
@@ -39,6 +43,7 @@
   import { appGlobal } from "../../../logic/app";
   import { ArrayColl, type Collection } from "svelte-collections";
   import PersonLine from "./PersonLine.svelte";
+  import PersonContextMenu from "./PersonContextMenu.svelte";
   import SearchField from "../../Shared/SearchField.svelte";
   import FastList from "../../Shared/FastList.svelte";
   import { t } from "../../../l10n/l10n";
@@ -61,6 +66,15 @@
   export let sortBy = (person: PersonOrGroup) => person.name.toLowerCase();
   /** Своя выдача поиска — in. null: поиск по адресным книгам (как в «Контактах»). */
   export let search: ((term: string) => Collection<PersonOrGroup>) | null = null;
+  /** Right-click menu on a contact row (open, write mail, copy address, delete) — in */
+  export let withContextMenu = false;
+  let personMenu: PersonContextMenu;
+
+  function openPersonMenu(mouseEvent: MouseEvent, person: PersonOrGroup) {
+    if (person instanceof Person) {
+      personMenu.open(mouseEvent, person);
+    }
+  }
 
   let searchAddressbooks = appGlobal.addressbooks.merge(appGlobal.searchOnlyAddressbooks);
   $: filteredPersons = searchTerm
