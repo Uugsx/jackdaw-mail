@@ -9,6 +9,17 @@ import type { ArrayColl, Collection } from "svelte-collections";
 import { RunOnce } from "../util/flow/RunOnce";
 import { gt } from "../../l10n/l10n";
 
+async function imageAsPNG(content: Blob): Promise<Blob> {
+  let bitmap = await createImageBitmap(content);
+  try {
+    let canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    return await canvas.convertToBlob({ type: "image/png" });
+  } finally {
+    bitmap.close();
+  }
+}
+
 export class Attachment extends Observable {
   /** filename with extension, as given by the sender of the email */
   @notifyChangedProperty
@@ -162,6 +173,25 @@ export class Attachment extends Observable {
       throw new UserError(gt`Attachment file is missing`);
     }
     await appGlobal.remoteApp.showFileInFolder(attachment.filepathLocal);
+  }
+  /** Copy to the system clipboard: an image as a picture, any other file as a file
+   * that can be pasted into the file manager. If the platform can't do that, copies the file path. */
+  async copyToClipboard() {
+    let attachment = await this.load();
+    if (!attachment.content && !attachment.filepathLocal) {
+      throw new UserError(gt`Attachment file is missing`);
+    }
+    let type = (attachment.content?.type || attachment.mimeType || "").toLowerCase();
+    if (attachment.content && /^image\/(png|jpe?g|gif|webp|bmp)$/.test(type)) {
+      let png = type == "image/png" ? attachment.content : await imageAsPNG(attachment.content);
+      await appGlobal.remoteApp.writeImageToClipboard(new Uint8Array(await png.arrayBuffer()));
+      return;
+    }
+    attachment = await attachment.loadForNativeApp();
+    if (!attachment.filepathLocal) {
+      throw new UserError(gt`Attachment file is missing`);
+    }
+    await appGlobal.remoteApp.writeFileToClipboard(attachment.filepathLocal);
   }
   async saveFile() {
     let attachment = await this.load();
