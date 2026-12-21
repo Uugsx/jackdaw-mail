@@ -10,6 +10,18 @@
     ]
   },
   {
+    "id": "attachment-select-copy",
+    "date": "2026-12-21",
+    "ru": [
+      "Вложение в письме выделяется одним щелчком, а открывается двойным, как в Outlook. Enter тоже открывает, Cmd/Ctrl+C копирует. В меню «...» появился пункт «Копировать».",
+      "Исправлено: окно просмотра картинки иногда открывалось пустым."
+    ],
+    "en": [
+      "An attachment is selected with one click and opens with a double click, like in Outlook. Enter also opens it, Cmd/Ctrl+C copies it. The \"...\" menu has a new Copy item.",
+      "Fixed: the image preview window sometimes opened empty."
+    ]
+  },
+  {
     "id": "first-launch-tour",
     "date": "2026-12-19",
     "ru": [
