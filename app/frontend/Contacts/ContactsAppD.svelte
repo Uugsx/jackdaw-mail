@@ -2,7 +2,7 @@
   <vbox flex class="left-pane" slot="left">
     <PersonsToolbar {persons} bind:selectedAddressbook />
     <PersonsActionToolbar bind:selectedAddressbook {selectedPersons} />
-    <PersonsList {persons} bind:selected={$selectedPerson} searchTerm={$globalSearchTerm} bind:selectedPersons />
+    <PersonsList {persons} bind:selected={$selectedPerson} searchTerm={$globalSearchTerm} bind:selectedPersons withContextMenu />
   </vbox>
   <vbox flex class="right-pane" slot="right">
     {#if $selectedPerson && $selectedPerson instanceof Person}

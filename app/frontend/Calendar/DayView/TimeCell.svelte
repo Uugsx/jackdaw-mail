@@ -1,6 +1,7 @@
 <Clickable {onDoubleClick}>
   <vbox flex class="events"
     style="--selected-calendar-color: {$selectedCalendar?.color ?? "black"}"
+    on:contextmenu={onContextMenu}
     on:pointerenter={() => hovering = true}
     on:pointerleave={() => hovering = false}
     >
@@ -50,7 +51,7 @@
   import { workingSpanInCell, type CalendarWorkingHours } from "../../../logic/Calendar/WorkingHours/CalendarWorkingHours";
   import { layoutDayColumns } from "../../../logic/Calendar/dayColumns";
   import { createEventDispatcher } from 'svelte';
-  const dispatchEvent = createEventDispatcher<{ celldblclick: { start: Date, end: Date, mouseEvent: MouseEvent } }>();
+  const dispatchEvent = createEventDispatcher<{ celldblclick: { start: Date, end: Date, mouseEvent: MouseEvent }, cellcontextmenu: { start: Date, end: Date, mouseEvent: MouseEvent } }>();
 
   export let start: Date;
   export let intervalInHours: number;
@@ -101,6 +102,10 @@
 
   function onDoubleClick(mouseEvent: MouseEvent) {
     dispatchEvent("celldblclick", { start, end, mouseEvent });
+  }
+
+  function onContextMenu(mouseEvent: MouseEvent) {
+    dispatchEvent("cellcontextmenu", { start, end, mouseEvent });
   }
 </script>
 

@@ -11,7 +11,8 @@
     <slot name="top-right" />
   </hbox>
   <DayViewGrid {start} {events} {showDays} {showHours} {defaultFocusHour} {enlargeSelectedDay}
-    on:celldblclick={(param) => newEventMenu.openMenu(param.detail.mouseEvent, param.detail.start)} />
+    on:celldblclick={(param) => newEventMenu.openMenu(param.detail.mouseEvent, param.detail.start)}
+    on:cellcontextmenu={(param) => newEventMenu.openContextMenu(param.detail.mouseEvent, param.detail.start)} />
 </vbox>
 
 <NewEventMenu bind:this={newEventMenu} />

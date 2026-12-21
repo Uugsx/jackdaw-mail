@@ -23,4 +23,10 @@
       createNewEvent($shownCalendars.first, startTime);
     }
   }
+
+  /** Right-click on an empty cell: always shows the menu, so the user sees what will happen. */
+  export function openContextMenu(mouseEvent: MouseEvent, newEventStartTime: Date) {
+    startTime = newEventStartTime;
+    menu.onContextMenu(mouseEvent);
+  }
 </script>

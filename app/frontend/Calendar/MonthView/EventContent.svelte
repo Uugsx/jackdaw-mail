@@ -1,6 +1,7 @@
 <Clickable onClick={onSelect} onDoubleClick={onOpen}>
   <hbox class="event font-small"
-    title={eventAsText}>
+    title={eventAsText}
+    on:contextmenu={event => eventMenu.onContextMenu(event)}>
     {#if !$event.allDay && !isContinued}
       <hbox class="time">
         {startTime}
@@ -9,6 +10,7 @@
     <hbox class="title">{$event.title}</hbox>
   </hbox>
 </Clickable>
+<EventContextMenu bind:this={eventMenu} {event} />
 
 <script lang="ts">
   import type { Event } from "../../../logic/Calendar/Event";
@@ -17,8 +19,10 @@
   import Clickable from "../../Shared/Clickable.svelte";
   import { getDurationString } from "../../Util/date";
   import { getDateTimeLocale } from "../../../l10n/l10n";
+  import EventContextMenu from "../EventContextMenu.svelte";
 
   export let event: Event;
+  let eventMenu: EventContextMenu;
   /** Time where the cell (not the event) starts */
   export let start: Date;
 

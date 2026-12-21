@@ -86,51 +86,28 @@
   import CopyIcon from "lucide-svelte/icons/copy";
   import CheckIcon from "lucide-svelte/icons/check";
   import ShareIcon from "lucide-svelte/icons/trash-2";
-  import { assert, sleep } from "../../../logic/util/util";
+  import { sleep } from "../../../logic/util/util";
   import ButtonMenu from "../../Shared/Menu/ButtonMenu.svelte";
   import MenuItem from "../../Shared/Menu/MenuItem.svelte";
   import { gt, t } from "../../../l10n/l10n";
-  import { replyingTo } from "../replyState";
-  import { askConfirm } from "../../Shared/askConfirm";
+  import {
+    copyMessageText, deleteMessage, deleteMessageForMyself, deleteMessageForOthers, editMessage, replyToMessage,
+  } from "./messageActions";
 
   export let message: Message;
 
   let isDeleteMenuOpen = false;
-  async function onDelete() {
-    await message.deleteMessage();
-  }
-  /** Протокол не умеет удалять у собеседников: говорим об этом и спрашиваем */
-  async function onDeleteLocalOnly() {
-    let confirmed = await askConfirm({
-      title: $t`Delete this message only for yourself?`,
-      message: $t`The other participants will still see it.`,
-      confirmLabel: $t`Delete for myself`,
-    });
-    if (!confirmed) {
-      return;
-    }
-    await message.deleteMessage();
-  }
-  async function onDeleteForOthers() {
-    assert(message instanceof ChatMessage, "Cannot get back emails");
-    await message.deleteForOthers();
-  }
-  async function onEdit() {
-    assert(message instanceof ChatMessage, "Cannot get back emails");
-    message.to.draftMessage = await message.createEdit();
-  }
-  /** Ответ на сообщение чата: редактор показывает цитату, отправка добавит ссылку на него */
-  function onReply() {
-    if (message instanceof ChatMessage) {
-      replyingTo.set(message);
-    }
-  }
+  const onDelete = () => deleteMessage(message);
+  const onDeleteLocalOnly = () => deleteMessageForMyself(message);
+  const onDeleteForOthers = () => deleteMessageForOthers(message);
+  const onEdit = () => editMessage(message);
+  const onReply = () => replyToMessage(message);
   async function onForward() {
   }
 
   let hasCopied = false;
   async function onCopy() {
-    await navigator.clipboard.writeText(message.text);
+    await copyMessageText(message);
     hasCopied = true;
     await sleep(1);
     hasCopied = false
