@@ -1,8 +1,14 @@
-<Clickable onClick={onOpen}>
-  <hbox class="attachment"
-    draggable="true"
-    on:dragstart={onDragStart}
-    >
+<!-- Как в Outlook: один клик выделяет, двойной клик или Enter открывает, Cmd/Ctrl+C копирует -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<hbox class="attachment"
+  tabindex="0"
+  role="group"
+  aria-label={$attachment.filename}
+  draggable="true"
+  on:dragstart={onDragStart}
+  on:dblclick={onDoubleClick}
+  on:keydown={onKeydown}
+  >
     <hbox bind:this={iconEl}>
       <hbox class="icon">
         <FileIcon ext={$attachment.ext} localFilePath={$attachment.filepathLocal} size={24} />
@@ -20,8 +26,7 @@
         </hbox>
       </vbox>
     </hbox>
-  </hbox>
-</Clickable>
+</hbox>
 
 <script lang="ts">
   import type { Attachment } from "../../../logic/Abstract/Attachment";
@@ -31,7 +36,8 @@
   import AttachmentMenu from "./AttachmentMenu.svelte";
   import { canPreviewAttachment, previewAttachment } from "../Attachments/attachmentPreview";
   import FileIcon from "../../Files/Thumbnail/FileIcon.svelte";
-  import Clickable from "../../Shared/Clickable.svelte";
+  import { isMacPlatform } from "./messageZoom";
+  import { showError } from "../../Util/error";
   import { t } from "../../../l10n/l10n";
 
   export let attachment: Attachment;
@@ -44,6 +50,27 @@
       await previewAttachment(attachment);
     } else {
       await attachment.openOSApp();
+    }
+  }
+
+  /** Двойной клик по меню «...» или кнопкам внутри карточки вложение не открывает */
+  function onDoubleClick(event: MouseEvent) {
+    if ((event.target as HTMLElement).closest("button, a, [role=menu], .svelteui-Popper-root")) {
+      return;
+    }
+    onOpen().catch(showError);
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    if (event.target != event.currentTarget || event.altKey || event.shiftKey) {
+      return; // клавиши внутри меню «...» не трогаем
+    }
+    if (event.key == "Enter" && !event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      onOpen().catch(showError);
+    } else if ((event.key == "c" || event.key == "C") && (isMacPlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) {
+      event.preventDefault();
+      attachment.copyToClipboard().catch(showError);
     }
   }
 
@@ -93,6 +120,19 @@
     background-color: var(--main-bg);
     color: var(--main-fg);
     box-shadow: 2px 0px 6px 0px rgba(0, 0, 0, 10%);
+  }
+  .attachment:focus {
+    outline: none;
+  }
+  /* Выделенная карточка: выделение остаётся, пока в ней фокус, кольцо — только с клавиатуры */
+  .attachment:focus .info {
+    background-color: var(--selected-bg);
+    color: var(--selected-fg);
+  }
+  .attachment:focus-visible {
+    outline: 2px solid var(--selected-border, var(--selected-bg));
+    outline-offset: 1px;
+    border-radius: 3px;
   }
   .attachment:hover .icon {
     background-color: var(--inverted-bg);

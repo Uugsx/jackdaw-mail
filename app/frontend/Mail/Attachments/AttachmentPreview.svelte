@@ -65,7 +65,7 @@
       </hbox>
     {/if}
     <vbox class="content" flex>
-      {#if loading}
+      {#if loading || preparing}
         <hbox class="message font-small">{$t`Loading…`}</hbox>
       {:else if !blobURL}
         <vbox class="message font-small">
@@ -158,12 +158,16 @@
   /** Отступ картинки от краёв в режиме «Вписать» */
   const kFitPadding = 32;
   const kCopiedFeedbackMs = 1500;
+  const kImageAttempts = 3;
+  const kImageRetryMs = 250;
 
   let dialogElement: HTMLElement;
   let previouslyFocused: HTMLElement | null = null;
   let index = Math.max(0, gallery.indexOf(attachment));
   let loading = false;
   let blobURL: string | null = null;
+  let preparing = false;
+  let prepareToken = 0;
   $: tooLarge = (kind == "document" || kind == "text") && attachment?.content?.size > kMaxHTMLPreviewBytes;
   $: setBlobURL(attachment, kind);
 
@@ -180,10 +184,62 @@
     if (blobURL) {
       URL.revokeObjectURL(blobURL);
     }
-    blobURL = !current?.content || !currentKind ? null : URL.createObjectURL(currentKind == "pdf" && current.content.type != "application/pdf"
+    blobURL = null;
+    preparing = false;
+    resetView();
+    if (!current?.content || !currentKind) {
+      return;
+    }
+    if (currentKind == "image") {
+      void prepareImage(current);
+      return;
+    }
+    blobURL = URL.createObjectURL(currentKind == "pdf" && current.content.type != "application/pdf"
       ? new Blob([current.content], { type: "application/pdf" })
       : current.content);
-    resetView();
+  }
+
+  /** Картинку показываем, только когда она целиком прочитана и декодирована: иначе окно
+   * могло остаться пустым (файл ещё читается с диска, декодирование не успело). */
+  async function prepareImage(current: Attachment) {
+    preparing = true;
+    let token = ++prepareToken;
+    let url: string | null = null;
+    try {
+      for (let attempt = 0; attempt < kImageAttempts && !url; attempt++) {
+        let candidate: string | null = null;
+        try {
+          let bytes = await current.content.arrayBuffer();
+          let type = current.content.type || current.mimeType || "";
+          candidate = URL.createObjectURL(new Blob([bytes], { type }));
+          let img = new Image();
+          img.src = candidate;
+          await img.decode();
+          if (token != prepareToken) {
+            URL.revokeObjectURL(candidate);
+            return; // уже открыли другое вложение
+          }
+          naturalWidth = img.naturalWidth;
+          naturalHeight = img.naturalHeight;
+          url = candidate;
+        } catch (ex) {
+          candidate && URL.revokeObjectURL(candidate);
+          if (token != prepareToken) {
+            return;
+          }
+          if (attempt == kImageAttempts - 1) {
+            backgroundError(ex);
+          } else {
+            await new Promise(resolve => setTimeout(resolve, kImageRetryMs));
+          }
+        }
+      }
+      blobURL = url;
+    } finally {
+      if (token == prepareToken) {
+        preparing = false;
+      }
+    }
   }
 
   /** Соседнее вложение по кругу; байты догружаются при переходе */
@@ -456,6 +512,7 @@
     dialogElement?.focus();
   });
   onDestroy(() => {
+    prepareToken++;
     blobURL && URL.revokeObjectURL(blobURL);
     clearTimeout(copiedTimer);
     pdfView?.removeEventListener("found-in-page", onFoundInPage);

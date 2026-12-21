@@ -168,4 +168,21 @@ if (import.meta.env.VITE_JACKDAW_UI_TEST == "1") {
     }
     await previewAttachment(message.attachments.get(index));
   };
+  // Карточки вложений письма в углу окна: выделение, двойной клик, Enter, копирование
+  (globalThis as any).jdAttachmentCards = async (files: File[]) => {
+    let { default: AttachmentsUI } = await import("../Message/AttachmentsUI.svelte");
+    let message: any = { attachments: new ArrayColl<Attachment>() };
+    for (let file of files) {
+      let attachment = new Attachment();
+      attachment.fromFile(file);
+      attachment.message = message;
+      message.attachments.add(attachment);
+    }
+    let host = document.createElement("div");
+    host.id = "jd-cards";
+    host.style.cssText = "position:fixed;left:200px;top:60px;width:600px;z-index:5;background:#fff";
+    document.body.append(host);
+    mount(AttachmentsUI, { target: host, props: { attachments: message.attachments } });
+  };
+
 }

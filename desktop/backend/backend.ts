@@ -31,6 +31,7 @@ import net from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import zlib from "node:zlib";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import tls from "node:tls";
 import os from "node:os";
 import fs from "node:fs";
@@ -189,6 +190,7 @@ async function createSharedAppObject() {
     getWebContents,
     writeTextToClipboard,
     writeImageToClipboard,
+    writeFileToClipboard,
     openExternalURL,
     unsubscribeOneClick,
     openWidgetSignIn,
@@ -2188,6 +2190,20 @@ function writeImageToClipboard(pngBytes: Uint8Array) {
     throw new Error("Cannot decode image for clipboard");
   }
   clipboard.writeImage(image);
+}
+
+/** Кладёт файл в системный буфер обмена, чтобы его можно было вставить в Finder, Проводник или письмо. */
+function writeFileToClipboard(filePath: string) {
+  assert(path.isAbsolute(filePath), "File path must be absolute");
+  if (process.platform == "darwin") {
+    clipboard.writeBuffer("public.file-url", Buffer.from(pathToFileURL(filePath).href));
+    clipboard.writeText(filePath);
+  } else if (process.platform == "win32") {
+    // CF_HDROP: Электрон такой формат не пишет, но Проводник понимает FileNameW как один файл
+    clipboard.writeBuffer("FileNameW", Buffer.from(filePath + "\0", "ucs2"));
+  } else {
+    clipboard.writeBuffer("text/uri-list", Buffer.from(pathToFileURL(filePath).href + "\r\n"));
+  }
 }
 
 function setBadgeCount(count: number) {
