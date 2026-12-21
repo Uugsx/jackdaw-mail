@@ -2,18 +2,22 @@
   <hbox class="event font-small"
     title={eventAsText}
     style="--account-color: {event.calendar?.color}"
-    class:selected={$selectedEvent == event}>
+    class:selected={$selectedEvent == event}
+    on:contextmenu={event => eventMenu.onContextMenu(event)}>
     <hbox class="title">{event.title}</hbox>
   </hbox>
 </Clickable>
+<EventContextMenu bind:this={eventMenu} {event} />
 
 <script lang="ts">
   import type { Event } from "../../../logic/Calendar/Event";
   import Clickable from "../../Shared/Clickable.svelte";
   import { openEvent } from "../open";
   import { selectedEvent } from "../selected";
+  import EventContextMenu from "../EventContextMenu.svelte";
 
   export let event: Event;
+  let eventMenu: EventContextMenu;
   /** Time where the cell (not the event) starts */
   export let start: Date;
 

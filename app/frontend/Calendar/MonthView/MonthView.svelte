@@ -25,7 +25,8 @@
         <DayLabel {day} />
         <DayCell start={day} events={filteredEvents} intervalInHours={24}
           withMonthOnFirst={true} withMonthOnMonday={true}
-          on:celldblclick={(param) => newEventMenu.openMenu(param.detail.mouseEvent, param.detail.start)} />
+          on:celldblclick={(param) => newEventMenu.openMenu(param.detail.mouseEvent, param.detail.start)}
+          on:cellcontextmenu={(param) => newEventMenu.openContextMenu(param.detail.mouseEvent, param.detail.start)} />
       </vbox>
     {/each}
   </grid>

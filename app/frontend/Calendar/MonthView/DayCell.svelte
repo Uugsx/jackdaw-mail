@@ -1,6 +1,7 @@
 <Clickable onClick={selectDay} {onDoubleClick}>
   <vbox flex class="events"
-    style="--selected-calendar-color: {$selectedCalendar?.color ?? "black"}">
+    style="--selected-calendar-color: {$selectedCalendar?.color ?? "black"}"
+    on:contextmenu={onContextMenu}>
     {#if $displayEvents?.hasItems}
       <Scroll>
         {#each $displayEvents.each as event (event.id)}
@@ -29,7 +30,7 @@
   import { getDateTimeLocale } from "../../../l10n/l10n";
   import { createEventDispatcher } from "svelte";
   import type { Collection } from "svelte-collections";
-  const dispatchEvent = createEventDispatcher<{ celldblclick: { start: Date, mouseEvent: MouseEvent } }>();
+  const dispatchEvent = createEventDispatcher<{ celldblclick: { start: Date, mouseEvent: MouseEvent }, cellcontextmenu: { start: Date, mouseEvent: MouseEvent } }>();
 
   export let start: Date;
   export let intervalInHours: number;
@@ -50,9 +51,17 @@
     $selectedDate = start;
   }
 
+  /** A new event on this day starts at 10:00, both on double-click and on right-click */
+  function newEventStart(): Date {
+    return new Date(start.getTime() + 10 * k1HourMS);
+  }
+
   function onDoubleClick(mouseEvent: MouseEvent) {
-    let startTime = new Date(start.getTime() + 10 * k1HourMS);
-    dispatchEvent("celldblclick", { start: startTime, mouseEvent });
+    dispatchEvent("celldblclick", { start: newEventStart(), mouseEvent });
+  }
+
+  function onContextMenu(mouseEvent: MouseEvent) {
+    dispatchEvent("cellcontextmenu", { start: newEventStart(), mouseEvent });
   }
 </script>
 
