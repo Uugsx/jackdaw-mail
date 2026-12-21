@@ -381,9 +381,10 @@ function createType3MessageFromType2Message(WWWAuthenticate, username, password)
 
 async function readFile(path: string): Promise<ArrayBufferLike> {
   let fileHandle = await fsPromises.open(path, "r");
-  let { buffer } = await fileHandle.readFile();
+  let data = await fileHandle.readFile();
   await fileHandle.close();
-  return buffer;
+  // `data.buffer` у Buffer может быть общим блоком памяти шире файла: берём только байты файла
+  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
 }
 async function writeFile(path: string, permissions: number, contents: Uint8Array): Promise<void> {
   await fsPromises.rm(path, { force: true });
