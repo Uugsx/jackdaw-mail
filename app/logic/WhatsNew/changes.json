@@ -1,5 +1,25 @@
 [
   {
+    "id": "keyboard-shortcuts-more",
+    "date": "2026-12-22",
+    "ru": [
+      "Cmd/Ctrl+C на письме в списке кладёт его в буфер файлом .eml (вставляется в Finder, Проводник или другое письмо) и текстом «тема, от кого, дата».",
+      "Esc закрывает окно нового письма и спрашивает про черновик, как крестик.",
+      "Папки: F2 переименовывает, Delete удаляет. Файлы: Cmd/Ctrl+C копирует файл, Delete удаляет.",
+      "В календаре стрелки ← → и Page Up, Page Down листают дни, недели и месяцы.",
+      "Cmd/Ctrl+A в поле адресов выделяет всех адресатов: их можно скопировать, вырезать или удалить разом.",
+      "Исправлено: в macOS вложение-файл копировалось только как путь, теперь копируется сам файл."
+    ],
+    "en": [
+      "Cmd/Ctrl+C on a message in the list copies it as an .eml file (paste it into Finder, File Explorer or another email) and as text with the subject, sender and date.",
+      "Esc closes the new email window and asks about the draft, like the close button.",
+      "Folders: F2 renames, Delete deletes. Files: Cmd/Ctrl+C copies the file, Delete deletes it.",
+      "In the calendar, the ← → arrows and Page Up, Page Down move between days, weeks and months.",
+      "Cmd/Ctrl+A in an address field selects all recipients, so you can copy, cut or remove them at once.",
+      "Fixed: on macOS, copying a file attachment copied only its path. Now the file itself is copied."
+    ]
+  },
+  {
     "id": "keyboard-shortcuts-everywhere",
     "date": "2026-12-22",
     "ru": [

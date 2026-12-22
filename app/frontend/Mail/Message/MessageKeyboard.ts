@@ -14,6 +14,8 @@ import { openComposer, openEMailMessage } from "../open";
 import { markMessagesRead } from "../mailReadActions";
 import { get } from "svelte/store";
 import { isMacPlatform } from "./messageZoom";
+import { copyMessagesToClipboard } from "./messageClipboard";
+import { hasTextSelection } from "../../Keyboard/objectKeys";
 import { requestNoteEdit } from "../../../logic/Mail/MessageNotes/MessageNotes";
 import { isMailPaneFocused } from "../../MainWindow/paneFocus";
 import {
@@ -339,6 +341,10 @@ export async function onKeyOnList(event: KeyboardEvent) {
     } else if (event.key == "l" || isOutlookForwardKey(event)) { // Thunderbird; Outlook: Ctrl+F в Windows, Cmd+J в macOS
       consume(event);
       openComposer(await message.compose.forward());
+      return;
+    } else if ((event.key == "c" || event.key == "с" || event.code == "KeyC") && !hasTextSelection()) { // Outlook: письмо в буфер
+      consume(event);
+      await copyMessagesToClipboard(messages);
       return;
     } else if (event.key == "u") { // Outlook
       consume(event);

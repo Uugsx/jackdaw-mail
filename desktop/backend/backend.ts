@@ -9,6 +9,7 @@ import { WebContents } from './WebContents';
 import { expectedSha512ForAsset, isSha512Match, obsoleteDmgNames, pickMacDmgAsset } from './updateAssets';
 import { applyMirrorToProvider, kMirrorStallTimeoutMs, mirrorUrlFor, resolveUpdateMirrorBase } from './updateMirror';
 import { isPublicFetchHost } from './netGuard';
+import { writeContentsAndTextToClipboard, writeFileAndTextToClipboard } from './clipboardFile';
 import { unsubscribeOneClick } from './oneClickUnsubscribe';
 import { applyTestProfile, isTestProfile, testFilesDir, testJPCPort, testUpdateFeedHost } from './testProfile';
 import { kTimeZoneFileName, parseTimeZone, serializeTimeZone, validTimeZone } from './timeZone';
@@ -31,7 +32,6 @@ import net from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import zlib from "node:zlib";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import tls from "node:tls";
 import os from "node:os";
 import fs from "node:fs";
@@ -191,6 +191,7 @@ async function createSharedAppObject() {
     writeTextToClipboard,
     writeImageToClipboard,
     writeFileToClipboard,
+    writeContentsAndTextToClipboard,
     openExternalURL,
     unsubscribeOneClick,
     openWidgetSignIn,
@@ -2193,18 +2194,10 @@ function writeImageToClipboard(pngBytes: Uint8Array) {
   clipboard.writeImage(image);
 }
 
-/** Кладёт файл в системный буфер обмена, чтобы его можно было вставить в Finder, Проводник или письмо. */
-function writeFileToClipboard(filePath: string) {
-  assert(path.isAbsolute(filePath), "File path must be absolute");
-  if (process.platform == "darwin") {
-    clipboard.writeBuffer("public.file-url", Buffer.from(pathToFileURL(filePath).href));
-    clipboard.writeText(filePath);
-  } else if (process.platform == "win32") {
-    // CF_HDROP: Электрон такой формат не пишет, но Проводник понимает FileNameW как один файл
-    clipboard.writeBuffer("FileNameW", Buffer.from(filePath + "\0", "ucs2"));
-  } else {
-    clipboard.writeBuffer("text/uri-list", Buffer.from(pathToFileURL(filePath).href + "\r\n"));
-  }
+/** Кладёт файл в системный буфер обмена, чтобы его можно было вставить в Finder, Проводник или письмо.
+ * В текстовое поле вставится путь к файлу. */
+async function writeFileToClipboard(filePath: string): Promise<void> {
+  await writeFileAndTextToClipboard(filePath, filePath);
 }
 
 function setBadgeCount(count: number) {

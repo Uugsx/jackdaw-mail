@@ -61,6 +61,10 @@ export class WebMailBackend {
   async writeFileToClipboard(filePath: string) {
     throw new NotImplemented("Cannot copy a file path to the clipboard in browser");
   }
+  /** В браузере файл в буфер не положить: копируем только текст */
+  async writeContentsAndTextToClipboard(filename: string, contents: Uint8Array, text: string) {
+    await navigator.clipboard.writeText(text || filename);
+  }
   async openExternalURL(url: string) {
     window.open(url, "_blank", "noopener, noreferrer");
   }
