@@ -1,3 +1,5 @@
+import { objectKeyCommand, type ModifierKeyInput } from "../../Keyboard/objectKeys";
+
 /** Что сделать с пилюлями адресатов по нажатию клавиши (как в Outlook и Gmail) */
 export type RecipientKeyAction =
   | { type: "none" }
@@ -58,4 +60,96 @@ export function isEditableElement(el: Element | null): boolean {
   }
   let html = el as HTMLElement;
   return html.tagName == "INPUT" || html.tagName == "TEXTAREA" || html.tagName == "SELECT" || !!html.isContentEditable;
+}
+
+/** Что сделать с выделенной пилюлей по Cmd/Ctrl+C и Cmd/Ctrl+X */
+export type RecipientClipboardAction = "copy" | "cut" | null;
+
+export function recipientClipboardAction(event: ModifierKeyInput): RecipientClipboardAction {
+  if (!(event.ctrlKey || event.metaKey)) {
+    return null;
+  }
+  let command = objectKeyCommand(event);
+  return command == "copy" || command == "cut" ? command : null;
+}
+
+/** Адресат как в Outlook при копировании: «Имя <адрес>», без имени только адрес */
+export function formatRecipient(name: string | null | undefined, emailAddress: string): string {
+  let cleanName = (name ?? "").trim();
+  if (!cleanName || cleanName.toLowerCase() == emailAddress.toLowerCase()) {
+    return emailAddress;
+  }
+  if (/[,;<>"]/.test(cleanName)) {
+    cleanName = `"${cleanName.replace(/"/g, "")}"`;
+  }
+  return `${cleanName} <${emailAddress}>`;
+}
+
+export interface ParsedRecipient {
+  name: string;
+  emailAddress: string;
+}
+
+const kEmailPattern = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+
+/** Делит текст на части по запятым, точкам с запятой и переводам строк вне кавычек и угловых скобок */
+function splitRecipientText(text: string): string[] {
+  let parts: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  let inBrackets = false;
+  for (let char of text) {
+    if (char == '"') {
+      inQuotes = !inQuotes;
+    } else if (char == "<" && !inQuotes) {
+      inBrackets = true;
+    } else if (char == ">" && !inQuotes) {
+      inBrackets = false;
+    }
+    if (!inQuotes && !inBrackets && (char == "," || char == ";" || char == "\n" || char == "\r")) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current);
+  return parts.map(part => part.trim()).filter(Boolean);
+}
+
+function parseOneRecipient(part: string): ParsedRecipient | null {
+  let bracket = part.match(/^(.*)<\s*([^<>]+?)\s*>\s*$/s);
+  if (bracket) {
+    let emailAddress = bracket[2].replace(/^mailto:/i, "").trim();
+    if (!kEmailPattern.test(emailAddress)) {
+      return null;
+    }
+    let name = bracket[1].trim().replace(/^"(.*)"$/s, "$1").trim();
+    return { name, emailAddress };
+  }
+  let emailAddress = part.replace(/^mailto:/i, "").trim();
+  return kEmailPattern.test(emailAddress) ? { name: "", emailAddress } : null;
+}
+
+/**
+ * Разбирает вставленную строку адресов («Имя <a@b>, c@d; …»).
+ * `rest` — части, которые не похожи на адрес: их оставляем в поле ввода.
+ */
+export function parseRecipientList(text: string): { recipients: ParsedRecipient[], rest: string } {
+  let recipients: ParsedRecipient[] = [];
+  let rest: string[] = [];
+  let seen = new Set<string>();
+  for (let part of splitRecipientText(text ?? "")) {
+    let parsed = parseOneRecipient(part);
+    if (!parsed) {
+      rest.push(part);
+      continue;
+    }
+    let key = parsed.emailAddress.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      recipients.push(parsed);
+    }
+  }
+  return { recipients, rest: rest.join(", ") };
 }

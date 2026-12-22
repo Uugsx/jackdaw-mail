@@ -73,8 +73,8 @@
   import Button from "../../Shared/Button.svelte";
   import ChevronUpIcon from "lucide-svelte/icons/chevron-up";
   import { t } from "../../../l10n/l10n";
-  import { tick } from "svelte";
-  import { isEditableElement, recipientKeyAction } from "./recipientKeys";
+  import { onMount, tick } from "svelte";
+  import { formatRecipient, isEditableElement, recipientClipboardAction, recipientKeyAction } from "./recipientKeys";
   import { onRecipientPointerDown, recipientDropField, type RecipientDragField } from "./recipientDrag";
 
   /**
@@ -134,7 +134,18 @@
   }
 
   async function handleKey(event: KeyboardEvent, inInput: boolean) {
-    if (disabled || event.metaKey || event.ctrlKey || event.altKey) {
+    if (disabled) {
+      return;
+    }
+    // Cmd/Ctrl+C и Cmd/Ctrl+X у выделенной пилюли: «Имя <адрес>» в буфер, как в Outlook
+    let clipboardAction = inInput ? null : recipientClipboardAction(event);
+    if (clipboardAction && selectedPerson) {
+      event.preventDefault();
+      event.stopPropagation();
+      await copySelectedPerson(clipboardAction == "cut");
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
     let input = event.target as HTMLInputElement;
@@ -157,18 +168,92 @@
       entryEls.forEach(entry => entry?.closePopup());
       goToInput();
     } else if (action.type == "remove") {
-      let person = contents[action.index];
-      entryEls[action.index]?.closePopup();
-      selectedPerson = null;
-      await onRemovePerson(person);
-      await tick();
-      if (action.next == null) {
-        goToInput();
-      } else {
-        await selectAt(action.next);
-      }
+      await removeAt(action.index, action.next);
     }
   }
+
+  async function removeAt(index: number, next: number | null) {
+    let person = persons.contents[index];
+    if (!person) {
+      return;
+    }
+    entryEls[index]?.closePopup();
+    selectedPerson = null;
+    await onRemovePerson(person);
+    await tick();
+    if (next == null) {
+      goToInput();
+    } else {
+      await selectAt(next);
+    }
+  }
+
+  async function removePerson(person: PersonUID) {
+    let contents = persons.contents;
+    let index = contents.indexOf(person);
+    await removeAt(index, index < contents.length - 1 ? index : null);
+  }
+
+  /** Время копирования клавишей: событие copy из меню сразу после него не повторяем */
+  let lastClipboardKeyAt = 0;
+  const kClipboardEventDedupMs = 300;
+
+  async function copySelectedPerson(cut: boolean) {
+    let person = selectedPerson;
+    if (!person) {
+      return;
+    }
+    lastClipboardKeyAt = Date.now();
+    await navigator.clipboard.writeText(formatRecipient(person.name, person.emailAddress));
+    if (cut) {
+      await removePerson(person);
+    }
+  }
+
+  /** «Копировать» и «Вырезать» из меню «Правка» приходят событием copy/cut, а не клавишей */
+  function isClipboardForSelectedPill(): boolean {
+    if (!selectedPerson || disabled || Date.now() - lastClipboardKeyAt < kClipboardEventDedupMs) {
+      return false;
+    }
+    let active = document.activeElement as HTMLElement | null;
+    if (isEditableElement(active) || document.getSelection()?.toString()) {
+      return false;
+    }
+    let ownPill = !!active?.closest?.("[data-recipient-pill]") && !!fieldEl?.contains(active);
+    return ownPill || !!active?.closest?.(".person-popup") || active == document.body;
+  }
+
+  /** Без выделенного текста Chromium считает «Копировать» недоступным, пока beforecopy не отменён */
+  function onBeforeClipboard(event: Event) {
+    if (isClipboardForSelectedPill()) {
+      event.preventDefault();
+    }
+  }
+
+  function onClipboardEvent(event: ClipboardEvent) {
+    if (!event.clipboardData || !isClipboardForSelectedPill()) {
+      return;
+    }
+    let person = selectedPerson;
+    event.preventDefault();
+    event.clipboardData.setData("text/plain", formatRecipient(person.name, person.emailAddress));
+    if (event.type == "cut") {
+      void removePerson(person);
+    }
+  }
+
+  onMount(() => {
+    window.addEventListener("beforecopy", onBeforeClipboard);
+    window.addEventListener("beforecut", onBeforeClipboard);
+    window.addEventListener("copy", onClipboardEvent);
+    window.addEventListener("cut", onClipboardEvent);
+    return () => {
+      window.removeEventListener("beforecopy", onBeforeClipboard);
+      window.removeEventListener("beforecut", onBeforeClipboard);
+      window.removeEventListener("copy", onClipboardEvent);
+      window.removeEventListener("cut", onClipboardEvent);
+    };
+  });
 
   function onKeyDown(event: KeyboardEvent) {
     let target = event.target as HTMLElement;

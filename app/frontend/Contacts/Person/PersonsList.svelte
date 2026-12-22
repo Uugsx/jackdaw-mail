@@ -1,4 +1,6 @@
-<vbox flex class="persons" class:mobile={appGlobal.isMobile}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<vbox flex class="persons" class:mobile={appGlobal.isMobile}
+  on:keydown={withContextMenu ? event => catchErrors(() => onPersonKey(event)) : null}>
   {#if withContextMenu}
     <PersonContextMenu bind:this={personMenu} />
   {/if}
@@ -48,6 +50,9 @@
   import FastList from "../../Shared/FastList.svelte";
   import { t } from "../../../l10n/l10n";
   import { mergeColls } from "svelte-collections";
+  import { copyPersonClipboard, deletePersonWithConfirm } from "./personActions";
+  import { hasTextSelection, isOverlayOpen, isTypingTarget, objectKeyCommand } from "../../Keyboard/objectKeys";
+  import { catchErrors } from "../../Util/error";
 
   export let persons: Collection<PersonOrGroup>;
   export let selected: PersonOrGroup = $selectedPerson;
@@ -73,6 +78,25 @@
   function openPersonMenu(mouseEvent: MouseEvent, person: PersonOrGroup) {
     if (person instanceof Person) {
       personMenu.open(mouseEvent, person);
+    }
+  }
+
+  /** Клавиши выделенного контакта, как в Outlook: Cmd/Ctrl+C копирует «Имя <адрес>», Delete удаляет */
+  async function onPersonKey(event: KeyboardEvent) {
+    let person = selected;
+    if (!(person instanceof Person) || event.defaultPrevented || isTypingTarget(event.target) ||
+        isOverlayOpen(event.target) || hasTextSelection()) {
+      return;
+    }
+    let command = objectKeyCommand(event);
+    if (command == "copy") {
+      event.preventDefault();
+      event.stopPropagation();
+      await copyPersonClipboard(person);
+    } else if (command == "delete") {
+      event.preventDefault();
+      event.stopPropagation();
+      await deletePersonWithConfirm(person);
     }
   }
 

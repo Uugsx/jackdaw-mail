@@ -40,6 +40,8 @@
   {/if}
 </vbox>
 
+<svelte:window on:keydown={event => catchErrors(() => onSelectedEventKey(event))} />
+
 <script lang="ts">
   import { isCalendarListOpen, selectedCalendar, selectedDate, selectedEvent, shownCalendarEvents, startDate, type DateInterval } from "./selected";
   import { appGlobal } from "../../logic/app";
@@ -54,7 +56,13 @@
   import AddIcon from "lucide-svelte/icons/calendar-plus";
   import { createNewEvent } from "./event";
   import { catchErrors } from "../Util/error";
-  import { t } from "../../l10n/l10n";
+  import { gt, t } from "../../l10n/l10n";
+  import { selectedApp } from "../AppsBar/selectedApp";
+  import { calendarApp } from "./CalendarJackdawApp";
+  import { openEvent } from "./open";
+  import { canDeleteEvent, copyEvent, deleteEvent } from "./eventActions";
+  import { askConfirm } from "../Shared/askConfirm";
+  import { hasTextSelection, isControlTarget, isOverlayOpen, isTypingTarget, objectKeyCommand } from "../Keyboard/objectKeys";
   import Splitter from "../Shared/Splitter.svelte";
   import { getLocalStorage } from "../Util/LocalStorage";
 
@@ -63,6 +71,40 @@
   $: if (!$selectedCalendar) { $selectedCalendar = $calendars.first; }
 
   let dateIntervalSetting = getLocalStorage("calendar.view", 2 as DateInterval);
+
+  /** Клавиши выделенного события, как в Outlook: Enter открывает, Delete удаляет, Cmd+C копирует, Esc снимает */
+  async function onSelectedEventKey(event: KeyboardEvent) {
+    let calendarEvent = $selectedEvent;
+    if (!calendarEvent || event.defaultPrevented || $selectedApp?.id != calendarApp.id ||
+        isTypingTarget(event.target) || isControlTarget(event.target) || isOverlayOpen(event.target) || hasTextSelection()) {
+      return;
+    }
+    let command = objectKeyCommand(event);
+    if (!command || command == "cut") {
+      return;
+    }
+    if (command == "delete" && !canDeleteEvent(calendarEvent)) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (command == "copy") {
+      await copyEvent(calendarEvent);
+    } else if (command == "open") {
+      openEvent(calendarEvent, true);
+    } else if (command == "deselect") {
+      $selectedEvent = null;
+    } else if (command == "delete") {
+      let confirmed = await askConfirm({
+        title: gt`Delete this event?`,
+        message: calendarEvent.title ?? "",
+        confirmLabel: gt`Delete event`,
+      });
+      if (confirmed) {
+        await deleteEvent(calendarEvent);
+      }
+    }
+  }
 </script>
 
 <style>

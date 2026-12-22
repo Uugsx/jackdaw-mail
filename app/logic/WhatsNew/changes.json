@@ -1,4 +1,22 @@
 [
+  {
+    "id": "keyboard-shortcuts-everywhere",
+    "date": "2026-12-22",
+    "ru": [
+      "Адресата в новом письме можно скопировать (Cmd/Ctrl+C) и вырезать (Cmd/Ctrl+X): копируется «Имя <адрес>». Вставленный список адресов сразу превращается в адресатов.",
+      "В календаре у выбранного события работают Enter (открыть), Delete (удалить), Cmd/Ctrl+C (копировать) и Esc. В контактах: Cmd/Ctrl+C копирует имя и адрес, Delete удаляет.",
+      "В чате Shift+Enter переносит строку, Cmd/Ctrl+Enter отправляет, Esc отменяет ответ.",
+      "Пересылка письма как в Outlook: Ctrl+F в Windows, Cmd+J в macOS. Поиск: F3, в macOS ещё Cmd+F.",
+      "Полный список горячих клавиш в Настройках, открывается клавишей ?. На кнопках «Ответить», «Переслать», «Архив», «Отправить» видна клавиша."
+    ],
+    "en": [
+      "A recipient in a new email can be copied (Cmd/Ctrl+C) and cut (Cmd/Ctrl+X) as \"Name <address>\". A pasted list of addresses turns into recipients right away.",
+      "In the calendar, Enter opens the selected event, Delete deletes it, Cmd/Ctrl+C copies it and Esc clears the selection. In contacts, Cmd/Ctrl+C copies the name and address and Delete deletes the contact.",
+      "In chat, Shift+Enter starts a new line, Cmd/Ctrl+Enter sends and Esc cancels a reply.",
+      "Forward a message as in Outlook: Ctrl+F on Windows, Cmd+J on macOS. Search: F3, and Cmd+F on macOS.",
+      "The full list of keyboard shortcuts is in Settings and opens with the ? key. Reply, Forward, Archive and Send buttons show their key."
+    ]
+  },
   {"id": "attachment-copy-fix", "date": "2026-12-21", "ru": ["Исправлено: копирование вложения-картинки (Cmd/Ctrl+C) могло падать с ошибкой. Если картинку нельзя скопировать как изображение, копируется файл."], "en": ["Fixed: copying an image attachment (Cmd/Ctrl+C) could fail with an error. If the picture cannot be copied as an image, the file is copied instead."]},
   {
     "id": "right-click-menus",
