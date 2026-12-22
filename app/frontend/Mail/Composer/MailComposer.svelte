@@ -10,7 +10,7 @@
   on:add-files={(event) => catchErrors(() => onFilesDrop(event))}
   on:inline-files={(event) => catchErrors(() => onFileInlineDrop(event))}
   allowInline={true}>
-  <vbox flex class="mail-composer-window" class:floating class:standalone on:keydown|capture={onComposerKeydown}>
+  <vbox flex class="mail-composer-window" class:floating class:standalone on:keydown|capture={onComposerKeydown} on:keydown={onComposerEscape}>
     <vbox class="compose-header">
       <hbox class="compose-top-row">
         <IdentitySelector bind:selectedIdentity={fromIdentity}
@@ -301,6 +301,7 @@
   import Scroll from "../../Shared/Scroll.svelte";
   import SaveIcon from "lucide-svelte/icons/save";
   import CloseIcon from "lucide-svelte/icons/x";
+  import { isOverlayOpen } from "../../Keyboard/objectKeys";
   import ComposeCloseDialog from "./ComposeCloseDialog.svelte";
   import { composeSnapshot, shouldAskToSaveDraft } from "./composeCloseCheck";
   import { t, gt } from "../../../l10n/l10n";
@@ -764,6 +765,11 @@
   }
 
   function onComposerKeydown(event: KeyboardEvent) {
+    // Поле адреса глотает Esc всегда. Пустое поле с закрытым списком подсказок: Esc закрывает письмо
+    if (event.key == "Escape" && isIdleAddressInput(event.target)) {
+      onComposerEscape(event);
+      return;
+    }
     if (event.altKey && !event.metaKey && !event.ctrlKey &&
         event.key.toLowerCase() === "k" && !event.shiftKey) {
       event.preventDefault();
@@ -823,6 +829,31 @@
   }
 
   let openLinkDialog = false;
+
+  function isIdleAddressInput(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLInputElement) || !target.classList.contains("autocomplete-input") || target.value) {
+      return false;
+    }
+    let list = target.closest(".autocomplete")?.querySelector(".autocomplete-list");
+    return !list || list.classList.contains("hidden");
+  }
+
+  /**
+   * Esc закрывает окно письма, как в Outlook, с тем же вопросом о черновике, что и крестик.
+   * Обработчик на всплытии: Esc сначала получают списки адресов, меню, карточки и диалоги внутри.
+   */
+  function onComposerEscape(event: KeyboardEvent) {
+    // ProseMirror сам отменяет Esc, ничего с ним не делая; подсказки упоминаний останавливают его раньше
+    let preventedOutsideEditor = event.defaultPrevented && !isEditorTarget(event.target);
+    if (event.key != "Escape" || preventedOutsideEditor || event.isComposing ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+        closeDialogOpen || openLinkDialog || isOverlayOpen(event.target)) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    catchErrors(requestClose);
+  }
 
   function setCursorDefault() {
     if (!editor) {

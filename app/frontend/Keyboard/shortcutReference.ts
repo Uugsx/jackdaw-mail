@@ -40,6 +40,7 @@ export function shortcutReference(): ShortcutReferenceSection[] {
         { label: gt`Open selected message`, keys: ["Enter", gt`double-click`] },
         { label: gt`Next or previous message`, keys: ["↓", "↑", "F", "B"] },
         { label: gt`Select all visible messages`, keys: ["Mod+A"] },
+        { label: gt`Copy message as a file and as text`, keys: ["Mod+C"] },
         { label: gt`Reply`, keys: ["Mod+R"] },
         { label: gt`Reply all`, keys: ["Mod+Shift+R"] },
         { label: gt`Forward *=> Send this message to somebody else`, keys: ["Mod+L", "Ctrl+F"], macKeys: ["⌘+L", "⌘+J"] },
@@ -82,6 +83,7 @@ export function shortcutReference(): ShortcutReferenceSection[] {
         { label: gt`Bold, italic, underline`, keys: ["Mod+B", "Mod+I", "Mod+U"] },
         { label: gt`Insert link`, keys: ["Mod+K"] },
         { label: gt`Undo, redo`, keys: ["Mod+Z", "Mod+Y"], macKeys: ["⌘+Z", "⌘+Shift+Z"] },
+        { label: gt`Close, asking about the draft`, keys: ["Esc"] },
       ],
     },
     {
@@ -89,6 +91,7 @@ export function shortcutReference(): ShortcutReferenceSection[] {
       items: [
         { label: gt`Select the last recipient`, keys: ["Backspace", "←"] },
         { label: gt`Move between recipients`, keys: ["←", "→"] },
+        { label: gt`Select all recipients`, keys: ["Mod+A"] },
         { label: gt`Copy recipient as name and address`, keys: ["Mod+C"] },
         { label: gt`Cut recipient`, keys: ["Mod+X"] },
         { label: gt`Paste a list of addresses`, keys: ["Mod+V"] },
@@ -103,6 +106,14 @@ export function shortcutReference(): ShortcutReferenceSection[] {
         { label: gt`Copy event`, keys: ["Mod+C"] },
         { label: gt`Delete event`, keys: ["Delete", "Backspace"] },
         { label: gt`Clear selection`, keys: ["Esc"] },
+        { label: gt`Previous or next day, week or month`, keys: ["←", "→", "Page Up", "Page Down"] },
+      ],
+    },
+    {
+      title: gt`Folders`,
+      items: [
+        { label: gt`Rename folder`, keys: ["F2"] },
+        { label: gt`Delete folder`, keys: ["Delete", "Backspace"] },
       ],
     },
     {
@@ -112,6 +123,13 @@ export function shortcutReference(): ShortcutReferenceSection[] {
         { label: gt`Copy contact as name and address`, keys: ["Mod+C"] },
         { label: gt`Delete contact`, keys: ["Delete", "Backspace"] },
         { label: gt`Select all`, keys: ["Mod+A"] },
+      ],
+    },
+    {
+      title: gt`Files`,
+      items: [
+        { label: gt`Copy file`, keys: ["Mod+C"] },
+        { label: gt`Delete file`, keys: ["Delete", "Backspace"] },
       ],
     },
     {

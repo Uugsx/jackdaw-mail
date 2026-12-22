@@ -153,3 +153,17 @@ export function parseRecipientList(text: string): { recipients: ParsedRecipient[
   }
   return { recipients, rest: rest.join(", ") };
 }
+
+/** Cmd/Ctrl+A у пилюль: выделить всех адресатов поля */
+export function isRecipientSelectAllKey(event: ModifierKeyInput): boolean {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.isComposing) {
+    return false;
+  }
+  let key = event.key.toLowerCase();
+  return key == "a" || key == "ф";
+}
+
+/** Несколько адресатов для буфера: через запятую, вставка в поле адреса разберёт их обратно */
+export function recipientsClipboardText(recipients: { name?: string | null, emailAddress: string }[]): string {
+  return recipients.map(recipient => formatRecipient(recipient.name, recipient.emailAddress)).join(", ");
+}

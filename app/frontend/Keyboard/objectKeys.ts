@@ -66,12 +66,12 @@ export function hasTextSelection(): boolean {
   return !!document.getSelection()?.toString();
 }
 
-/** Открыт диалог или меню: клавиши принадлежат ему */
+/** Открыт диалог, меню или карточка (`.popup` есть в документе, только пока открыт): клавиши принадлежат им */
 export function isOverlayOpen(target: EventTarget | null): boolean {
   if (target instanceof Element && target.closest("[role=dialog], [aria-modal=true], dialog, .popup, [role=menu]")) {
     return true;
   }
-  return !!document.querySelector("[aria-modal=true], dialog[open]");
+  return !!document.querySelector("[aria-modal=true], dialog[open], .popup");
 }
 
 /** Фокус на кнопке или ссылке: Enter и Esc остаются за ней */
