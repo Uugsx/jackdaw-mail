@@ -102,7 +102,7 @@
   }
 
   function focusAppWindow() {
-    bringAppToFront();
+    bringAppToFront(Date.now());
   }
 
   type InteractionMode = "drag" | "resize";

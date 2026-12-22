@@ -511,7 +511,8 @@
     if (appGlobal.isMobile) {
       return;
     }
-    (appGlobal.remoteApp.focusMainWindow ?? appGlobal.remoteApp.unminimizeMainWindow)?.()
+    // Время клика: если команда застрянет в очереди, она не заберёт фокус у другой программы
+    (appGlobal.remoteApp.focusMainWindow ?? appGlobal.remoteApp.unminimizeMainWindow)?.(Date.now())
       .catch(backgroundError);
   }
 
