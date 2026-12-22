@@ -273,3 +273,14 @@ describe("mail keyboard shortcuts", () => {
     expect(next.markStarred).toHaveBeenCalledWith(true);
   });
 });
+
+describe("isOutlookForwardKey: пересылка как в Outlook", () => {
+  const key = (k: string, mods: Partial<KeyboardEventInit> = {}) => new KeyboardEvent("keydown", { key: k, ...mods });
+  test("Ctrl+F в Windows, Cmd+J в macOS", async () => {
+    const { isOutlookForwardKey } = await import("../../../frontend/Mail/Message/MessageKeyboard");
+    expect(isOutlookForwardKey(key("f", { ctrlKey: true }), false)).toBe(true);
+    expect(isOutlookForwardKey(key("j", { metaKey: true }), true)).toBe(true);
+    expect(isOutlookForwardKey(key("f", { metaKey: true }), true)).toBe(false);
+    expect(isOutlookForwardKey(key("f", { ctrlKey: true, shiftKey: true }), false)).toBe(false);
+  });
+});

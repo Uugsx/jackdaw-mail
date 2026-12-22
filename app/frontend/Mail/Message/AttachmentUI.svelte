@@ -68,7 +68,7 @@
     if (event.key == "Enter" && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       onOpen().catch(showError);
-    } else if ((event.key == "c" || event.key == "C") && (isMacPlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) {
+    } else if ((event.key == "c" || event.key == "C" || event.code == "KeyC") && (isMacPlatform() ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) {
       event.preventDefault();
       attachment.copyToClipboard().catch(showError);
     }

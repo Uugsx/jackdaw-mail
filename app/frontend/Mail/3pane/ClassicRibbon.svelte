@@ -6,8 +6,8 @@
   {#if showNew}
     <vbox class="group new-group" class:hidden={ribbonHidden.new} style:order={ribbonOrders.new}>
       <button type="button" class="ribbon-btn primary new-action" disabled={!account}
-        title={$t`Write new email`}
-        data-tooltip={ribbonSize == "large" ? undefined : $t`Write new email`}
+        title={hint($t`Write new email`, "Mod+N")}
+        data-tooltip={ribbonSize == "large" ? undefined : hint($t`Write new email`, "Mod+N")}
         on:click={() => catchErrors(newMail)}>
         <MailPlusIcon size="22px" />
         <span>{$t`New email`}</span>
@@ -40,22 +40,22 @@
 
   <vbox class="group row separated" class:hidden={ribbonHidden.reply} style:order={ribbonOrders.reply}>
     <button type="button" class="ribbon-btn reply-action" disabled={!message}
-      title={$t`Reply to author`}
-      data-tooltip={ribbonSize == "large" ? undefined : $t`Reply to author`}
+      title={hint($t`Reply to author`, "Mod+R")}
+      data-tooltip={ribbonSize == "large" ? undefined : hint($t`Reply to author`, "Mod+R")}
       on:click={() => catchErrors(reply)}>
       <ReplyIcon size="20px" />
       <span>{$t`Reply`}</span>
     </button>
     <button type="button" class="ribbon-btn reply-all-action" disabled={!canReplyAll}
-      title={$t`Reply to all`}
-      data-tooltip={ribbonSize == "large" ? undefined : $t`Reply to all`}
+      title={hint($t`Reply to all`, "Mod+Shift+R")}
+      data-tooltip={ribbonSize == "large" ? undefined : hint($t`Reply to all`, "Mod+Shift+R")}
       on:click={() => catchErrors(replyAll)}>
       <ReplyAllIcon size="20px" />
       <span>{$t`Reply all`}</span>
     </button>
     <button type="button" class="ribbon-btn forward-action" disabled={!message}
-      title={$t`Forward *=> Send this message to somebody else`}
-      data-tooltip={ribbonSize == "large" ? undefined : $t`Forward *=> Send this message to somebody else`}
+      title={hint($t`Forward *=> Send this message to somebody else`, "Mod+L")}
+      data-tooltip={ribbonSize == "large" ? undefined : hint($t`Forward *=> Send this message to somebody else`, "Mod+L")}
       on:click={() => catchErrors(forward)}>
       <ForwardIcon size="20px" />
       <span>{$t`Forward *=> Send this message to somebody else`}</span>
@@ -79,8 +79,8 @@
       <span>{$t`Move`}</span>
     </button>
     <button type="button" class="ribbon-btn archive-action" disabled={!hasSelection}
-      title={$t`Archive`}
-      data-tooltip={ribbonSize == "large" ? undefined : $t`Archive`}
+      title={hint($t`Archive`, "A")}
+      data-tooltip={ribbonSize == "large" ? undefined : hint($t`Archive`, "A")}
       on:click={() => catchErrors(archiveSelected)}>
       <ArchiveIcon size="20px" />
       <span>{$t`Archive`}</span>
@@ -212,6 +212,9 @@
 
 <script lang="ts">
   import type { MailAccount } from "../../../logic/Mail/MailAccount";
+  import { withShortcutHint } from "../../Keyboard/shortcutReference";
+  import { isMacPlatform } from "../Message/messageZoom";
+
   import { SpecialFolder, type Folder } from "../../../logic/Mail/Folder";
   import type { EMail } from "../../../logic/Mail/EMail";
   import { availableTags, sortedTagList, type Tag } from "../../../logic/Abstract/Tag";
@@ -266,6 +269,9 @@
     ribbonPreferences,
     type RibbonGroupId,
   } from "./ribbonPreferences";
+
+  /** Клавиша в подсказке кнопки, как в Outlook */
+  const hint = (label: string, keys: string) => withShortcutHint(label, keys, isMacPlatform());
 
   export let account: MailAccount;
   export let folder: Folder;

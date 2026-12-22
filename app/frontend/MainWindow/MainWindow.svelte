@@ -122,6 +122,11 @@
     executeConfigurableMailAction,
   } from "../Mail/Message/MessageKeyboard";
   import { isConfigurableKeyboardActionId } from "../Keyboard/KeyboardActions";
+  import { globalKeyCommand } from "../Keyboard/globalKeys";
+  import { isOverlayOpen, isTypingTarget } from "../Keyboard/objectKeys";
+  import { isMacPlatform } from "../Mail/Message/messageZoom";
+  import { focusSearch } from "./NativeMenu";
+  import { openSettingsCategoryByID } from "../Settings/Window/CategoriesUtils";
   import { getLocalStorage } from "../Util/LocalStorage";
   import { loadApps, disableAppsBasedOnFeaturesXML } from "../AppsBar/loadApps";
   import {
@@ -522,7 +527,34 @@
     if (onConfiguredShortcutKeydown(event)) {
       return;
     }
+    if (onWindowShortcutKeydown(event)) {
+      return;
+    }
     void catchErrors(() => onCategoryShortcutKeydown(event));
+  }
+
+  /** Поиск (F3, Cmd+F) и список горячих клавиш («?»); в окне письма и в диалогах клавиши их */
+  function onWindowShortcutKeydown(event: KeyboardEvent): boolean {
+    if (event.defaultPrevented || event.repeat) {
+      return false;
+    }
+    let target = event.target;
+    if (isOverlayOpen(target) ||
+        (target instanceof Element && target.closest(".mail-composer-window"))) {
+      return false;
+    }
+    let command = globalKeyCommand(event, { isMac: isMacPlatform(), typing: isTypingTarget(target) });
+    if (!command) {
+      return false;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (command == "search") {
+      void catchErrors(focusSearch);
+    } else if (command == "showShortcuts") {
+      openSettingsCategoryByID("global-keyboard-shortcuts");
+    }
+    return true;
   }
 
   function onConfiguredShortcutKeydown(event: KeyboardEvent): boolean {

@@ -10,13 +10,32 @@ import { RunOnce } from "../util/flow/RunOnce";
 import { gt } from "../../l10n/l10n";
 
 async function imageAsPNG(content: Blob): Promise<Blob> {
-  let bitmap = await createImageBitmap(content);
+  let source: ImageBitmap | HTMLImageElement;
   try {
-    let canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-    canvas.getContext("2d").drawImage(bitmap, 0, 0);
+    source = await createImageBitmap(content);
+  } catch (ex) {
+    // Строгий декодер отказал (лишние байты в конце файла, неточный тип): <img> терпимее
+    let url = URL.createObjectURL(content);
+    try {
+      let img = new Image();
+      img.src = url;
+      await img.decode();
+      source = img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  let isImg = source instanceof HTMLImageElement;
+  try {
+    let width = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
+    let height = source instanceof HTMLImageElement ? source.naturalHeight : source.height;
+    let canvas = new OffscreenCanvas(width, height);
+    canvas.getContext("2d").drawImage(source, 0, 0);
     return await canvas.convertToBlob({ type: "image/png" });
   } finally {
-    bitmap.close();
+    if (!isImg) {
+      (source as ImageBitmap).close();
+    }
   }
 }
 
@@ -183,9 +202,14 @@ export class Attachment extends Observable {
     }
     let type = (attachment.content?.type || attachment.mimeType || "").toLowerCase();
     if (attachment.content && /^image\/(png|jpe?g|gif|webp|bmp)$/.test(type)) {
-      let png = type == "image/png" ? attachment.content : await imageAsPNG(attachment.content);
-      await appGlobal.remoteApp.writeImageToClipboard(new Uint8Array(await png.arrayBuffer()));
-      return;
+      try {
+        let png = type == "image/png" ? attachment.content : await imageAsPNG(attachment.content);
+        await appGlobal.remoteApp.writeImageToClipboard(new Uint8Array(await png.arrayBuffer()));
+        return;
+      } catch (ex) {
+        // Формат не декодируется (HEIC, AVIF, повреждённый файл): копируем как файл
+        console.warn("Copy as image failed, copying as file", ex);
+      }
     }
     attachment = await attachment.loadForNativeApp();
     if (!attachment.filepathLocal) {

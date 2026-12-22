@@ -43,7 +43,7 @@
     {/if}
     <hbox flex class="editor-row">
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <vbox flex class="editor-wrapper" on:keydown|capture={ev => isEnterSend && onKeyEnter(ev, () => catchErrors(send))}
+      <vbox flex class="editor-wrapper" on:keydown|capture={onEditorKeydown}
         on:paste|capture={onPaste}>
         <HTMLEditorToolbar {editor}>
           <Button classes="emoji-toggle"
@@ -109,7 +109,7 @@
   import XIcon from "lucide-svelte/icons/x";
   import { JackdawChatRoom } from "../../logic/Chat/Jackdaw/JackdawChatRoom";
   import { quoteSnippet, replyingTo } from "./replyState";
-  import { onKeyEnter } from "../Util/util";
+  import { chatEditorKeyAction } from "./chatEditorKeys";
   import { catchErrors } from "../Util/error";
   import type { Editor } from '@tiptap/core';
   import { t, gt } from "../../l10n/l10n";
@@ -145,6 +145,20 @@
   $: typingNames = $to instanceof JackdawChatRoom ? $to.typing.length >= 0 && $to.typingNames : [];
   $: typingLabel = !typingNames || !typingNames.length ? ""
     : typingNames.length == 1 ? $t`${typingNames[0]} is typing…` : $t`${typingNames.join(", ")} are typing…`;
+
+  function onEditorKeydown(event: KeyboardEvent) {
+    let action = chatEditorKeyAction(event, { enterSends: isEnterSend, replying: !!replyTarget });
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (action == "send") {
+      catchErrors(send);
+    } else if (action == "cancelReply") {
+      replyingTo.set(null);
+    }
+  }
 
   async function send() {
     let room = to;

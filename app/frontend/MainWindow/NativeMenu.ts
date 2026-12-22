@@ -225,7 +225,7 @@ async function openSearch(app: Parameters<typeof openApp>[0]): Promise<void> {
   await focusSearch();
 }
 
-async function focusSearch(): Promise<void> {
+export async function focusSearch(): Promise<void> {
   await tick();
   const input = document.querySelector<HTMLInputElement>(
     'input[type="search"]',

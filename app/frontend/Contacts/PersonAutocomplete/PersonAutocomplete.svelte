@@ -1,4 +1,4 @@
-<hbox flex class="person-autocomplete" bind:this={topEl}>
+<hbox flex class="person-autocomplete" bind:this={topEl} on:paste|capture={onPaste}>
   <Autocomplete
     onChange={person => catchErrors(() => addPerson(person))}
     searchFunction={search}
@@ -30,7 +30,8 @@
 <svelte:window on:click|capture={event => catchErrors(() => onClickOutside(event))} />
 
 <script lang="ts">
-  import { nameFromEmailAddress, PersonUID } from "../../../logic/Abstract/PersonUID";
+  import { findOrCreatePersonUID, nameFromEmailAddress, PersonUID } from "../../../logic/Abstract/PersonUID";
+  import { parseRecipientList } from "./recipientKeys";
   import { searchContacts } from "../../../logic/Contacts/Search";
   import PersonAutocompleteResult from "./PersonAutocompleteResult.svelte";
   import { ArrayColl, type Collection } from "svelte-collections";
@@ -123,6 +124,36 @@
     }
     // The autocomplete component offers no API to add, so fake the ENTER key
     inputEl.dispatchEvent(new KeyboardEvent("keypress", { key: "Enter" }));
+  }
+
+  /**
+   * Вставка строки адресов («Имя <a@b>, c@d») сразу даёт пилюли, как в Outlook.
+   * Если в поле уже набран текст или во вставке нет ни одного адреса, вставляем как обычный текст.
+   */
+  async function onPaste(event: ClipboardEvent) {
+    let text = event.clipboardData?.getData("text/plain");
+    if (!text || typedText?.trim()) {
+      return;
+    }
+    let { recipients, rest } = parseRecipientList(text);
+    if (!recipients.length) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    for (let recipient of recipients) {
+      // Без имени во вставке берём имя из адресной книги, иначе пилюля покажет адрес
+      let personUID = findOrCreatePersonUID(recipient.emailAddress, recipient.name || null);
+      if (skipPersonFunc(personUID)) {
+        continue;
+      }
+      await onAddPerson(personUID);
+    }
+    await tick();
+    typedText = rest;
+    if (inputEl) {
+      inputEl.value = rest;
+    }
   }
 
   function canCreate(typedText: string) {

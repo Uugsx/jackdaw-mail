@@ -13,6 +13,7 @@ import {
 import { openComposer, openEMailMessage } from "../open";
 import { markMessagesRead } from "../mailReadActions";
 import { get } from "svelte/store";
+import { isMacPlatform } from "./messageZoom";
 import { requestNoteEdit } from "../../../logic/Mail/MessageNotes/MessageNotes";
 import { isMailPaneFocused } from "../../MainWindow/paneFocus";
 import {
@@ -335,7 +336,7 @@ export async function onKeyOnList(event: KeyboardEvent) {
       await message.loadForDisplay(); // иначе цитата в ответе уйдёт пустой
       openComposer(message.compose.replyToAuthor());
       return;
-    } else if (event.key == "l") { // Thunderbird
+    } else if (event.key == "l" || isOutlookForwardKey(event)) { // Thunderbird; Outlook: Ctrl+F в Windows, Cmd+J в macOS
       consume(event);
       openComposer(await message.compose.forward());
       return;
@@ -424,6 +425,17 @@ export async function onKeyOnMessage(event: KeyboardEvent, onZoomKey?: (event: K
     }
     // Message shortcuts already work just with `onKeyOnList()`
   }
+}
+
+/** Пересылка как в Outlook: Ctrl+F в Windows и Linux, Cmd+J в macOS (там Cmd+F — поиск) */
+export function isOutlookForwardKey(event: KeyboardEvent, isMac = isMacPlatform()): boolean {
+  if (event.altKey || event.shiftKey) {
+    return false;
+  }
+  if (isMac) {
+    return event.metaKey && !event.ctrlKey && (event.key == "j" || event.code == "KeyJ");
+  }
+  return event.ctrlKey && !event.metaKey && (event.key == "f" || event.code == "KeyF");
 }
 
 function majority<T>(array: Array<T>, condition: (item: T) => boolean): boolean {
