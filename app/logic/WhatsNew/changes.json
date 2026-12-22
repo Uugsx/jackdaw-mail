@@ -10,6 +10,12 @@
     ]
   },
   {
+    "id": "no-focus-steal",
+    "date": "2026-12-22",
+    "ru": ["Исправлено: окно Jackdaw Mail могло само выйти вперёд, когда вы уже перешли в другую программу."],
+    "en": ["Fixed: the Jackdaw Mail window could jump to the front after you had already switched to another app."]
+  },
+  {
     "id": "keyboard-shortcuts-more",
     "date": "2026-12-22",
     "ru": [
