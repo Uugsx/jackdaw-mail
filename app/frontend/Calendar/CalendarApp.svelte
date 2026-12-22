@@ -1,4 +1,4 @@
-<vbox flex class="calendar-app">
+<vbox flex class="calendar-app" bind:this={calendarEl}>
   <hbox flex>
     {#if $isCalendarListOpen}
       <CalendarList />
@@ -63,6 +63,7 @@
   import { canDeleteEvent, copyEvent, deleteEvent } from "./eventActions";
   import { askConfirm } from "../Shared/askConfirm";
   import { hasTextSelection, isControlTarget, isOverlayOpen, isTypingTarget, objectKeyCommand } from "../Keyboard/objectKeys";
+  import { calendarPageDirection } from "./calendarKeys";
   import Splitter from "../Shared/Splitter.svelte";
   import { getLocalStorage } from "../Util/LocalStorage";
 
@@ -72,8 +73,34 @@
 
   let dateIntervalSetting = getLocalStorage("calendar.view", 2 as DateInterval);
 
+  /**
+   * ← → (и Page Up, Page Down) листают день, неделю или месяц, как кнопки «назад» и «вперёд» вида.
+   * Нажимаем сами кнопки: у каждого вида свой шаг.
+   */
+  function onCalendarPageKey(event: KeyboardEvent): boolean {
+    let direction = calendarPageDirection(event);
+    if (!direction || event.defaultPrevented || $selectedApp?.id != calendarApp.id ||
+        isTypingTarget(event.target) || isOverlayOpen(event.target) ||
+        (event.target instanceof Element && event.target.closest("[role=tab], [role=radio], [role=listbox], [role=slider]"))) {
+      return false;
+    }
+    let button = calendarEl?.querySelector<HTMLElement>(direction == "next" ? ".main .next-button" : ".main .previous-button");
+    if (!button) {
+      return false;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    button.click();
+    return true;
+  }
+
+  let calendarEl: HTMLElement;
+
   /** Клавиши выделенного события, как в Outlook: Enter открывает, Delete удаляет, Cmd+C копирует, Esc снимает */
   async function onSelectedEventKey(event: KeyboardEvent) {
+    if (onCalendarPageKey(event)) {
+      return;
+    }
     let calendarEvent = $selectedEvent;
     if (!calendarEvent || event.defaultPrevented || $selectedApp?.id != calendarApp.id ||
         isTypingTarget(event.target) || isControlTarget(event.target) || isOverlayOpen(event.target) || hasTextSelection()) {

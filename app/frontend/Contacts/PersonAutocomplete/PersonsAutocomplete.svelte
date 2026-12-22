@@ -9,8 +9,8 @@
     {#if !isCollapsed || collapseAfter == null || index < collapseAfter}
       <PersonEntry {person}
         {onRemovePerson}
-        selected={person == selectedPerson}
-        on:select={() => selectedPerson = person}
+        selected={allSelected || person == selectedPerson}
+        on:select={() => { allSelected = false; selectedPerson = person; }}
         bind:this={entryEls[index]}
         on:focusNext={onFocusNext}
         {disabled}
@@ -74,7 +74,7 @@
   import ChevronUpIcon from "lucide-svelte/icons/chevron-up";
   import { t } from "../../../l10n/l10n";
   import { onMount, tick } from "svelte";
-  import { formatRecipient, isEditableElement, recipientClipboardAction, recipientKeyAction } from "./recipientKeys";
+  import { formatRecipient, isEditableElement, isRecipientSelectAllKey, recipientClipboardAction, recipientKeyAction, recipientsClipboardText } from "./recipientKeys";
   import { onRecipientPointerDown, recipientDropField, type RecipientDragField } from "./recipientDrag";
 
   /**
@@ -114,6 +114,11 @@
   $: if (selectedPerson && !$persons.contains(selectedPerson)) {
     selectedPerson = null;
   }
+  /** Cmd/Ctrl+A выделил всех адресатов поля: копирование, вырезание и Delete действуют на всех */
+  let allSelected = false;
+  $: if (!selectedPerson) {
+    allSelected = false;
+  }
 
   async function selectAt(index: number) {
     let person = persons.contents[index];
@@ -123,6 +128,7 @@
     if (collapseAfter != null && index >= collapseAfter) {
       isCollapsed = false;
     }
+    allSelected = false;
     selectedPerson = person;
     await tick();
     entryEls[index]?.focus();
@@ -145,11 +151,29 @@
       await copySelectedPerson(clipboardAction == "cut");
       return;
     }
+    let input = event.target as HTMLInputElement;
+    let contents = persons.contents;
+    // Cmd/Ctrl+A на пилюле или в пустом поле ввода выделяет всех адресатов, как в Outlook
+    if (isRecipientSelectAllKey(event) && contents.length && (!inInput || !input.value)) {
+      event.preventDefault();
+      event.stopPropagation();
+      await selectAt(contents.length - 1);
+      allSelected = true;
+      return;
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) {
       return;
     }
-    let input = event.target as HTMLInputElement;
-    let contents = persons.contents;
+    if (allSelected && (event.key == "Delete" || event.key == "Backspace")) {
+      event.preventDefault();
+      event.stopPropagation();
+      await removeAll();
+      return;
+    }
+    if (["Shift", "Control", "Alt", "Meta"].includes(event.key)) {
+      return;
+    }
+    allSelected = false;
     let action = recipientKeyAction(event.key, {
       count: contents.length,
       selectedIndex: selectedPerson ? contents.indexOf(selectedPerson) : -1,
@@ -188,6 +212,29 @@
     }
   }
 
+  async function removeAll() {
+    let all = persons.contents.slice();
+    entryEls.forEach(entry => entry?.closePopup());
+    selectedPerson = null;
+    for (let person of all) {
+      await onRemovePerson(person);
+    }
+    await tick();
+    goToInput();
+  }
+
+  /** Текст для буфера: выделенный адресат или все, если выделены все */
+  function selectionClipboardText(): string {
+    if (allSelected) {
+      return recipientsClipboardText(persons.contents);
+    }
+    return formatRecipient(selectedPerson.name, selectedPerson.emailAddress);
+  }
+
+  async function removeSelection(person: PersonUID, all: boolean) {
+    await (all ? removeAll() : removePerson(person));
+  }
+
   async function removePerson(person: PersonUID) {
     let contents = persons.contents;
     let index = contents.indexOf(person);
@@ -203,10 +250,11 @@
     if (!person) {
       return;
     }
+    let all = allSelected;
     lastClipboardKeyAt = Date.now();
-    await navigator.clipboard.writeText(formatRecipient(person.name, person.emailAddress));
+    await navigator.clipboard.writeText(selectionClipboardText());
     if (cut) {
-      await removePerson(person);
+      await removeSelection(person, all);
     }
   }
 
@@ -235,10 +283,11 @@
       return;
     }
     let person = selectedPerson;
+    let all = allSelected;
     event.preventDefault();
-    event.clipboardData.setData("text/plain", formatRecipient(person.name, person.emailAddress));
+    event.clipboardData.setData("text/plain", selectionClipboardText());
     if (event.type == "cut") {
-      void removePerson(person);
+      void removeSelection(person, all);
     }
   }
 

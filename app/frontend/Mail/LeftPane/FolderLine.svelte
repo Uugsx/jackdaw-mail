@@ -305,7 +305,22 @@
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.target !== event.currentTarget || (event.key != "Enter" && event.key != " ")) {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    // Как в Outlook: F2 переименовывает, Delete удаляет (с тем же подтверждением, что и в меню)
+    let noModifiers = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    let folderCommand = !noModifiers || event.repeat ? null
+      : event.key == "F2" && !folder.disableRename() ? openRenameFolderDialog
+      : (event.key == "Delete" || event.key == "Backspace") && !folder.disableDelete() ? openDeleteFolderConfirmation
+      : null;
+    if (folderCommand) {
+      event.preventDefault();
+      event.stopPropagation();
+      folderCommand();
+      return;
+    }
+    if (event.key != "Enter" && event.key != " ") {
       return;
     }
     event.preventDefault();

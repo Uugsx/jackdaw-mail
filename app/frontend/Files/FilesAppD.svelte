@@ -38,6 +38,8 @@
   </Splitter>
 </Splitter>
 
+<svelte:window on:keydown={event => catchErrors(() => onSelectedFileKey(event))} />
+
 <script lang="ts">
   import { File } from "../../logic/Files/File";
   import { Directory } from "../../logic/Files/Directory";
@@ -55,6 +57,10 @@
   import Splitter from "../Shared/Splitter.svelte";
   import type { Collection } from "svelte-collections";
   import { catchErrors } from "../Util/error";
+  import { selectedApp } from "../AppsBar/selectedApp";
+  import { filesApp } from "./FilesJackdawApp";
+  import { copyFileToClipboard, deleteFileWithConfirm } from "./fileActions";
+  import { hasTextSelection, isControlTarget, isOverlayOpen, isTypingTarget, objectKeyCommand } from "../Keyboard/objectKeys";
 
   /** The list of files to show on the right pane */
   let listFiles: Collection<File>;
@@ -73,6 +79,28 @@
 
   $: $isRightSidebarExpanded = !$viewFile;
   $: console.log("isRightSidebarExpanded", $isRightSidebarExpanded, "view file", $viewFile);
+
+  /** Клавиши выбранного файла, как в Outlook и Finder: Cmd/Ctrl+C копирует файл, Delete удаляет с подтверждением */
+  async function onSelectedFileKey(event: KeyboardEvent) {
+    let file = $selectedFile;
+    if (!file || event.defaultPrevented || $selectedApp?.id != filesApp.id || isTypingTarget(event.target) ||
+        isOverlayOpen(event.target) || hasTextSelection()) {
+      return;
+    }
+    let command = objectKeyCommand(event);
+    if (command == "delete" && isControlTarget(event.target)) {
+      return;
+    }
+    if (command == "copy") {
+      event.preventDefault();
+      event.stopPropagation();
+      await copyFileToClipboard(file);
+    } else if (command == "delete") {
+      event.preventDefault();
+      event.stopPropagation();
+      await deleteFileWithConfirm(file);
+    }
+  }
 
   // Close FileViewer when selecting another dir or file
   $: $selectedFile, closeViewer();
