@@ -17,7 +17,7 @@
         <vbox class="group">
           <hbox class="group-row send-row">
             <button type="button" class="ribbon-btn primary large send-main"
-              title={sendDisabledTooltip ?? $t`Send`}
+              title={sendDisabledTooltip ?? withShortcutHint($t`Send`, "Mod+Enter", isMacPlatform())}
               disabled={!!sendDisabledTooltip || sending}
               on:click={() => dispatch("send")}>
               <SendIcon size="20px" />
@@ -516,6 +516,8 @@
 {/if}
 
 <script lang="ts">
+  import { withShortcutHint } from "../../Keyboard/shortcutReference";
+  import { isMacPlatform } from "../Message/messageZoom";
   import type { Editor } from "@tiptap/core";
   import { createEventDispatcher } from "svelte";
   import { blobToDataURL } from "../../../logic/util/util";

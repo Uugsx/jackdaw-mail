@@ -1,6 +1,33 @@
 <vbox class="keyboard-shortcuts-settings">
   <HeaderGroupBox>
     <hbox slot="header">
+      {$t`All keyboard shortcuts`}
+    </hbox>
+    <hbox class="subtitle">
+      {$t`Keys work as in Outlook. Letter keys without Ctrl or Cmd are ignored while you type. Press ? to open this list.`}
+    </hbox>
+    <vbox class="reference">
+      {#each referenceSections as section (section.title)}
+        <vbox class="reference-section">
+          <h3 class="reference-title font-normal">{section.title}</h3>
+          {#each section.items as item (item.label)}
+            <hbox class="reference-row">
+              <span class="reference-label">{item.label}</span>
+              <hbox class="reference-keys">
+                {#each shortcutKeysForPlatform(item, isMac) as keys, i}
+                  {#if i > 0}<span class="reference-or">/</span>{/if}
+                  <kbd class="reference-key">{keys}</kbd>
+                {/each}
+              </hbox>
+            </hbox>
+          {/each}
+        </vbox>
+      {/each}
+    </vbox>
+  </HeaderGroupBox>
+
+  <HeaderGroupBox>
+    <hbox slot="header">
       {$t`Keyboard shortcuts`}
     </hbox>
     <hbox class="subtitle">
@@ -91,6 +118,11 @@
   } from "../../Keyboard/KeyboardActions";
   import { hotkeysOnHoveredMessageSetting } from "../../Mail/hoveredMessage";
   import { findCategoryShortcut } from "../../Mail/CategoryShortcuts";
+  import { shortcutKeysForPlatform, shortcutReference } from "../../Keyboard/shortcutReference";
+  import { isMacPlatform } from "../../Mail/Message/messageZoom";
+
+  const isMac = isMacPlatform();
+  const referenceSections = shortcutReference();
 
   let captureActionId: ConfigurableKeyboardActionId | null = null;
   let pendingModifier: { code: string; key: string } | null = null;
@@ -249,6 +281,38 @@
   .default-shortcut,
   .unassigned {
     opacity: 0.65;
+  }
+  .reference {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(22em, 1fr));
+    gap: 16px 32px;
+  }
+  .reference-title {
+    margin: 0 0 4px 0;
+    font-weight: 600;
+  }
+  .reference-row {
+    min-height: 28px;
+    align-items: center;
+    gap: 12px;
+    border-block-end: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  }
+  .reference-label {
+    flex: 1 1 auto;
+  }
+  .reference-keys {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  kbd.reference-key {
+    min-width: 0;
+    padding: 1px 6px;
+  }
+  .reference-or {
+    opacity: 0.5;
   }
   .shortcut-row :global(button) {
     white-space: nowrap;

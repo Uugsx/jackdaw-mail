@@ -14,7 +14,7 @@
  *   node jd.mjs movexy <порт> <x1> <y1> <x2> <y2> [мс] плавно провести мышь (пиксели CSS)
  *   node jd.mjs drag <порт> <x1> <y1> <x2> <y2> [мс]   перетащить с зажатой кнопкой (пиксели CSS)
  *   node jd.mjs type <порт> <текст>                    ввод текста в элемент с фокусом
- *   node jd.mjs key <порт> <клавиша>                   Enter, Escape, Tab, Backspace, ArrowDown…
+ *   node jd.mjs key <порт> <клавиша>                   Enter, Escape, Tab, Backspace, ArrowDown…, Meta+c, Ctrl+Shift+R
  *   node jd.mjs wait <порт> <селектор> [мс]            дождаться элемента
  *   node jd.mjs size <порт> <ширина> <высота>          размер окна
  *   node jd.mjs stop <порт>                            закрыть копию
@@ -333,7 +333,19 @@ const commands = {
   },
 
   async key(port, name) {
-    let key = keys[name] ?? { key: name, text: name };
+    // «Meta+c», «Ctrl+Shift+R»: модификаторы в маске CDP (Alt 1, Ctrl 2, Meta 4, Shift 8)
+    let parts = name.split("+").filter(Boolean);
+    let base = parts.pop() ?? name;
+    let modifierBits = { Alt: 1, Ctrl: 2, Meta: 4, Shift: 8 };
+    let modifiers = parts.reduce((mask, part) => mask | (modifierBits[part] ?? 0), 0);
+    let key = keys[base] ?? (base.length == 1
+      ? { key: base, code: /[a-z]/i.test(base) ? "Key" + base.toUpperCase() : undefined,
+          windowsVirtualKeyCode: base.toUpperCase().charCodeAt(0), text: modifiers & 6 ? undefined : base }
+      : { key: base, code: base });
+    key = { ...key, modifiers };
+    if (modifiers & 6) {
+      delete key.text;
+    }
     await withPage(port, async cdp => {
       await cdp.send("Input.dispatchKeyEvent", { type: key.text ? "keyDown" : "rawKeyDown", ...key });
       await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...key });
