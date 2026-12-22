@@ -28,6 +28,7 @@ import MailComposer from 'nodemailer/lib/mail-composer';
 import { DAVClient } from "tsdav";
 import { createClient as createWebDAVFileClient } from "webdav";
 import { createType1Message, decodeType2Message, createType3Message } from "./ntlm";
+import { shouldRaiseWindow } from "./windowFocus";
 import net from "node:net";
 import { WebSocket as NodeWebSocket } from "ws";
 import zlib from "node:zlib";
@@ -2106,8 +2107,12 @@ export function setMainWindow(mainWin: BrowserWindow) {
   mainWindow = mainWin;
 }
 
-function focusMainWindow() {
+/** @param requestedAt Время клика, который просит поднять окно, см. `shouldRaiseWindow()` */
+function focusMainWindow(requestedAt?: number) {
   if (!mainWindow || mainWindow.isDestroyed()) {
+    return;
+  }
+  if (!shouldRaiseWindow(requestedAt, mainWindow.isFocused())) {
     return;
   }
   if (mainWindow.isMinimized()) {

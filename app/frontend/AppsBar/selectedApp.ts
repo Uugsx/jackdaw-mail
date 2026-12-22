@@ -55,9 +55,11 @@ function syncSelectedApp(params: { location: RawLocation }) {
 }
 history.listen(syncSelectedApp);
 
-export function bringAppToFront() {
+/** @param requestedAt Время клика внутри окна (`Date.now()`): запоздавшая команда не заберёт фокус
+ *    у другой программы. Не задано: вывести вперёд в любом случае, например по клику на уведомление. */
+export function bringAppToFront(requestedAt?: number) {
   window.focus();
-  (appGlobal.remoteApp.focusMainWindow ?? appGlobal.remoteApp.unminimizeMainWindow)()
+  (appGlobal.remoteApp.focusMainWindow ?? appGlobal.remoteApp.unminimizeMainWindow)(requestedAt)
     .catch(backgroundError);
 }
 
