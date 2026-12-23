@@ -7,6 +7,7 @@ import { getLocalStorage } from './Util/LocalStorage';
 import { sanitize } from '../../lib/util/sanitizeDatatypes';
 import { assert } from '../logic/util/util';
 import { catchErrors } from './Util/error';
+import { ErrorReportLimiter, kErrorReportDSN } from './Util/errorReports';
 import { gt } from '../l10n/l10n';
 import * as Sentry from "@sentry/svelte";
 import { installTooltips } from './Shared/tooltip';
@@ -17,9 +18,10 @@ installNativeDialogs();
 
 const kPrivateBreadcrumbCategories = new Set(["console", "fetch", "xhr", "navigation"]);
 
-if (production) {
+if (production && kErrorReportDSN) {
+  const limiter = new ErrorReportLimiter();
   Sentry.init({
-    dsn: "https://dade72a5be5a4a84a3171531b279181a@errorlog.jackdaw.app/3",
+    dsn: kErrorReportDSN,
     release: appName + "@" + appVersion,
     // An array here would *add* to the default integrations, not replace them.
     // `BrowserSession` sends a session to the server on every navigation.
@@ -28,6 +30,10 @@ if (production) {
     // Адреса запросов и переходов — тоже: в них адреса почты, поисковые запросы и секрет связи с backend (#jpcSecret).
     beforeBreadcrumb: breadcrumb => kPrivateBreadcrumbCategories.has(breadcrumb.category ?? "") ? null : breadcrumb,
     beforeSend: event => {
+      const exception = event.exception?.values?.[0];
+      if (!limiter.shouldSend(`${exception?.type}: ${exception?.value ?? event.message}`)) {
+        return null;
+      }
       if (event.request?.url) {
         event.request.url = event.request.url.replace(/#.*$/, "");
       }

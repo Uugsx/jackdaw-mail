@@ -43,11 +43,11 @@ export default defineConfig({
       nodePolyfills({include: ['buffer'], globals: {global: false, process: false}}),
       svelte(),
       sentryVitePlugin({
-        url: "https://errorlog.jackdaw.app/",
         org: "bugsink-has-no-orgs",
         project: "jackdaw",
         authToken: process.env.SENTRY_AUTH_TOKEN,
-        disable: !production,
+        // Приёмника отчётов сейчас нет, карты кода отправлять некуда. @see `kErrorReportDSN`
+        disable: true,
       }),
     ],
     resolve: {
