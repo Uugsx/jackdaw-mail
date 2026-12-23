@@ -1,5 +1,11 @@
 [
   {
+    "id": "error-report-flood",
+    "date": "2026-12-23",
+    "ru": ["Исправлено: при повторяющейся ошибке программа раз за разом обращалась к несуществующему адресу. Отчёты об ошибках теперь не отправляются."],
+    "en": ["Fixed: when an error kept repeating, the app contacted a non-existent address over and over. Error reports are no longer sent."]
+  },
+  {
     "id": "no-focus-steal",
     "date": "2026-12-22",
     "ru": ["Исправлено: окно Jackdaw Mail могло само выйти вперёд, когда вы уже перешли в другую программу."],

@@ -29,10 +29,10 @@ export default defineConfig({
     svelte(),
     wasm(),
     sentryVitePlugin({
-      url: "https://errorlog.jackdaw.app/",
       org: "bugsink-has-no-orgs",
       project: "jackdaw",
-        disable: !production,
+      // Приёмника отчётов сейчас нет, карты кода отправлять некуда. @see `kErrorReportDSN`
+      disable: true,
     })
   ],
   resolve: {
