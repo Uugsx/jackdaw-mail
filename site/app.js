@@ -216,8 +216,6 @@
     "data.oauth.when": "If you choose that sign-in method",
     "data.license.what": "Your license key, a random device ID and the User-Agent string. No messages or addresses",
     "data.license.when": "When you activate Pro or the trial, then every 15 minutes",
-    "data.errors.what": "An error report: the error text and technical details of the crash",
-    "data.errors.when": "When an error occurs in the app",
     "data.updates.what": "A check for a new version on GitHub; the installer is downloaded from our mirror, or from GitHub if the mirror is unavailable. The checksum always comes from GitHub",
     "data.updates.when": "When checking for updates",
     "data.pgp.what": "The recipient's address",
