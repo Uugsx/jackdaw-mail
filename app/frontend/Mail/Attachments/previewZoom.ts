@@ -1,4 +1,4 @@
-import type { PreviewKind } from "./attachmentPreview";
+import type { PreviewKind } from "./previewFormats";
 
 /** Масштаб и горячие клавиши встроенного просмотра вложений. Без DOM, чтобы проверять тестами. */
 
@@ -77,7 +77,9 @@ export function previewActions(kind: PreviewKind): Set<PreviewAction> {
     for (let action of ["print", "find", "fullscreen"] as const) {
       actions.add(action);
     }
-  } else {
+  } else if (kind == "video") {
+    actions.add("fullscreen");
+  } else if (kind != "audio") {
     for (let action of ["zoomIn", "zoomOut", "actualSize", "fullscreen"] as const) {
       actions.add(action);
     }

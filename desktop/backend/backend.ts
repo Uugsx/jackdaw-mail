@@ -264,6 +264,7 @@ async function createSharedAppObject() {
     getIconForLocalFile,
     getIconForFileType,
     getThumbnailForLocalFile,
+    convertImageForPreview,
     listDirectoryContents,
     fs: fsPromises,
     directory,
@@ -2294,6 +2295,41 @@ async function getThumbnailForLocalFile(fullPath: string, width: number, height:
     }
   }
   return image.toDataURL();
+}
+
+/** Форматы картинок, которые Chromium не показывает, а система понимает */
+const kConvertibleImageExt = ["heic", "heif", "tif", "tiff"];
+const kConvertImageTimeoutMs = 30_000;
+const kConvertImageSize = 2560;
+
+/** Переводит картинку в формат, который покажет Chromium. У многостраничного TIFF: первая страница.
+ * На macOS: программой `sips`: миниатюры системы растягивают картинку в квадрат, а для битого файла рисуют значок.
+ * @returns data: URL, или null, если система такого не умеет
+ * @throws если файл повреждён */
+async function convertImageForPreview(contents: Uint8Array, ext: string): Promise<string | null> {
+  if (!kConvertibleImageExt.includes(ext)) {
+    throw new Error("Unsupported image type");
+  }
+  let isMac = os.platform() == "darwin";
+  if (!isMac && os.platform() != "win32") {
+    return null;
+  }
+  let dir = await fsPromises.mkdtemp(path.join(os.tmpdir(), "jackdaw-image-"));
+  try {
+    let source = path.join(dir, "source." + ext);
+    await fsPromises.writeFile(source, contents, { mode: 0o600 });
+    if (!isMac) {
+      let image = await nativeImage.createThumbnailFromPath(source, { width: kConvertImageSize, height: kConvertImageSize });
+      return image.isEmpty() ? null : image.toDataURL();
+    }
+    // Фото: в JPEG (PNG занял бы сотни мегабайт), сканы: в PNG без потерь
+    let format = ext.startsWith("hei") ? "jpeg" : "png";
+    let target = path.join(dir, "preview." + format);
+    await execFileAsync("/usr/bin/sips", ["-s", "format", format, source, "--out", target], { timeout: kConvertImageTimeoutMs });
+    return `data:image/${format};base64,` + (await fsPromises.readFile(target)).toString("base64");
+  } finally {
+    await fsPromises.rm(dir, { recursive: true, force: true }).catch(console.error);
+  }
 }
 
 function platform(): string {

@@ -1,15 +1,10 @@
 import { readZipEntry } from "./ZIP";
-import { parseXML, escapeHTML, getAttrLocal } from "./htmlHelper";
+import { parseXML, escapeHTML, getAttrLocal, descendants } from "./htmlHelper";
 
 /** Сколько листов, строк и столбцов показывать: предпросмотр, а не редактор таблиц */
 export const kMaxSheets = 10;
 export const kMaxRows = 1000;
 export const kMaxColumns = 50;
-
-/** Потомки с этим локальным именем, в любом пространстве имён */
-function descendants(root: Document | Element, localName: string): Element[] {
-  return Array.from(root.getElementsByTagName("*")).filter(element => element.localName == localName);
-}
 
 /** «B12» → номер столбца с нуля (1) */
 export function columnIndex(cellRef: string): number {
