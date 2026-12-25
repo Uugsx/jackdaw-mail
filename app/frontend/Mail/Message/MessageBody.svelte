@@ -77,13 +77,24 @@
   $: translatedHTML = translationKind == "html" ? translatedResult : null;
   $: translatedText = translationKind == "text" ? translatedResult : null;
 
-  /** Повтор после сбоя: `{#key}` запускает загрузку заново */
+  /** Повтор после сбоя и смена письма: `{#key}` запускает загрузку заново */
   let loadAttempt = 0;
+  let loadingMessage = message;
+  // Прошлое письмо могло ещё грузиться: `{#if !loadedBody}` тогда не меняется, и без
+  // нового ключа следующее письмо не загружалось, а область оставалась пустой.
+  // Сравнение вместо `{#key message}`: для объектов тот перезапускался бы при каждом изменении.
+  $: if (message !== loadingMessage) {
+    loadingMessage = message;
+    loadAttempt++;
+  }
   function retryLoad() {
     loadAttempt++;
   }
 
+  const kMaxLoads = 3;
+
   async function loadMessageBody(): Promise<void> {
+    let loading = message;
     // The account can become available between component creation and the
     // first body load. Resolve the mailbox mode immediately before loading so
     // sanitization and the first HTMLDisplay use the same setting.
@@ -91,7 +102,13 @@
     modeSetting = getMessageContentRenderingSetting(messageAccount);
     mode = normalizeMessageContentRendering($modeSetting.value) as DisplayMode;
     message.loadExternalImages = mode == DisplayMode.HTMLWithExternal;
-    await message.loadBody();
+    // Тело могло сброситься, пока грузилось (сменился режим показа, пришёл новый HTML)
+    for (let i = 0; i < kMaxLoads && !loading.loadedBody; i++) {
+      await loading.loadBody();
+    }
+    if (!loading.loadedBody) {
+      throw new Error($t`Could not load the text of this email`);
+    }
   }
 
   function getSource(message: EMail): string {

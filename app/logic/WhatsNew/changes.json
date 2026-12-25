@@ -10,6 +10,12 @@
     ]
   },
   {
+    "id": "blank-message-body",
+    "date": "2026-12-25",
+    "ru": ["Исправлено: если быстро переключаться между письмами, они могли открываться пустыми, без ошибки. Если текст письма не загрузился, теперь видно сообщение и кнопку повтора."],
+    "en": ["Fixed: switching quickly between emails could leave them blank with no error. If the text of an email fails to load, you now see a message and a retry button."]
+  },
+  {
     "id": "error-report-flood",
     "date": "2026-12-23",
     "ru": ["Исправлено: при повторяющейся ошибке программа раз за разом обращалась к несуществующему адресу. Отчёты об ошибках теперь не отправляются."],
