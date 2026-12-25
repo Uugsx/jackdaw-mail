@@ -133,8 +133,8 @@ describe("Предпросмотр вложений", () => {
     expect(previewKind("договор.docx")).toBe("document");
     expect(previewKind("таблица.xlsx")).toBe("document");
     expect(previewKind("notes.txt")).toBe("text");
-    expect(previewKind("page.html")).toBeNull();
-    expect(previewKind("logo.svg")).toBeNull();
+    expect(previewKind("page.html")).toBe("document");
+    expect(previewKind("logo.svg")).toBe("image");
     expect(previewKind("setup.exe")).toBeNull();
   });
 
