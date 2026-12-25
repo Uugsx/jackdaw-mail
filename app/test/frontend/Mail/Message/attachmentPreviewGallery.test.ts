@@ -45,11 +45,11 @@ async function settle() {
 }
 
 describe("встроенный просмотр вложений", () => {
-  test("картинка без расширения узнаётся по типу, SVG и HTML — нет", () => {
+  test("картинка без расширения узнаётся по типу, SVG — картинка, HTML — документ", () => {
     expect(previewKind("gif-abc.gif", "image/gif")).toBe("image");
     expect(previewKind("paste", "image/png")).toBe("image");
-    expect(previewKind("logo.svg", "image/svg+xml")).toBe(null);
-    expect(previewKind("page.html", "text/html")).toBe(null);
+    expect(previewKind("logo.svg", "image/svg+xml")).toBe("image");
+    expect(previewKind("page.html", "text/html")).toBe("document");
   });
 
   test("листаются только видимые картинки того же сообщения", () => {

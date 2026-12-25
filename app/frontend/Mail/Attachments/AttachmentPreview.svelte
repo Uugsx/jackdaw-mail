@@ -18,7 +18,7 @@
         tooltip={withShortcut($t`Save as`, modKey + "S")} onClick={save} />
       <Button plain iconOnly icon={CloseIcon} iconSize="16px" label={$t`Close`} shortCutInfo="Esc" onClick={close} />
     </hbox>
-    {#if !loading && blobURL}
+    {#if !loading && blobURL && kind != "audio" && !mediaFailed}
       <hbox class="toolbar" role="toolbar" aria-label={attachment.filename}>
         {#if kind == "pdf"}
           <hbox class="find">
@@ -39,6 +39,8 @@
           </hbox>
           <hbox flex />
           <Button plain iconOnly icon={PrintIcon} iconSize="16px" label={$t`Print`} shortCutInfo={modKey + "P"} onClick={print} />
+        {:else if kind == "video"}
+          <hbox flex />
         {:else}
           <Button plain iconOnly icon={ZoomOutIcon} iconSize="16px" label={$t`Zoom out`} shortCutInfo={"−, " + zoomOutHint}
             disabled={scale <= kMinZoom} onClick={() => zoomBy(-1)} />
@@ -57,6 +59,9 @@
             <Button plain iconOnly icon={RotateIcon} iconSize="16px" label={$t`Rotate`} shortCutInfo="R" onClick={rotate} />
             <Button plain iconOnly icon={copied ? CopiedIcon : CopyIcon} iconSize="16px" label={copied ? $t`Copied` : $t`Copy image`}
               shortCutInfo={modKey + "C"} onClick={copyImage} />
+            {#if pages > 1}
+              <hbox class="pages font-small" role="status">{$t`Page 1 of ${pages}. Open the file in another app to see the rest.`}</hbox>
+            {/if}
           {/if}
           <hbox flex />
         {/if}
@@ -71,17 +76,30 @@
         <vbox class="message font-small">
           {#if !attachment.content}
             <hbox>{$t`Attachment file is missing`}</hbox>
-          {:else if !kind}
-            <hbox>{$t`This file cannot be shown here.`}</hbox>
-            <Button plain icon={OpenIcon} iconSize="16px" label={$t`Open in external app`} onClick={openExternal} />
           {:else}
             <hbox>{$t`This file cannot be shown here.`}</hbox>
+            <Button plain icon={OpenIcon} iconSize="16px" label={$t`Open in external app`} onClick={openExternal} />
           {/if}
         </vbox>
       {:else if tooLarge}
         <vbox class="message font-small">
           <hbox>{$t`This file is too large to preview.`}</hbox>
           <Button plain icon={OpenIcon} iconSize="16px" label={$t`Open in external app`} onClick={openExternal} />
+        </vbox>
+      {:else if mediaFailed}
+        <vbox class="message font-small">
+          <hbox>{$t`This file cannot be shown here.`}</hbox>
+          <Button plain icon={OpenIcon} iconSize="16px" label={$t`Open in external app`} onClick={openExternal} />
+        </vbox>
+      {:else if kind == "audio"}
+        <vbox class="media" flex>
+          <audio src={blobURL} controls aria-label={attachment.filename} on:error={() => mediaFailed = true}></audio>
+        </vbox>
+      {:else if kind == "video"}
+        <vbox class="media" flex>
+          <!-- svelte-ignore a11y_media_has_caption -->
+          <video src={blobURL} controls aria-label={attachment.filename} on:error={() => mediaFailed = true}
+            on:loadedmetadata={onVideoLoaded}></video>
         </vbox>
       {:else if kind == "pdf"}
         <!-- Отдельная страница: поиск ищет только в PDF, печать печатает PDF, а не окно приложения -->
@@ -102,15 +120,20 @@
           </div>
         </div>
       {:else}
-        {#await previewHTML(kind, attachment.filename, attachment.content)}
+        {#await previewHTML(kind, attachment.filename, attachment.content, attachment.mimeType)}
           <hbox class="message font-small">{$t`Loading…`}</hbox>
         {:then html}
           <!-- Без allow-scripts: в документе не выполняется ничего -->
           <iframe srcdoc={documentZoomHTML(html, scale)} sandbox="" title={attachment.filename} />
         {:catch ex}
           <vbox class="message font-small">
-            <hbox>{$t`This file cannot be shown here.`}</hbox>
-            <hbox class="error">{ex?.message ?? ex}</hbox>
+            {#if ex instanceof UserError}
+              <hbox>{ex.message}</hbox>
+            {:else}
+              <hbox>{$t`This file cannot be shown here. It may be damaged.`}</hbox>
+              <hbox class="error">{ex?.message ?? ex}</hbox>
+            {/if}
+            <Button plain icon={OpenIcon} iconSize="16px" label={$t`Open in external app`} onClick={openExternal} />
           </vbox>
         {/await}
       {/if}
@@ -120,11 +143,12 @@
 
 <script lang="ts">
   import type { Attachment } from "../../../logic/Abstract/Attachment";
-  import { kMaxHTMLPreviewBytes, copyImageToClipboard, documentZoomHTML, loadAttachmentContent, previewHTML, previewKind, type PreviewKind } from "./attachmentPreview";
+  import { kMaxHTMLPreviewBytes, copyImageToClipboard, documentZoomHTML, loadAttachmentContent, needsSystemImage, previewHTML, previewKind, systemImage, type PreviewKind } from "./attachmentPreview";
   import {
     clampZoom, fitZoom, isSideways, kMaxZoom, kMinZoom, normalizeRotation, previewShortcut,
     scrollToKeepPoint, wheelZoom as wheelZoomStep, zoomIn, zoomOut, zoomPercent,
   } from "./previewZoom";
+  import { previewFormat } from "./previewFormats";
   import { isMacPlatform } from "../Message/messageZoom";
   import Button from "../../Shared/Button.svelte";
   import OpenIcon from "lucide-svelte/icons/external-link";
@@ -146,6 +170,7 @@
   import FullscreenIcon from "lucide-svelte/icons/maximize";
   import ExitFullscreenIcon from "lucide-svelte/icons/minimize";
   import { backgroundError, catchErrors } from "../../Util/error";
+  import { UserError } from "../../../logic/util/util";
   import { t, translateString } from "../../../l10n/l10n";
   import { onDestroy, onMount, tick } from "svelte";
 
@@ -168,6 +193,11 @@
   let blobURL: string | null = null;
   let preparing = false;
   let prepareToken = 0;
+  /** Картинка в том виде, в каком показана: HEIC и TIFF переведены в JPEG или PNG */
+  let shownImage: Blob | null = null;
+  let pages = 1;
+  /** Звук или видео в формате, которого проигрыватель не знает */
+  let mediaFailed = false;
   $: tooLarge = (kind == "document" || kind == "text") && attachment?.content?.size > kMaxHTMLPreviewBytes;
   $: setBlobURL(attachment, kind);
 
@@ -186,6 +216,9 @@
     }
     blobURL = null;
     preparing = false;
+    shownImage = null;
+    pages = 1;
+    mediaFailed = false;
     resetView();
     if (!current?.content || !currentKind) {
       return;
@@ -206,12 +239,29 @@
     let token = ++prepareToken;
     let url: string | null = null;
     try {
+      let source: Blob = current.content;
+      if (needsSystemImage(current.filename, current.mimeType)) {
+        let converted: Awaited<ReturnType<typeof systemImage>>;
+        try {
+          converted = await systemImage(current);
+        } catch (ex) {
+          console.error(ex); // в этой системе нет нужного кодека: окно предложит другую программу
+          return;
+        }
+        if (token != prepareToken) {
+          return;
+        }
+        source = converted.image;
+        pages = converted.pages;
+      }
       for (let attempt = 0; attempt < kImageAttempts && !url; attempt++) {
         let candidate: string | null = null;
         try {
-          let bytes = await current.content.arrayBuffer();
-          let type = current.content.type || current.mimeType || "";
-          candidate = URL.createObjectURL(new Blob([bytes], { type }));
+          let bytes = await source.arrayBuffer();
+          // Без точного типа Chromium не покажет SVG, а почта часто присылает application/octet-stream
+          let type = isSVG(current) ? "image/svg+xml" : source.type || current.mimeType || "";
+          let blob = new Blob([bytes], { type });
+          candidate = URL.createObjectURL(blob);
           let img = new Image();
           img.src = candidate;
           await img.decode();
@@ -221,6 +271,7 @@
           }
           naturalWidth = img.naturalWidth;
           naturalHeight = img.naturalHeight;
+          shownImage = blob;
           url = candidate;
         } catch (ex) {
           candidate && URL.revokeObjectURL(candidate);
@@ -239,6 +290,17 @@
       if (token == prepareToken) {
         preparing = false;
       }
+    }
+  }
+
+  function isSVG(current: Attachment): boolean {
+    return previewFormat(current.filename, current.mimeType) == "svg";
+  }
+
+  /** У .mov и .mp4 с незнакомым видеокодеком звук играет, а картинки нет */
+  function onVideoLoaded(event: Event) {
+    if (!(event.target as HTMLVideoElement).videoWidth) {
+      mediaFailed = true;
     }
   }
 
@@ -417,7 +479,7 @@
   let copied = false;
   let copiedTimer: ReturnType<typeof setTimeout>;
   async function copyImage() {
-    await copyImageToClipboard(attachment.content);
+    await copyImageToClipboard(shownImage ?? attachment.content);
     copied = true;
     clearTimeout(copiedTimer);
     copiedTimer = setTimeout(() => copied = false, kCopiedFeedbackMs);
@@ -727,10 +789,30 @@
     max-width: none;
     user-select: none;
   }
+  .media {
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    background: var(--main-bg);
+  }
+  .media audio {
+    width: min(560px, 90%);
+  }
+  .media video {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .pages {
+    padding-inline-start: 8px;
+    opacity: 0.8;
+  }
   .message {
+    flex: 1 1 auto;
+    align-items: flex-start;
     padding: 24px;
     gap: 8px;
-    color: #333;
+    background: var(--main-bg); /* цвета темы: иначе кнопка под сообщением сливалась с белым фоном */
+    color: var(--main-fg);
   }
   .error {
     color: var(--error-fg, #c62828);

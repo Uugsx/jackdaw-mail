@@ -1,5 +1,11 @@
 [
   {
+    "id": "preview-more-formats",
+    "date": "2026-12-25",
+    "ru": ["Просмотр вложений открывает намного больше файлов: XML, JSON и исходный код с подсветкой, CSV таблицей, старые документы Word (.doc), RTF, презентации, таблицы OpenDocument, письма EML и MSG, события и контакты, список файлов в ZIP, фото HEIC, сканы TIFF, SVG, звук и видео.", "Если файл повреждён, пуст или защищён паролем, просмотр сообщает об этом и предлагает открыть его в другой программе."],
+    "en": ["Attachment preview now opens many more files: XML, JSON and source code with highlighting, CSV as a table, old Word documents (.doc), RTF, presentations, OpenDocument spreadsheets, EML and MSG emails, events and contacts, the file list of a ZIP archive, HEIC photos, TIFF scans, SVG, audio and video.", "If a file is damaged, empty or password-protected, the preview says so and offers to open it in another app."]
+  },
+  {
     "id": "blank-message-body",
     "date": "2026-12-25",
     "ru": ["Исправлено: если быстро переключаться между письмами, они могли открываться пустыми, без ошибки. Если текст письма не загрузился, теперь видно сообщение и кнопку повтора."],

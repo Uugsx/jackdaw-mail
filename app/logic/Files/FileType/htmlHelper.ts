@@ -7,9 +7,10 @@ export function parseXML(text: string): Document {
   return doc;
 }
 
+/** Второе условие: для разборщиков, которые не выделяют локальное имя у атрибута с префиксом */
 export function getAttrLocal(el: Element, localName: string): string | null {
   for (let i = 0; i < el.attributes.length; i++) {
-    if (el.attributes[i].localName == localName) return el.attributes[i].value;
+    if (el.attributes[i].localName == localName || el.attributes[i].name.endsWith(":" + localName)) return el.attributes[i].value;
   }
   return null;
 }
@@ -20,4 +21,9 @@ export function escapeHTML(s: string): string {
 
 export function escapeAttr(s: string): string {
   return escapeHTML(s).replace(/"/g, "&quot;");
+}
+
+/** Потомки с этим локальным именем, в любом пространстве имён */
+export function descendants(root: Document | Element, localName: string): Element[] {
+  return Array.from(root.getElementsByTagName("*")).filter(element => element.localName == localName);
 }
