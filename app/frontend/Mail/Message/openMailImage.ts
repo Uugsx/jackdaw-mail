@@ -429,6 +429,35 @@ export async function openMailImageFromContext(
   }
 }
 
+/** Картинка, по которой нажали правой кнопкой.
+ * @param srcURL Адрес от Electron. Пустой, если он длиннее 2 МБ: тогда картинку находим по точке. */
+async function imageBlobFromContext(webview: WebviewGuest, x: number, y: number, srcURL?: URLString): Promise<Blob> {
+  let dataURL = webview?.executeJavaScript
+    ? await extractImageDataURLFromWebview(webview, x, y, srcURL)
+    : null;
+  if (dataURL) {
+    return await dataURLToBlob(dataURL);
+  }
+  let imageURL = srcURL || (webview?.executeJavaScript ? await extractImageSourceFromWebview(webview, x, y) : null);
+  let blob = imageURL ? await fetchMailImageBlob(imageURL, webview) : null;
+  if (!blob) {
+    throw new UserError(gt`Could not read the image`);
+  }
+  return blob;
+}
+
+/** Картинка из письма с именем файла, например для сохранения на диск. */
+export async function mailImageFromContext(
+  webview: WebviewGuest,
+  x: number,
+  y: number,
+  srcURL?: URLString,
+  suggestedFilename?: string,
+): Promise<MailImageAttachment> {
+  let blob = await imageBlobFromContext(webview, x, y, srcURL);
+  return await mailImageAttachment(blob, srcURL, suggestedFilename);
+}
+
 /** Копирует картинку из письма в буфер обмена (PNG). */
 export async function copyMailImageFromContext(
   webview: WebviewGuest,
@@ -437,19 +466,7 @@ export async function copyMailImageFromContext(
   srcURL?: URLString,
 ): Promise<void> {
   try {
-    let blob: Blob | null = null;
-    let dataURL = webview?.executeJavaScript
-      ? await extractImageDataURLFromWebview(webview, x, y, srcURL)
-      : null;
-    if (dataURL) {
-      blob = await dataURLToBlob(dataURL);
-    } else {
-      let imageURL = srcURL || (webview?.executeJavaScript ? await extractImageSourceFromWebview(webview, x, y) : null);
-      blob = imageURL ? await fetchMailImageBlob(imageURL, webview) : null;
-    }
-    if (!blob) {
-      throw new UserError(gt`Could not read the image`);
-    }
+    let blob = await imageBlobFromContext(webview, x, y, srcURL);
     let png = blob.type.split(";")[0].trim().toLowerCase() == "image/png" ? blob : await reencodeImageAsPNG(blob);
     await appGlobal.remoteApp.writeImageToClipboard(new Uint8Array(await png.arrayBuffer()));
   } catch (ex) {

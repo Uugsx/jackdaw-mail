@@ -8,7 +8,8 @@ import {
 } from "../../../frontend/Shared/webViewImageOpen";
 
 const openMailImageFromContext = vi.fn(async (..._args: unknown[]) => {});
-vi.mock("../../../frontend/Mail/Message/openMailImage", () => ({ openMailImageFromContext }));
+const copyMailImageFromContext = vi.fn(async (..._args: unknown[]) => {});
+vi.mock("../../../frontend/Mail/Message/openMailImage", () => ({ openMailImageFromContext, copyMailImageFromContext }));
 
 let WebView: any;
 let mounted: ReturnType<typeof mount> | null = null;
@@ -29,6 +30,7 @@ afterEach(() => {
   }
   document.body.replaceChildren();
   openMailImageFromContext.mockClear();
+  copyMailImageFromContext.mockClear();
   vi.restoreAllMocks();
 });
 
@@ -141,7 +143,8 @@ describe("WebView письма и смена документа", () => {
     await domReady(webview);
     await domReady(webview);
 
-    expect(webview.executeJavaScript).toHaveBeenCalledTimes(3);
+    // Второй документ: картинки, ссылки и точка правого клика
+    expect(webview.executeJavaScript).toHaveBeenCalledTimes(4);
     expect(injectedImageScripts(webview)).toBe(2);
   });
 
@@ -156,5 +159,35 @@ describe("WebView письма и смена документа", () => {
     await vi.waitFor(() => expect(openMailImageFromContext).toHaveBeenCalledTimes(1));
 
     expect(openMailImageFromContext).toHaveBeenCalledWith(webview, 120, 64);
+  });
+
+  /** Правый клик: страница видит (77, 26), Electron сообщает точку от угла окна */
+  async function copyFromContextMenu(webview: any, pagePoint: { x: number, y: number } | undefined) {
+    let openMenu = vi.fn(async (_items: any[]) => {});
+    let { appGlobal } = await import("../../../logic/app");
+    (appGlobal as any).remoteApp.openMenu = openMenu;
+    webview.executeJavaScript.mockImplementation(async (code: string) =>
+      code.trim() == "window.__jackdawContextPoint" ? pagePoint : undefined);
+    let event = new Event("context-menu") as Event & { params?: any };
+    event.params = { mediaType: "image", srcURL: "", selectionText: "", linkURL: "", x: 948, y: 461, editFlags: {} };
+    webview.dispatchEvent(event);
+    await vi.waitFor(() => expect(openMenu).toHaveBeenCalledTimes(1));
+    openMenu.mock.calls[0][0].find(item => item.id == "copyImage").click();
+    await vi.waitFor(() => expect(copyMailImageFromContext).toHaveBeenCalledTimes(1));
+    return copyMailImageFromContext.mock.calls[0].slice(1);
+  }
+
+  test("меню по правой кнопке берёт точку из страницы, а не от угла окна", async () => {
+    let webview = await mountWebView();
+    await domReady(webview);
+
+    expect(await copyFromContextMenu(webview, { x: 77, y: 26 })).toEqual([77, 26, ""]);
+  });
+
+  test("без точки из страницы остаётся точка Electron", async () => {
+    let webview = await mountWebView();
+    await domReady(webview);
+
+    expect(await copyFromContextMenu(webview, undefined)).toEqual([948, 461, ""]);
   });
 });
