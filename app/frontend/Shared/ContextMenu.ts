@@ -2,13 +2,15 @@ import { openExternalURL } from "../../logic/util/os-integration";
 import { appGlobal } from "../../logic/app";
 import { sanitize } from "../../../lib/util/sanitizeDatatypes";
 import { catchErrors } from "../Util/error";
-import { blobToDataURL, NotImplemented, type URLString } from "../../logic/util/util";
+import { blobToDataURL, NotImplemented, UserError, type URLString } from "../../logic/util/util";
 import { gt } from "../../l10n/l10n";
 import { ArrayColl } from "svelte-collections";
-import { openMailImageFromContext, copyMailImageFromContext } from "../Mail/Message/openMailImage";
+import { openMailImageFromContext, copyMailImageFromContext, extractImageSourceFromWebview, mailImageFromContext } from "../Mail/Message/openMailImage";
 import { bringAppToFront, globalSearchTerm } from "../AppsBar/selectedApp";
 import { selectedSearchTab } from "../Mail/Selected";
 import { SearchView } from "../Mail/LeftPane/SearchSwitcher.svelte";
+
+const kDownloadURLLifetimeMs = 60_000;
 
 /**
  * Handles the Electron `<webview>` `"context-menu"` event.
@@ -235,7 +237,14 @@ async function openImage(context: ContextInfo, win: any) {
 }
 
 async function saveImage(context: ContextInfo, win: any) {
-  await download(context.srcURL, win, false);
+  let image = await mailImageFromContext(win, context.x, context.y, context.srcURL, context.suggestedFilename);
+  let url = URL.createObjectURL(image.content);
+  try {
+    await download(url, win, false, image.filename);
+  } finally {
+    // Загрузка начинается уже после клика по ссылке
+    setTimeout(() => URL.revokeObjectURL(url), kDownloadURLLifetimeMs);
+  }
 }
 
 async function saveVideo(context: ContextInfo, win: any) {
@@ -265,7 +274,12 @@ async function copyImage(context: ContextInfo, win: any) {
 }
 
 async function copyImageURL(context: ContextInfo, win: any) {
-  await copyToClipboard(context.srcURL);
+  // Адрес длиннее 2 МБ (большая картинка внутри письма) Chromium не передаёт
+  let url = context.srcURL || await extractImageSourceFromWebview(win, context.x, context.y);
+  if (!url) {
+    throw new UserError(gt`Could not read the image`);
+  }
+  await copyToClipboard(url);
 }
 
 async function copyVideoURL(context: ContextInfo, win: any) {
