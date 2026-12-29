@@ -260,6 +260,7 @@
       if (autoSize) {
         catchErrors(onLoadResize);
       }
+      await addContextPointListener();
       // #endif
     } catch (ex) {
       backgroundError(ex);
@@ -509,8 +510,39 @@
     });
   }
 
+  /** Electron сообщает точку правого клика от угла окна и без масштаба письма,
+   * поэтому точку в координатах самой страницы запоминает страница. */
+  async function addContextPointListener() {
+    await executeGuestJavaScript(`
+      (() => {
+        if (window.__jackdawContextPointListener) {
+          return;
+        }
+        window.__jackdawContextPointListener = true;
+        document.addEventListener("contextmenu", event => {
+          window.__jackdawContextPoint = { x: event.clientX, y: event.clientY };
+        }, true);
+      })()
+    `);
+  }
+
+  async function usePageContextPoint(contextInfo: ContextInfo) {
+    try {
+      let point = await executeGuestJavaScript<{ x: number; y: number }>(`window.__jackdawContextPoint`);
+      if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) {
+        contextInfo.x = point.x;
+        contextInfo.y = point.y;
+      }
+    } catch (ex) {
+      backgroundError(ex);
+    }
+  }
+
   let contextMenuItems: ArrayColl<MenuItem>;
   async function onContextMenu(contextInfo: ContextInfo) {
+    if (contextInfo.mediaType == "image") {
+      await usePageContextPoint(contextInfo);
+    }
     contextMenuItems = await buildContextMenu(contextInfo, webviewE);
     console.log("Context menu items:", contextMenuItems.contents.map(i => i.id).join(", "), contextMenuItems.contents);
     let menuItems = contextMenuItems.contents.map(item => ({
